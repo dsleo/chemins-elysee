@@ -3,6 +3,17 @@
  "unit": "points of expressed vote",
  "signals": [
   {
+   "eventId": "france24-10328",
+   "segmentId": "segment_3",
+   "segmentName": "Hommes employés ou ouvriers de 25 à 49 ans",
+   "candidate": "roussel",
+   "label": "Roussel",
+   "points": 0.82,
+   "low": 0.39,
+   "high": 1.25,
+   "runs": 3
+  },
+  {
    "eventId": "france24-8286",
    "segmentId": "segment_3",
    "segmentName": "Cadres des communes denses de 50 à 64 ans",
@@ -66,6 +77,72 @@
    "points": -0.56,
    "low": -0.68,
    "high": -0.43,
+   "runs": 7
+  },
+  {
+   "eventId": "google-114863",
+   "segmentId": "segment_4",
+   "segmentName": "Cadres de 50 à 64 ans des communes denses",
+   "candidate": "glucksmann",
+   "label": "Glucksmann",
+   "points": 0.58,
+   "low": 0.39,
+   "high": 0.77,
+   "runs": 7
+  },
+  {
+   "eventId": "google-114905",
+   "segmentId": "segment_3",
+   "segmentName": "Cadres et professions intellectuelles supérieures de 35 à 64 ans en communes denses",
+   "candidate": "le-pen",
+   "label": "Le Pen",
+   "points": -0.7,
+   "low": -0.94,
+   "high": -0.46,
+   "runs": 7
+  },
+  {
+   "eventId": "google-116503",
+   "segmentId": "segment_4",
+   "segmentName": "Parents de communes denses exerçant une profession intermédiaire",
+   "candidate": "le-pen",
+   "label": "Le Pen",
+   "points": -0.8,
+   "low": -0.91,
+   "high": -0.68,
+   "runs": 7
+  },
+  {
+   "eventId": "google-116503",
+   "segmentId": "segment_1",
+   "segmentName": "Électeurs du RN en communes denses, actifs d’âge mûr",
+   "candidate": "le-pen",
+   "label": "Le Pen",
+   "points": -0.7,
+   "low": -0.82,
+   "high": -0.59,
+   "runs": 7
+  },
+  {
+   "eventId": "google-116503",
+   "segmentId": "segment_3",
+   "segmentName": "Jeunes adultes diplômés des communes denses",
+   "candidate": "le-pen",
+   "label": "Le Pen",
+   "points": -0.68,
+   "low": -0.77,
+   "high": -0.59,
+   "runs": 7
+  },
+  {
+   "eventId": "google-116503",
+   "segmentId": "segment_2",
+   "segmentName": "Indépendants des communes denses en âge de voter",
+   "candidate": "le-pen",
+   "label": "Le Pen",
+   "points": -0.65,
+   "low": -0.78,
+   "high": -0.52,
    "runs": 7
   },
   {
@@ -291,7 +368,7 @@
   {
    "eventId": "google-81968",
    "segmentId": "segment_2",
-   "segmentName": "Ouvriers de 50 à 64 ans",
+   "segmentName": "Ouvriers de 50 à 64 ans exposés aux réformes de retraite",
    "candidate": "le-pen",
    "label": "Le Pen",
    "points": 1.97,
@@ -324,7 +401,7 @@
   {
    "eventId": "google-81968",
    "segmentId": "segment_2",
-   "segmentName": "Ouvriers de 50 à 64 ans",
+   "segmentName": "Ouvriers de 50 à 64 ans exposés aux réformes de retraite",
    "candidate": "melenchon",
    "label": "Mélenchon",
    "points": -0.7,

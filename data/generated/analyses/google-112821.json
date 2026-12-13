@@ -1,0 +1,1553 @@
+{
+  "schemaVersion": 2,
+  "eventId": "google-112821",
+  "methodVersion": "radar-probabilistic-v2",
+  "model": "gpt-6-luna",
+  "ontologyVersion": "fr-electorate-5",
+  "inputHash": "25f09f6485513444",
+  "eventInputHash": "a7f0ec12b514528f5c3734e5e8eac54c59e1b69bba17c4ce67fed062a611c5de",
+  "computedAt": "2026-12-13T13:17:52.105Z",
+  "evidenceGrade": "hypothesis",
+  "index": {
+    "frame": "complete_communes",
+    "rowCount": 115011
+  },
+  "segments": [
+    {
+      "id": "segment_1",
+      "name": "Électeurs potentiels de François Hollande parmi les cadres urbains",
+      "mechanism": "L’appel de 30 soutiens de François Hollande — « François, reviens ! La France a besoin de toi ! » — vise à remettre sa candidature au centre de la présidentielle de 2027 ; les cadres et professions intellectuelles en communes denses constituent un public pertinent pour tester la réception de cet appel politique.",
+      "reason": "Le cluster des cadres urbains correspond précisément à une base potentielle à sonder sur le retour de François Hollande, sans présumer de son soutien effectif.",
+      "all": [
+        "cluster.urban_executive"
+      ],
+      "any": [],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Notoriété de l’appel des 30 soutiens",
+        "Opinion sur une candidature de François Hollande en 2027",
+        "Intention de participation à la primaire ou au choix du candidat de gauche"
+      ],
+      "count": 10635,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Présidentielle 2027 : « François, reviens ! La France a besoin de toi ! », 30 soutiens de François Hollande l’appellent à être candidat",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_2",
+      "name": "Femmes de 50 à 64 ans, employées ou ouvrières, en communes denses",
+      "mechanism": "La demande adressée à François Hollande de revenir pour la présidentielle de 2027 concerne aussi des électrices salariées susceptibles d’évaluer son bilan présidentiel et l’offre politique à gauche. Ce segment permet de tester spécifiquement la réception du slogan « La France a besoin de toi ! » auprès de femmes employées ou ouvrières en communes denses.",
+      "reason": "L’intersection du sexe, de l’âge, de l’occupation et de la densité cible un public précis sans supposer qu’il soutient déjà François Hollande.",
+      "all": [
+        "sex.female",
+        "age.50_64",
+        "geo.dense"
+      ],
+      "any": [
+        "occupation.employee",
+        "occupation.worker"
+      ],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Connaissance de l’appel à François Hollande",
+        "Évaluation du bilan de François Hollande",
+        "Préférence pour une candidature à gauche en 2027"
+      ],
+      "count": 4461,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Présidentielle 2027 : « François, reviens ! La France a besoin de toi ! », 30 soutiens de François Hollande l’appellent à être candidat",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_3",
+      "name": "Hommes de 35 à 49 ans, cadres ou professions intermédiaires, en communes denses",
+      "mechanism": "Les 30 soutiens appellent explicitement François Hollande à être candidat à la présidentielle de 2027 ; les hommes actifs de 35 à 49 ans occupant des postes de cadre ou intermédiaires forment un public pertinent pour étudier l’attrait de cette proposition dans une partie de l’électorat professionnellement établi des communes denses.",
+      "reason": "Cette intersection resserrée teste la réception de l’appel au retour de François Hollande auprès d’un public distinct des salariés employés ou ouvriers.",
+      "all": [
+        "sex.male",
+        "age.35_49",
+        "geo.dense"
+      ],
+      "any": [
+        "occupation.executive_professional",
+        "occupation.intermediate"
+      ],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Réception de l’appel des 30 soutiens",
+        "Crédibilité d’une candidature de François Hollande en 2027",
+        "Préférence entre candidature de François Hollande et autres candidatures de gauche"
+      ],
+      "count": 5424,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Présidentielle 2027 : « François, reviens ! La France a besoin de toi ! », 30 soutiens de François Hollande l’appellent à être candidat",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_4",
+      "name": "Retraités de 65 à 74 ans vivant en couple sans enfant au foyer",
+      "mechanism": "L’appel « François, reviens ! » met en jeu le bilan et le retour éventuel de l’ancien président François Hollande ; les retraités de 65 à 74 ans vivant en couple sans enfant au foyer sont un public pertinent pour examiner la mémoire de sa présidence et leur intérêt pour sa candidature en 2027.",
+      "reason": "Le segment cible une génération ayant connu la présidence Hollande comme adultes, sans assimiler âge ou statut de retraité à une préférence politique.",
+      "all": [
+        "occupation.retired",
+        "age.65_74",
+        "household.couple_no_children"
+      ],
+      "any": [],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Souvenir et évaluation de la présidence de François Hollande",
+        "Connaissance de l’appel à sa candidature",
+        "Intérêt pour sa candidature à la présidentielle de 2027"
+      ],
+      "count": 7798,
+      "distinctCommunes": 151,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Présidentielle 2027 : « François, reviens ! La France a besoin de toi ! », 30 soutiens de François Hollande l’appellent à être candidat",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    }
+  ],
+  "globalScenarios": [
+    {
+      "intervention": "Présidentielle 2027 : « François, reviens ! La France a besoin de toi ! », 30 soutiens de François Hollande l’appellent à être candidat",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "outcomeToMeasure": "intention de vote par bloc et abstention",
+      "reason": "Scénario global unique, formulé par gabarit : l’événement tel qu’énoncé comparé à son absence, sur l’ensemble de l’échantillon."
+    }
+  ],
+  "contrasts": {
+    "segment_3": {
+      "segmentId": "segment_3",
+      "segmentName": "Hommes de 35 à 49 ans, cadres ou professions intermédiaires, en communes denses",
+      "matchedCount": 5424,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.24352234722818555,
+          "after": 0.24352234722818555,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.10408382128030329,
+          "after": 0.10408382128030329,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.027623953434956435,
+          "after": 0.027623953434956435,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.09578712737694771,
+          "after": 0.09578712737694771,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.18214952451441968,
+          "after": 0.18214952451441968,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.020735353629066217,
+          "after": 0.020735353629066217,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.015447509644365929,
+          "after": 0.015447509644365929,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.030663044548523588,
+          "after": 0.030663044548523588,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.049293730259673374,
+          "after": 0.049293730259673374,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.024629126897090972,
+          "after": 0.024629126897090972,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.012179167448628526,
+          "after": 0.012179167448628526,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.007016075586060618,
+          "after": 0.007016075586060618,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.18686921815177795,
+          "after": 0.18686921815177795,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 39
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {
+          "melenchon": 9
+        },
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {}
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je trouve cette relance autour de François Hollande assez inattendue, mais un appel de trente soutiens ne me suffit pas à revoir mon choix. Je suivrai plutôt les propositions concrètes sur le climat et la solidarité internationale.",
+        "Ça m’amuse de voir Hollande rappelé sur le devant de la scène, mais je ne me sens pas particulièrement concerné par cet appel. Je garderais mon choix en fonction des sujets qui touchent vraiment mon quotidien.",
+        "Je vois cette annonce comme un signe que certains cherchent une figure connue, mais je ne changerais pas mon vote pour une simple pétition de soutiens. Mes préoccupations restent surtout l’aménagement et l’environnement autour de Marseille."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "segment_2": {
+      "segmentId": "segment_2",
+      "segmentName": "Femmes de 50 à 64 ans, employées ou ouvrières, en communes denses",
+      "matchedCount": 4461,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.26573410916724277,
+          "after": 0.26573410916724277,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.07232394311012073,
+          "after": 0.07232394311012073,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.019154226381896032,
+          "after": 0.019154226381896032,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.07597104996593519,
+          "after": 0.07597104996593519,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.11659906806987641,
+          "after": 0.11659906806987641,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.016277994360204936,
+          "after": 0.016277994360204936,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.012422074108700847,
+          "after": 0.012422074108700847,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.029141172910633995,
+          "after": 0.029141172910633995,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.04735989808694397,
+          "after": 0.04735989808694397,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.026956525910118722,
+          "after": 0.026956525910118722,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.012915658225912723,
+          "after": 0.012915658225912723,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.004501254292546708,
+          "after": 0.004501254292546708,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.3006430254098667,
+          "after": 0.3006430254098667,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 13
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 35
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je vois surtout un appel de quelques soutiens, pas encore une vraie candidature ni quelque chose qui changerait ma vie au CCAS. Je garde mes préoccupations quotidiennes en tête et cette nouvelle ne modifie pas mon choix.",
+        "Je trouve qu’on ressort encore des figures politiques déjà connues, mais ce n’est pour l’instant qu’un appel de soutiens et pas une proposition concrète. Ça ne change pas mon intention de vote.",
+        "Je ne suis pas vraiment les appels de personnalités politiques, et le fait que des soutiens demandent à Hollande de revenir ne change rien à mon quotidien. Je reste sur mon intention habituelle."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "segment_4": {
+      "segmentId": "segment_4",
+      "segmentName": "Retraités de 65 à 74 ans vivant en couple sans enfant au foyer",
+      "matchedCount": 7798,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.23287712216660497,
+          "after": 0.23287712216660497,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.10327369689825788,
+          "after": 0.10327369689825788,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.027194490620701253,
+          "after": 0.027194490620701253,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.09157824805793652,
+          "after": 0.09157824805793652,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.08607457591351066,
+          "after": 0.08607457591351066,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.019625237323723985,
+          "after": 0.019625237323723985,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.014661364750963503,
+          "after": 0.014661364750963503,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.06302879898614126,
+          "after": 0.06302879898614126,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.10223919565398813,
+          "after": 0.10223919565398813,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.02368143319170662,
+          "after": 0.02368143319170662,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.01140273582059005,
+          "after": 0.01140273582059005,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.0032526344842870258,
+          "after": 0.0032526344842870258,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.22111046613158802,
+          "after": 0.22111046613158802,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 28
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 20
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je ne vois pas bien ce que François Hollande changerait concrètement pour moi ; c’est surtout un appel de quelques soutiens, donc je n’en tiens pas compte dans mon choix.",
+        "Je me souviens de Hollande, mais l’appel de trente personnes ne me dit pas grand-chose sur ce qu’il ferait aujourd’hui. Ça ne change pas mon intention de vote.",
+        "Hollande, je connais, mais qu’on le pousse à revenir ne me convainc pas qu’il répondrait à mes préoccupations. Je garde mon choix comme avant."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "segment_1": {
+      "segmentId": "segment_1",
+      "segmentName": "Électeurs potentiels de François Hollande parmi les cadres urbains",
+      "matchedCount": 10635,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.23563362819068986,
+          "after": 0.23563362819068986,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.10532204384755595,
+          "after": 0.10532204384755595,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.027778664061680686,
+          "after": 0.027778664061680686,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.08999063049954575,
+          "after": 0.08999063049954575,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.1524070609841875,
+          "after": 0.1524070609841875,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.01929834041305112,
+          "after": 0.01929834041305112,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.014546729471679674,
+          "after": 0.014546729471679674,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.03234400494278508,
+          "after": 0.03234400494278508,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.05235059639692155,
+          "after": 0.05235059639692155,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.024002923612746557,
+          "after": 0.024002923612746557,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.011480471628819967,
+          "after": 0.011480471628819967,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.005792799503143845,
+          "after": 0.005792799503143845,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.22905210644719223,
+          "after": 0.22905210644719223,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 21
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 27
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je trouve que les appels de soutiens ne suffisent pas à me convaincre : Hollande a déjà été président, et ça ne change pas concrètement mes préoccupations liées à l’insertion des jeunes. Je garde mes choix habituels.",
+        "Un appel de trente personnes ne me paraît pas déterminant ; je regarderai surtout les programmes et leur sérieux sur la transition énergétique. Pour l’instant, cette nouvelle ne modifie pas mon intention de vote.",
+        "Je prends note de cet appel, mais il ne me semble pas qu’une candidature soit acquise, et je ne vois pas encore ce que cela changerait à mes choix. Je reste attentif aux propositions concrètes sur la ville et l’aménagement."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "global_1": {
+      "segmentId": "global_1",
+      "segmentName": "Whole-index scenario",
+      "matchedCount": 2000,
+      "sampledCount": 96,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.3421475343187086,
+          "after": 0.3421475343187086,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.06665537892054622,
+          "after": 0.06665537892054622,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.01764832456893987,
+          "after": 0.01764832456893987,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.06005103055402644,
+          "after": 0.06005103055402644,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.08919630578622416,
+          "after": 0.08919630578622416,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.012824935827818842,
+          "after": 0.012824935827818842,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.009709808680689687,
+          "after": 0.009709808680689687,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.027775736063127082,
+          "after": 0.027775736063127082,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.044997590601366634,
+          "after": 0.044997590601366634,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.034817911108001774,
+          "after": 0.034817911108001774,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.016794262381921856,
+          "after": 0.016794262381921856,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.0034064712612028054,
+          "after": 0.0034064712612028054,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.27397470992742595,
+          "after": 0.27397470992742595,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 87
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 9
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je trouve amusant que des proches de François Hollande le poussent à revenir, mais cela reste un appel de soutiens, pas une annonce de candidature. Pour l’instant, ça ne change pas grand-chose à mes préoccupations ni à mon vote.",
+        "Un appel signé par trente personnes ne signifie pas encore que François Hollande se présente ; je préfère attendre une annonce claire. Je n’y vois pas pour l’instant de raison de modifier mon choix.",
+        "Je suis l’actualité politique et cet appel me paraît surtout raviver un ancien nom, sans programme ni candidature confirmée. Je vais attendre de voir ce qu’il propose avant d’en tenir compte dans mon vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    }
+  },
+  "note": "Ces hypothèses portent sur l’exposition à l’événement de profils synthétiques. Les réactions directionnelles sont exploratoires et doivent être validées auprès de personnes réelles ; aucun déplacement électoral n’est estimé.",
+  "review": {
+    "status": "automatic",
+    "contentHash": "283fc35da2e4dc82ea53ef9433a723f143acae98fbe60a8128edcd20fcc8b210"
+  }
+}

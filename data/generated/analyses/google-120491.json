@@ -1,0 +1,1245 @@
+{
+  "schemaVersion": 2,
+  "eventId": "google-120491",
+  "methodVersion": "radar-probabilistic-v2",
+  "model": "gpt-6-luna",
+  "ontologyVersion": "fr-electorate-5",
+  "inputHash": "b459436970214add",
+  "eventInputHash": "da3b172cbebe8a8947f234cea70e2cdca8a58b08a66a158793da737f029deb30",
+  "computedAt": "2026-12-13T13:15:38.294Z",
+  "evidenceGrade": "hypothesis",
+  "index": {
+    "frame": "complete_communes",
+    "rowCount": 115011
+  },
+  "segments": [
+    {
+      "id": "segment_1",
+      "name": "Électeurs potentiels du Rassemblement national en communes denses",
+      "mechanism": "Marine Le Pen plaide à Rome pour une « alliance » entre la France, l’Italie et l’Espagne afin de réformer l’UE, dans la perspective de la présidentielle 2027. Les cadres et professions intellectuelles des communes denses constituent un public plausible pour tester la réception de cette stratégie européenne portée par la candidate.",
+      "reason": "Intersection resserrée associant une catégorie susceptible d’être attentive aux débats européens et un contexte de résidence urbain, sans présumer de ses préférences électorales.",
+      "all": [
+        "cluster.urban_executive"
+      ],
+      "any": [],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Attention portée à la proposition d’alliance France-Italie-Espagne",
+        "Attitude envers la réforme de l’Union européenne",
+        "Intention de vote déclarée pour la présidentielle 2027"
+      ],
+      "count": 10635,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Présidentielle 2027 : à Rome, Marine Le Pen plaide pour une « alliance » entre la France, l’Italie et l’Espagne pour réformer l’UE",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_2",
+      "name": "Indépendants des communes denses",
+      "mechanism": "L’« alliance » proposée par Marine Le Pen à Rome vise à réformer l’UE, dont les règles peuvent concerner les artisans, commerçants et chefs d’entreprise. Les indépendants vivant en commune dense forment un public pertinent pour examiner les réactions aux enjeux économiques et réglementaires associés à cette proposition.",
+      "reason": "Le segment croise le groupe professionnel explicitement concerné par les règles économiques européennes avec un contexte urbain ; l’attention et les réactions doivent être vérifiées par enquête.",
+      "all": [
+        "cluster.independent",
+        "geo.dense"
+      ],
+      "any": [],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Perception des effets des règles européennes sur l’activité professionnelle",
+        "Connaissance de l’alliance proposée avec l’Italie et l’Espagne",
+        "Attitude envers la réforme de l’Union européenne"
+      ],
+      "count": 3736,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Présidentielle 2027 : à Rome, Marine Le Pen plaide pour une « alliance » entre la France, l’Italie et l’Espagne pour réformer l’UE",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_3",
+      "name": "Employés et ouvriers de 35 à 64 ans en communes denses",
+      "mechanism": "Dans le cadre de la présidentielle 2027, Marine Le Pen défend à Rome une « alliance » de la France, de l’Italie et de l’Espagne pour réformer l’UE. Les employés et ouvriers d’âge actif vivant en commune dense sont un public à interroger sur la manière dont cette proposition européenne est comprise et reliée à leurs préoccupations quotidiennes.",
+      "reason": "L’intersection de l’âge, des catégories professionnelles et de la densité évite de traiter l’ensemble des salariés comme un bloc ; elle ne suppose ni adhésion ni effet électoral.",
+      "all": [
+        "geo.dense"
+      ],
+      "any": [
+        "occupation.employee",
+        "occupation.worker"
+      ],
+      "none": [
+        "age.18_24",
+        "age.25_34",
+        "age.65_74",
+        "age.75_plus"
+      ],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Compréhension de la proposition d’alliance France-Italie-Espagne",
+        "Priorités associées à la réforme de l’Union européenne",
+        "Réception du positionnement européen de Marine Le Pen"
+      ],
+      "count": 19616,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Présidentielle 2027 : à Rome, Marine Le Pen plaide pour une « alliance » entre la France, l’Italie et l’Espagne pour réformer l’UE",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    }
+  ],
+  "globalScenarios": [
+    {
+      "intervention": "Présidentielle 2027 : à Rome, Marine Le Pen plaide pour une « alliance » entre la France, l’Italie et l’Espagne pour réformer l’UE",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "outcomeToMeasure": "intention de vote par bloc et abstention",
+      "reason": "Scénario global unique, formulé par gabarit : l’événement tel qu’énoncé comparé à son absence, sur l’ensemble de l’échantillon."
+    }
+  ],
+  "contrasts": {
+    "segment_3": {
+      "segmentId": "segment_3",
+      "segmentName": "Employés et ouvriers de 35 à 64 ans en communes denses",
+      "matchedCount": 19616,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.2854777754620245,
+          "after": 0.28579017160775405,
+          "change": 0.0003123961457295321
+        },
+        "philippe": {
+          "before": 0.060705634761182715,
+          "after": 0.060705634761182715,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.019159245469510967,
+          "after": 0.019159245469510967,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.07390887561026692,
+          "after": 0.07390887561026692,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.15019510623215837,
+          "after": 0.15019510623215837,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.016556076637922967,
+          "after": 0.016556076637922967,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.012161926994019827,
+          "after": 0.012161926994019827,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.02134557934359134,
+          "after": 0.02134557934359134,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.05883077549272465,
+          "after": 0.05883077549272465,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.028595656687881315,
+          "after": 0.028595656687881315,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.01462057867685815,
+          "after": 0.01462057867685815,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.005810359933618427,
+          "after": 0.005810359933618427,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.25263240869823966,
+          "after": 0.2523200125525102,
+          "change": -0.0003123961457294766
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 28
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 20
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je vois que Marine Le Pen veut peser sur la réforme de l’Union européenne, mais une annonce faite à Rome ne change pas vraiment mes préoccupations du quotidien. Je reste surtout attentive à ce qui touche concrètement les services et le travail.",
+        "L’idée d’une alliance avec l’Italie et l’Espagne pour réformer l’Europe me paraît intéressante, mais je ne vois pas encore ce que cela changerait pour mon travail ou ma famille. Je ne modifierais pas mon choix pour cette seule annonce.",
+        "Je comprends qu’elle cherche des alliés en Europe, mais cette annonce reste assez éloignée de ma vie et de mes soucis de tous les jours. Elle ne me ferait pas changer d’avis sur mon vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0.00031239614572947894,
+          "lo": 0,
+          "hi": 0.0008325008325008321,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": -0.0003123961457294801,
+          "lo": -0.0008325008325008367,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "segment_1": {
+      "segmentId": "segment_1",
+      "segmentName": "Électeurs potentiels du Rassemblement national en communes denses",
+      "matchedCount": 10635,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.22719453112894164,
+          "after": 0.22709625440566492,
+          "change": -0.00009827672327672454
+        },
+        "philippe": {
+          "before": 0.09516178703027399,
+          "after": 0.09516295253143948,
+          "change": 0.0000011655011654954084
+        },
+        "attal": {
+          "before": 0.030171691522685177,
+          "after": 0.0301720661480598,
+          "change": 3.746253746245154e-7
+        },
+        "glucksmann": {
+          "before": 0.08551183816447676,
+          "after": 0.08551285797799657,
+          "change": 0.0000010198135198119518
+        },
+        "melenchon": {
+          "before": 0.15831497299850672,
+          "after": 0.15831794918898293,
+          "change": 0.0000029761904762060087
+        },
+        "tondelier": {
+          "before": 0.018898348179827808,
+          "after": 0.018898577117556745,
+          "change": 2.2893772893758935e-7
+        },
+        "roussel": {
+          "before": 0.013772594134401081,
+          "after": 0.013772760634567583,
+          "change": 1.665001665013266e-7
+        },
+        "retailleau": {
+          "before": 0.02656716724974072,
+          "after": 0.026567396187469658,
+          "change": 2.2893772893758935e-7
+        },
+        "lisnard": {
+          "before": 0.07342978866175259,
+          "after": 0.07343039222485616,
+          "change": 6.035631035655742e-7
+        },
+        "zemmour": {
+          "before": 0.022731938435721008,
+          "after": 0.02273252118630376,
+          "change": 5.827505827511736e-7
+        },
+        "dupont-aignan": {
+          "before": 0.011563906863714814,
+          "after": 0.01156419823900619,
+          "change": 2.913752913755868e-7
+        },
+        "arthaud": {
+          "before": 0.006000776150367002,
+          "after": 0.006000901025491876,
+          "change": 1.2487512487426022e-7
+        },
+        "abstention": {
+          "before": 0.23068065947959063,
+          "after": 0.23077117313260428,
+          "change": 0.00009051365301365744
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 24
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {
+          "melenchon": 1
+        },
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 23
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je trouve intéressant que Le Pen parle d’une alliance européenne, mais ça ne change pas vraiment mes préoccupations quotidiennes ni mon choix de vote. Je suivrais plutôt les propositions concrètes sur l’Europe que cette annonce de principe.",
+        "Je suis attentive aux sujets industriels et à l’avenir européen, mais cette alliance annoncée à Rome ne dit pas grand-chose sur la sécurité de la raffinerie ou sur le quotidien de ma famille. Je ne modifierais pas mon vote sur cette seule déclaration.",
+        "Je m’intéresse aux équilibres européens et méditerranéens, mais une alliance politique évoquée à Rome reste assez générale pour moi. Sans proposition précise qui touche les projets culturels ou la coopération entre pays, cela ne me ferait pas bouger dans mon intention de vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": -0.00009827672327672339,
+          "lo": -0.00029483016983017016,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0.0000011655011655010462,
+          "lo": 0,
+          "hi": 0.0000034965034965031387,
+          "stable": false
+        },
+        "attal": {
+          "mean": 3.746253746253105e-7,
+          "lo": 0,
+          "hi": 0.0000011238761238759314,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0.0000010198135198133975,
+          "lo": 0,
+          "hi": 0.000003059440559440192,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0.0000029761904761903962,
+          "lo": 0,
+          "hi": 0.000008928571428571189,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 2.2893772893769777e-7,
+          "lo": 0,
+          "hi": 6.868131868130933e-7,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 1.6650016650013397e-7,
+          "lo": 0,
+          "hi": 4.995004995004019e-7,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 2.2893772893769777e-7,
+          "lo": 0,
+          "hi": 6.868131868130933e-7,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 6.035631035630444e-7,
+          "lo": 0,
+          "hi": 0.0000024142524142521777,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 5.827505827505231e-7,
+          "lo": 0,
+          "hi": 0.0000017482517482515694,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 2.9137529137526156e-7,
+          "lo": 0,
+          "hi": 8.741258741257847e-7,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 1.248751248751095e-7,
+          "lo": 0,
+          "hi": 3.7462537462532855e-7,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0.00009051365301365281,
+          "lo": 0,
+          "hi": 0.00027154095904095843,
+          "stable": false
+        }
+      }
+    },
+    "global_1": {
+      "segmentId": "global_1",
+      "segmentName": "Whole-index scenario",
+      "matchedCount": 2000,
+      "sampledCount": 96,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.33644006475722105,
+          "after": 0.33646817620199915,
+          "change": 0.00002811144477810057
+        },
+        "philippe": {
+          "before": 0.05746106042077448,
+          "after": 0.05746026796164869,
+          "change": -7.924591257923996e-7
+        },
+        "attal": {
+          "before": 0.01821954326867458,
+          "after": 0.018219293018424332,
+          "change": -2.5025025024785763e-7
+        },
+        "glucksmann": {
+          "before": 0.05761456312067911,
+          "after": 0.05761393749505348,
+          "change": -6.256256256317871e-7
+        },
+        "melenchon": {
+          "before": 0.09303050819208443,
+          "after": 0.09302974701423992,
+          "change": -7.611778445049122e-7
+        },
+        "tondelier": {
+          "before": 0.012760380882040864,
+          "after": 0.012760245329821977,
+          "change": -1.3555221888700286e-7
+        },
+        "roussel": {
+          "before": 0.0093853557577565,
+          "after": 0.009385251486818895,
+          "change": -1.0427093760471962e-7
+        },
+        "retailleau": {
+          "before": 0.021584757079378167,
+          "after": 0.021584402558190316,
+          "change": -3.545211878508425e-7
+        },
+        "lisnard": {
+          "before": 0.05942078507298793,
+          "after": 0.059419804926174456,
+          "change": -9.801468134756908e-7
+        },
+        "zemmour": {
+          "before": 0.03365535540548976,
+          "after": 0.033655042592676945,
+          "change": -3.128128128124241e-7
+        },
+        "dupont-aignan": {
+          "before": 0.01707244879647481,
+          "after": 0.017072292390068404,
+          "change": -1.5640640640621206e-7
+        },
+        "arthaud": {
+          "before": 0.003635327217919799,
+          "after": 0.0036352959366385174,
+          "change": -3.1281281281415885e-8
+        },
+        "abstention": {
+          "before": 0.27971985002851835,
+          "after": 0.2796962430882447,
+          "change": -0.00002360694027364607
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 84
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 12
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je préfère qu’on défende les intérêts de la France en Europe, mais les alliances annoncées à Rome me paraissent surtout lointaines de mon quotidien. Ça ne change pas vraiment mon choix.",
+        "Je suis attentive à ce qui touche à l’Europe, mais cette proposition d’alliance ne m’éclaire pas assez sur ce qui changerait concrètement pour les gens. Je n’en tire pas de nouvelle préférence de vote.",
+        "Je vois l’idée de peser davantage sur les décisions européennes, mais je ne sais pas ce que cette alliance changerait pour mon travail ou mes factures. Ça ne suffit pas à modifier mon intention de vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0.000028111444778111557,
+          "lo": 0,
+          "hi": 0.00008433433433433467,
+          "stable": false
+        },
+        "philippe": {
+          "mean": -7.924591257923996e-7,
+          "lo": -0.000002377377377377199,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": -2.502502502502067e-7,
+          "lo": -7.507507507506202e-7,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": -6.256256256255711e-7,
+          "lo": -0.0000018768768768767131,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": -7.611778445111283e-7,
+          "lo": -0.000002283533533533385,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": -1.355522188855392e-7,
+          "lo": -4.0665665665661757e-7,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": -1.0427093760426787e-7,
+          "lo": -3.128128128128036e-7,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": -3.5452118785445655e-7,
+          "lo": -0.0000014180847514178262,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": -9.801468134800276e-7,
+          "lo": -0.0000029404404404400827,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": -3.1281281281278554e-7,
+          "lo": -9.384384384383566e-7,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": -1.5640640640639277e-7,
+          "lo": -4.692192192191783e-7,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": -3.128128128127584e-8,
+          "lo": -9.384384384382753e-8,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": -0.00002360694027360675,
+          "lo": -0.00007082082082082025,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "segment_2": {
+      "segmentId": "segment_2",
+      "segmentName": "Indépendants des communes denses",
+      "matchedCount": 3736,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.23044334912872835,
+          "after": 0.23044334912872835,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.0711131735315867,
+          "after": 0.0711131735315867,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.022537828004145378,
+          "after": 0.022537828004145378,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.07777759810344644,
+          "after": 0.07777759810344644,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.14879626462148907,
+          "after": 0.14879626462148907,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.01718434581932586,
+          "after": 0.01718434581932586,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.012580946843546645,
+          "after": 0.012580946843546645,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.028202499163577005,
+          "after": 0.028202499163577005,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.07812995112159284,
+          "after": 0.07812995112159284,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.023123580754693535,
+          "after": 0.023123580754693535,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.01181171761673259,
+          "after": 0.01181171761673259,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.005686753829717902,
+          "after": 0.005686753829717902,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.2726119914614176,
+          "after": 0.2726119914614176,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 9
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 39
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "J’entends surtout un discours de politique européenne, mais je ne vois pas ce que ça changerait concrètement pour mon fournil ou mes journées. Ça ne modifie pas mon choix.",
+        "Cette idée d’alliance en Europe, je la comprends de loin, mais je ne suis pas assez les affaires européennes pour que cette annonce change mon vote. J’ai surtout mes habitudes et mon commerce en tête.",
+        "Je vois que Marine Le Pen veut peser sur les règles européennes, mais une annonce à Rome ne change pas ce que je dois gérer dans mon épicerie au quotidien. Je reste sur mon choix habituel."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    }
+  },
+  "note": "Ces hypothèses portent sur l’exposition à l’événement de profils synthétiques. Les réactions directionnelles sont exploratoires et doivent être validées auprès de personnes réelles ; aucun déplacement électoral n’est estimé.",
+  "review": {
+    "status": "automatic",
+    "contentHash": "870eea93854a4bc57f85650d5b5e3cf0d3437f036b31dbb9cd6c29c2832753aa"
+  }
+}

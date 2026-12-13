@@ -1,0 +1,425 @@
+{
+  "schemaVersion": 2,
+  "eventId": "google-129197",
+  "methodVersion": "radar-probabilistic-v2",
+  "model": "gpt-6-luna",
+  "ontologyVersion": "fr-electorate-5",
+  "inputHash": "def0d5e60d506837",
+  "eventInputHash": "142db9303cd333975871bd8e8a2d706a29afc391ddcb72fbb49d507238b0a79b",
+  "computedAt": "2026-12-13T13:14:39.929Z",
+  "evidenceGrade": "hypothesis",
+  "index": {
+    "frame": "complete_communes",
+    "rowCount": 115011
+  },
+  "segments": [
+    {
+      "id": "segment_1",
+      "name": "Habitants de Mayotte",
+      "mechanism": "Le déplacement de Marine Le Pen à Mayotte et sa volonté de relancer le thème de l’immigration concernent directement les habitants du territoire où elle s’exprime.",
+      "reason": "La résidence à Mayotte est la caractéristique décisive pour mesurer l’exposition locale à sa visite et aux enjeux migratoires évoqués. Les tags fournis ne permettent pas d’identifier Mayotte.",
+      "all": [],
+      "any": [],
+      "none": [],
+      "membershipGaps": [
+        "Résidence à Mayotte"
+      ],
+      "measurementNeeds": [
+        "Exposition à la visite de Marine Le Pen à Mayotte",
+        "Perception de l’immigration à Mayotte"
+      ],
+      "count": 0,
+      "distinctCommunes": 0,
+      "status": "invalid_filter",
+      "issue": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [],\n    \"message\": \"At least one positive tag is required\"\n  }\n]",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Marine Le Pen en déplacement à Mayotte pour relancer le thème de l'immigration",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_2",
+      "name": "Électeurs de Marine Le Pen",
+      "mechanism": "La relance du thème de l’immigration par Marine Le Pen vise notamment sa base de soutien, dont il faut mesurer l’adhésion à cette prise de parole et à sa priorité politique.",
+      "reason": "Le vote passé ou le soutien actuel à Marine Le Pen ne se déduit ni de l’âge, ni de la profession, ni des autres tags disponibles ; une composition par ces caractéristiques serait un substitut approximatif.",
+      "all": [],
+      "any": [],
+      "none": [],
+      "membershipGaps": [
+        "Vote passé pour Marine Le Pen ou soutien actuel à sa candidature"
+      ],
+      "measurementNeeds": [
+        "Soutien à Marine Le Pen",
+        "Priorité accordée à l’immigration"
+      ],
+      "count": 0,
+      "distinctCommunes": 0,
+      "status": "invalid_filter",
+      "issue": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [],\n    \"message\": \"At least one positive tag is required\"\n  }\n]",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Marine Le Pen en déplacement à Mayotte pour relancer le thème de l'immigration",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_3",
+      "name": "Personnes directement exposées aux enjeux migratoires à Mayotte",
+      "mechanism": "À Mayotte, où Marine Le Pen effectue son déplacement pour relancer le thème de l’immigration, les personnes directement confrontées aux conséquences locales de cette question sont particulièrement concernées par son discours.",
+      "reason": "La résidence à Mayotte est indispensable pour circonscrire le public local ; les tags disponibles ne distinguent pas les habitants de Mayotte des autres communes.",
+      "all": [],
+      "any": [],
+      "none": [],
+      "membershipGaps": [
+        "Résidence à Mayotte"
+      ],
+      "measurementNeeds": [
+        "Expérience directe des enjeux migratoires à Mayotte",
+        "Perception des effets locaux de l’immigration"
+      ],
+      "count": 0,
+      "distinctCommunes": 0,
+      "status": "invalid_filter",
+      "issue": "[\n  {\n    \"code\": \"custom\",\n    \"path\": [],\n    \"message\": \"At least one positive tag is required\"\n  }\n]",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Marine Le Pen en déplacement à Mayotte pour relancer le thème de l'immigration",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_4",
+      "name": "Femmes adultes des communes denses",
+      "mechanism": "Le déplacement de Marine Le Pen à Mayotte pour relancer le thème de l’immigration peut s’adresser aux électrices adultes des communes denses, auprès desquelles son discours sur l’immigration cherche à mobiliser ou à convaincre.",
+      "reason": "Intersection du sexe, de plusieurs âges adultes et de la densité ; filtre distinct et testable, sans prétendre identifier les habitantes de Mayotte ni les électrices de Marine Le Pen.",
+      "all": [
+        "sex.female",
+        "geo.dense"
+      ],
+      "any": [
+        "age.25_34",
+        "age.35_49",
+        "age.50_64"
+      ],
+      "none": [],
+      "membershipGaps": [
+        "Résidence à Mayotte"
+      ],
+      "measurementNeeds": [
+        "Exposition au déplacement de Marine Le Pen à Mayotte",
+        "Attitude envers le thème de l’immigration",
+        "Perception de la pertinence du discours de Marine Le Pen"
+      ],
+      "count": 36444,
+      "distinctCommunes": 72,
+      "status": "incomplete_membership",
+      "issue": "Attributs absents des tags : Résidence à Mayotte",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Marine Le Pen en déplacement à Mayotte pour relancer le thème de l'immigration",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    }
+  ],
+  "globalScenarios": [
+    {
+      "intervention": "Marine Le Pen en déplacement à Mayotte pour relancer le thème de l'immigration",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "outcomeToMeasure": "intention de vote par bloc et abstention",
+      "reason": "Scénario global unique, formulé par gabarit : l’événement tel qu’énoncé comparé à son absence, sur l’ensemble de l’échantillon."
+    }
+  ],
+  "contrasts": {
+    "global_1": {
+      "segmentId": "global_1",
+      "segmentName": "Whole-index scenario",
+      "matchedCount": 2000,
+      "sampledCount": 96,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.33597562462290287,
+          "after": 0.3364517191196219,
+          "change": 0.00047609449671903725
+        },
+        "philippe": {
+          "before": 0.054672657298253574,
+          "after": 0.0546701118963052,
+          "change": -0.0000025454019483769907
+        },
+        "attal": {
+          "before": 0.017741478956849775,
+          "after": 0.01774064439232533,
+          "change": -8.345645244461908e-7
+        },
+        "glucksmann": {
+          "before": 0.05780788898382955,
+          "after": 0.057784113642857314,
+          "change": -0.000023775340972233272
+        },
+        "melenchon": {
+          "before": 0.09172151056657035,
+          "after": 0.09169680621124644,
+          "change": -0.000024704355323909577
+        },
+        "tondelier": {
+          "before": 0.011782336383917012,
+          "after": 0.011781752153226736,
+          "change": -5.84230690275564e-7
+        },
+        "roussel": {
+          "before": 0.009073770800842441,
+          "after": 0.009073301330871468,
+          "change": -4.69469970973066e-7
+        },
+        "retailleau": {
+          "before": 0.02053316753626762,
+          "after": 0.020532176648920684,
+          "change": -9.908873469348378e-7
+        },
+        "lisnard": {
+          "before": 0.06510005830647236,
+          "after": 0.0650969083211497,
+          "change": -0.000003149985322664639
+        },
+        "zemmour": {
+          "before": 0.03329639340148964,
+          "after": 0.0332950788981085,
+          "change": -0.0000013145033811376439
+        },
+        "dupont-aignan": {
+          "before": 0.017512864346446545,
+          "after": 0.017512175803026702,
+          "change": -6.885434198425355e-7
+        },
+        "arthaud": {
+          "before": 0.0035421294382888963,
+          "after": 0.0035419729274025927,
+          "change": -1.5651088630360202e-7
+        },
+        "abstention": {
+          "before": 0.28124011935786936,
+          "after": 0.2808232386549374,
+          "change": -0.00041688070293194324
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 79
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 17
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je comprends qu’elle parle d’immigration, un sujet qui compte pour moi, mais un déplacement à Mayotte ne change pas vraiment ce que je pense au quotidien. Je reste surtout attentive à ce qui se passe ici.",
+        "Je vois bien que Marine Le Pen remet l’immigration au centre, mais ce déplacement à Mayotte ne change pas mes préoccupations concrètes : au travail, c’est surtout la sécurité et le bon fonctionnement de l’atelier qui comptent. Je ne modifierais pas mon choix pour cette annonce seule.",
+        "C’est loin de ma vie en Martinique, et je n’ai pas assez d’éléments pour juger ce déplacement. Je ne pense pas que cela change mon intention de vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0.00047609449671908,
+          "lo": 0.0000281322989656325,
+          "hi": 0.001138063616812782,
+          "stable": false
+        },
+        "philippe": {
+          "mean": -0.0000025454019483743887,
+          "lo": -0.0000061347043436218536,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": -8.345645244442392e-7,
+          "lo": -0.000002065755635394811,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": -0.000023775340972234502,
+          "lo": -0.00005712275401654128,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": -0.00002470435532392772,
+          "lo": -0.00006167097291011755,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": -5.8423069027607e-7,
+          "lo": -0.0000013564625079320461,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": -4.694699709729756e-7,
+          "lo": -0.0000012105458832246242,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": -9.908873469327236e-7,
+          "lo": -0.000002284473852610057,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": -0.000003149985322663916,
+          "lo": -0.000007384388396412146,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": -0.0000013145033811365597,
+          "lo": -0.00000306832383485674,
+          "hi": -3.1281281281278554e-7,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": -6.88543419839319e-7,
+          "lo": -0.0000015651297590174714,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": -1.5651088630379628e-7,
+          "lo": -4.2782428386968166e-7,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": -0.00041688070293197126,
+          "lo": -0.0010261941095274414,
+          "hi": -0.0000027736069402733987,
+          "stable": false
+        }
+      }
+    }
+  },
+  "note": "Ces hypothèses portent sur l’exposition à l’événement de profils synthétiques. Les réactions directionnelles sont exploratoires et doivent être validées auprès de personnes réelles ; aucun déplacement électoral n’est estimé.",
+  "review": {
+    "status": "automatic",
+    "contentHash": "6ad05599b6476d6bf84c9d1e8f762460a3a5f05348f6217add2336c197ed503f"
+  }
+}

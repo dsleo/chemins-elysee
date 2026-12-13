@@ -1,0 +1,1247 @@
+{
+  "schemaVersion": 2,
+  "eventId": "google-126374",
+  "methodVersion": "radar-probabilistic-v2",
+  "model": "gpt-6-luna",
+  "ontologyVersion": "fr-electorate-5",
+  "inputHash": "d2ad3cd667fabdcc",
+  "eventInputHash": "ad99a87fde2e9aebae9a2c909aaafe436a0c6f7f8e522a06df5c387bed8bad1d",
+  "computedAt": "2026-12-13T13:14:48.813Z",
+  "evidenceGrade": "hypothesis",
+  "index": {
+    "frame": "complete_communes",
+    "rowCount": 115011
+  },
+  "segments": [
+    {
+      "id": "segment_1",
+      "name": "Retraités de 65 ans et plus vivant en couple",
+      "mechanism": "L’inflation peut peser sur le budget des retraités, tandis que la baisse de Wall Street peut alimenter l’incertitude économique générale. Ce groupe permet d’examiner ces préoccupations chez des personnes âgées retraitées vivant en couple, sans présumer de leur niveau de pension ou de leur exposition financière.",
+      "reason": "L’âge, le statut de retraité et la composition du foyer ciblent des personnes susceptibles d’être attentives au coût de la vie et à la stabilité économique.",
+      "all": [
+        "occupation.retired",
+        "household.couple_no_children"
+      ],
+      "any": [
+        "age.65_74",
+        "age.75_plus"
+      ],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Inquiétude face à l’inflation",
+        "Perception de la sécurité économique à la retraite",
+        "Attention portée aux nouvelles de Wall Street"
+      ],
+      "count": 14031,
+      "distinctCommunes": 163,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Wall Street en baisse, l'inflation inquiète...",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_2",
+      "name": "Parents salariés de 25 à 49 ans en commune dense",
+      "mechanism": "L’inflation peut affecter les dépenses courantes des familles avec enfants, tandis que les nouvelles de Wall Street constituent un signal de conjoncture économique. Ce segment permet de tester les préoccupations liées au budget familial dans le contexte précis de l’inflation mentionnée.",
+      "reason": "L’intersection entre vie familiale, activité salariée, âge et commune dense cible des ménages susceptibles d’être directement préoccupés par la hausse des prix des dépenses du foyer.",
+      "all": [
+        "household.couple_with_children",
+        "occupation.employee",
+        "geo.dense"
+      ],
+      "any": [
+        "age.25_34",
+        "age.35_49"
+      ],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Perception de l’effet de l’inflation sur le budget familial",
+        "Inquiétude face au coût de la vie",
+        "Attention portée aux nouvelles de Wall Street"
+      ],
+      "count": 6184,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Wall Street en baisse, l'inflation inquiète...",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    },
+    {
+      "id": "segment_3",
+      "name": "Cadres de 25 à 49 ans en commune dense",
+      "mechanism": "La baisse de Wall Street concerne directement les nouvelles des marchés financiers et peut susciter des réactions chez des cadres susceptibles de suivre l’actualité économique. Le segment sert à tester cette attention et l’inquiétude associée, sans inférer la détention d’actifs financiers.",
+      "reason": "Âge, profession et densité urbaine composent un groupe circonscrit pour étudier la réception des nouvelles de Wall Street et leur lien perçu avec l’inflation.",
+      "all": [
+        "occupation.executive_professional",
+        "geo.dense"
+      ],
+      "any": [
+        "age.25_34",
+        "age.35_49"
+      ],
+      "none": [],
+      "membershipGaps": [],
+      "measurementNeeds": [
+        "Attention portée aux nouvelles de Wall Street",
+        "Inquiétude face à l’inflation",
+        "Perception du lien entre marchés financiers et économie quotidienne"
+      ],
+      "count": 7517,
+      "distinctCommunes": 72,
+      "status": "filterable_discovery_sample",
+      "repairs": [],
+      "counterfactual": {
+        "intervention": "Wall Street en baisse, l'inflation inquiète...",
+        "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+        "outcomeToMeasure": "intention de vote par bloc et abstention"
+      }
+    }
+  ],
+  "globalScenarios": [
+    {
+      "intervention": "Wall Street en baisse, l'inflation inquiète...",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "outcomeToMeasure": "intention de vote par bloc et abstention",
+      "reason": "Scénario global unique, formulé par gabarit : l’événement tel qu’énoncé comparé à son absence, sur l’ensemble de l’échantillon."
+    }
+  ],
+  "contrasts": {
+    "segment_2": {
+      "segmentId": "segment_2",
+      "segmentName": "Parents salariés de 25 à 49 ans en commune dense",
+      "matchedCount": 6184,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.2664267530100864,
+          "after": 0.2664267530100864,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.06136801780551778,
+          "after": 0.06136801780551778,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.019768658268658278,
+          "after": 0.019768658268658278,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.0735091722800056,
+          "after": 0.0735091722800056,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.1558419199044199,
+          "after": 0.1558419199044199,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.015455801705801709,
+          "after": 0.015455801705801709,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.011414861519028189,
+          "after": 0.011414861519028189,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.019143075601408932,
+          "after": 0.019143075601408932,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.058762873492040124,
+          "after": 0.058762873492040124,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.02651963574880241,
+          "after": 0.02651963574880241,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.013332734520234521,
+          "after": 0.013332734520234521,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.005770461457961459,
+          "after": 0.005770461457961459,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.27268603468603464,
+          "after": 0.27268603468603464,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 23
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 25
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "La baisse de Wall Street et l’inflation, ça m’inquiète surtout pour le budget du foyer et les dépenses du quotidien. Mais sans mesure précise qui change quelque chose pour nous, ça ne modifie pas mon choix électoral.",
+        "L’inflation me préoccupe parce qu’on a un enfant et que les dépenses s’accumulent, mais une baisse de Wall Street ne change pas directement mon quotidien. Je ne vois pas de raison de modifier mon intention de vote sur cette seule nouvelle.",
+        "Je surveille davantage ce que coûtent les courses et les factures que les mouvements de Wall Street. Cette nouvelle me préoccupe un peu, mais elle reste trop générale pour changer mon vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "segment_3": {
+      "segmentId": "segment_3",
+      "segmentName": "Cadres de 25 à 49 ans en commune dense",
+      "matchedCount": 7517,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.22622372459692727,
+          "after": 0.22622372459692727,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.09310865667561245,
+          "after": 0.09310865667561245,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.029841356779214286,
+          "after": 0.029841356779214286,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.09072606406140792,
+          "after": 0.09072606406140792,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.17310149386204388,
+          "after": 0.17310149386204388,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.01892024236652891,
+          "after": 0.01892024236652891,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.014440301884705168,
+          "after": 0.014440301884705168,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.025256664379508877,
+          "after": 0.025256664379508877,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.07708307747407205,
+          "after": 0.07708307747407205,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.02239733281580299,
+          "after": 0.02239733281580299,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.011146488980473069,
+          "after": 0.011146488980473069,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.006355609275789959,
+          "after": 0.006355609275789959,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.2113989868479131,
+          "after": 0.2113989868479131,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 32
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 16
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "La baisse de Wall Street et l’inflation me préoccupent surtout si elles finissent par peser sur les budgets des projets et sur le coût de la vie. Mais sans conséquence concrète que je constate, je ne changerais pas mon vote pour un titre de presse.",
+        "Je vois passer ce genre d’alerte économique, mais sans effet immédiat sur mon travail ou mon quotidien, ça ne me ferait pas revoir mon intention de vote.",
+        "L’inflation, je la remarque surtout dans les dépenses du quotidien, mais cette nouvelle sur Wall Street ne m’apporte rien de suffisamment concret pour modifier mon vote. Je garde mon intention de départ."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "global_1": {
+      "segmentId": "global_1",
+      "segmentName": "Whole-index scenario",
+      "matchedCount": 2000,
+      "sampledCount": 96,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 96
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.33887226193975667,
+          "after": 0.33887226193975667,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.05472801912678702,
+          "after": 0.05472801912678702,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.01751330781618037,
+          "after": 0.01751330781618037,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.05709357134606402,
+          "after": 0.05709357134606402,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.08893942025219491,
+          "after": 0.08893942025219491,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.011897927148326633,
+          "after": 0.011897927148326633,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.009064028876797867,
+          "after": 0.009064028876797867,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.021129968935048347,
+          "after": 0.021129968935048347,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.06459858521193078,
+          "after": 0.06459858521193078,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.03355792492175957,
+          "after": 0.03355792492175957,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.01678411864823369,
+          "after": 0.01678411864823369,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.003333773708779207,
+          "after": 0.003333773708779207,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.28248709206814093,
+          "after": 0.28248709206814093,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 83
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 13
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "Je vois passer que les marchés baissent et que l’inflation inquiète, mais sans effet concret annoncé sur mon salaire ou les prix que je paie, je ne change pas mon intention de vote. Je garde surtout un œil sur les dépenses du quotidien.",
+        "La baisse de Wall Street me paraît assez lointaine ; l’inflation, en revanche, je la remarque surtout dans mes achats. Mais ce titre seul ne m’apprend rien de concret sur ce qui va changer pour ma retraite, donc je reste sur mon choix habituel.",
+        "Comme indépendant du secteur culturel, je suis attentif aux difficultés économiques, mais une baisse de Wall Street et une inquiétude générale sur l’inflation ne disent pas encore ce que cela changera pour mes contrats ou mon budget. Je n’en tire pas de raison suffisante pour modifier mon vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    },
+    "segment_1": {
+      "segmentId": "segment_1",
+      "segmentName": "Retraités de 65 ans et plus vivant en couple",
+      "matchedCount": 14031,
+      "sampledCount": 48,
+      "evidenceGrade": "unvalidated_llm_directional_hypothesis",
+      "comparator": "L’événement n’a pas lieu ou n’est pas relayé dans les médias",
+      "summary": {
+        "radical_left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "left": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "center": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "far_right": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateSummary": {
+        "le-pen": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "philippe": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "attal": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "glucksmann": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "melenchon": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "tondelier": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "roussel": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "retailleau": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "lisnard": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "zemmour": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "dupont-aignan": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "arthaud": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        },
+        "abstention": {
+          "toward": 0,
+          "away": 0,
+          "noClearChange": 48
+        }
+      },
+      "candidateLevels": {
+        "le-pen": {
+          "before": 0.24909312567636552,
+          "after": 0.24909312567636552,
+          "change": 0
+        },
+        "philippe": {
+          "before": 0.07960101145582738,
+          "after": 0.07960101145582738,
+          "change": 0
+        },
+        "attal": {
+          "before": 0.025679718742351507,
+          "after": 0.025679718742351507,
+          "change": 0
+        },
+        "glucksmann": {
+          "before": 0.0755416933540861,
+          "after": 0.0755416933540861,
+          "change": 0
+        },
+        "melenchon": {
+          "before": 0.0853321661473459,
+          "after": 0.0853321661473459,
+          "change": 0
+        },
+        "tondelier": {
+          "before": 0.015703984724696817,
+          "after": 0.015703984724696817,
+          "change": 0
+        },
+        "roussel": {
+          "before": 0.012163316850819854,
+          "after": 0.012163316850819854,
+          "change": 0
+        },
+        "retailleau": {
+          "before": 0.04369414331928057,
+          "after": 0.04369414331928057,
+          "change": 0
+        },
+        "lisnard": {
+          "before": 0.1334987014368636,
+          "after": 0.1334987014368636,
+          "change": 0
+        },
+        "zemmour": {
+          "before": 0.024599051953234124,
+          "after": 0.024599051953234124,
+          "change": 0
+        },
+        "dupont-aignan": {
+          "before": 0.012247276101325519,
+          "after": 0.012247276101325519,
+          "change": 0
+        },
+        "arthaud": {
+          "before": 0.0032698766240452926,
+          "after": 0.0032698766240452926,
+          "change": 0
+        },
+        "abstention": {
+          "before": 0.2395759336137577,
+          "after": 0.2395759336137577,
+          "change": 0
+        }
+      },
+      "candidateTransitions": {
+        "le-pen": {
+          "le-pen": 28
+        },
+        "philippe": {},
+        "attal": {},
+        "glucksmann": {},
+        "melenchon": {},
+        "tondelier": {},
+        "roussel": {},
+        "retailleau": {},
+        "lisnard": {},
+        "zemmour": {},
+        "dupont-aignan": {},
+        "arthaud": {},
+        "abstention": {
+          "abstention": 20
+        }
+      },
+      "note": "Effet estimé = différence entre deux distributions de vote simulées (avec / sans l’événement) sur des profils synthétiques, avec intervalle de bootstrap. Hypothèse non validée par des réponses humaines ; ce n’est pas une prévision de vote.",
+      "runs": 2,
+      "mechanisms": [
+        "La baisse de Wall Street et les inquiétudes sur l’inflation me préoccupent un peu, surtout si cela finit par renchérir les dépenses du quotidien. Mais je ne vois pas assez de lien direct avec ma vie pour changer mon choix de vote.",
+        "J’entends parler de l’inflation, mais la baisse de Wall Street, ça me paraît loin de mon jardin et de mes habitudes. Je ne changerais pas mon vote pour cette nouvelle seule.",
+        "Je surveille surtout les conséquences concrètes sur le coût des courses et de l’énergie ; une baisse de Wall Street ne me dit pas encore ce qui va changer pour nous. Cette information ne suffit pas à modifier mon intention de vote."
+      ],
+      "quotes": {},
+      "candidateEffect": {
+        "le-pen": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "philippe": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "attal": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "glucksmann": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "melenchon": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "tondelier": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "roussel": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "retailleau": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "lisnard": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "zemmour": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "dupont-aignan": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "arthaud": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        },
+        "abstention": {
+          "mean": 0,
+          "lo": 0,
+          "hi": 0,
+          "stable": false
+        }
+      }
+    }
+  },
+  "note": "Ces hypothèses portent sur l’exposition à l’événement de profils synthétiques. Les réactions directionnelles sont exploratoires et doivent être validées auprès de personnes réelles ; aucun déplacement électoral n’est estimé.",
+  "review": {
+    "status": "automatic",
+    "contentHash": "174d92a992cf038e3d081c5af1ae19efeea20cbf429fe33ed882bebb31e5294a"
+  }
+}
