@@ -11,8 +11,15 @@ data/generated/*
 !data/generated/.gitkeep
 !data/generated/analyses/
 data/radar/
+data/trajectories/private-response-controls/
 data/generated/trust-runs/
 
 test-results/
 playwright-report/
 __pycache__/
+
+# Regenerable trajectory data (large; rebuilt by scripts)
+data/trajectories/impact-library/
+data/trajectories/historical/events/*.gz
+data/trajectories/historical/events/*.jsonl
+data/trajectories/runs/**/path-2027.json.gz

@@ -54,6 +54,7 @@ for (const theme of ["light", "dark"] as const) {
     "/candidates/le-pen/",
     "/method/",
     "/about/",
+    "/scenarios/",
     "/missing-page/",
   ]) {
     test(`${theme} mobile accessibility ${route}`, async ({ page }) => {
@@ -106,6 +107,37 @@ test("the known source mismatches cannot reappear in published event pages", asy
     expect(html, `${id} shows its interval`).toMatch(/\(entre [\d,]+ et [\d,]+\)/);
     expect(html, `${id} must not show the retired alternative scenario`).not.toContain("SCÉNARIO ALTERNATIF");
   }
+});
+
+test("recorded scenario exposes reach assumptions and labels simulated responses", async ({ page }) => {
+  await page.goto(`${prefix}/scenarios/`);
+  const reach = page.getByRole("group", { name: "Hypothèse de portée du scénario" });
+  await expect(reach.getByRole("button", { name: /^50 %/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Réponses simulées par un modèle de langage.")).toBeVisible();
+  const comparison = page.getByRole("region", { name: "Comparaison du parcours enregistré" });
+  await expect(comparison.getByRole("row", { name: /Marine Le Pen/ })).toContainText("18,7 %");
+  await expect(comparison.getByRole("cell", { name: "Indisponible" })).toHaveCount(0);
+  await reach.getByRole("button", { name: /^0 %/ }).click();
+  await expect(page.getByText("Portée supposée nulle.")).toBeVisible();
+  await page.getByRole("button", { name: /^Semaine 3,/ }).click();
+  await expect(page.getByText("Aucune personne exposée").first()).toBeVisible();
+  await reach.getByRole("button", { name: /^100 %/ }).click();
+  await expect(page.getByText("Réponses simulées par un modèle de langage.")).toBeVisible();
+  await expect(page.getByText("Réponse synthétique appliquée").first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test("scenario editor validates the matrix and replays its fixed path", async ({ page }) => {
+  await page.goto(`${prefix}/scenarios/`);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Rejouer le même chemin");
+  await expect(page.getByRole("heading", { name: "Retrait d’Inès Laurent" })).toBeVisible();
+  await page.getByLabel("Point de départ").selectOption("favorable");
+  await page.getByRole("button", { name: "Appliquer au parcours" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Matrice appliquée à l’événement" })).toBeVisible();
+  await page.getByLabel("Part transférée d’Inès Laurent vers Claire Martin").fill("20");
+  await expect(page.getByRole("button", { name: "Appliquer au parcours" })).toBeDisabled();
+  await expect(page.getByRole("alert").filter({ hasText: "totalise" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("every selectable chart line has meaningful light-theme contrast", async ({
