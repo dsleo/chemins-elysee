@@ -13,7 +13,7 @@ Scope: backend only. The frontend is out of scope, except for the page data swap
 | Context cap $c$ | 2017 pooled share $26/49$ | $c = 0.55$, sample floor 4 | Historical ceiling, not a calibration |
 | 2027 explorer path | seed 2027, 17 weeks, 200 personas | 37 events, 0 unavailable | Current page data |
 | Stale analyses | 16 stale, 5 orphaned | 16 regenerated, 5 archived; 302/302 pass | Done |
-| GDELT 2017 labels | 88 candidates | 35 yes, 27 no, 26 unclear | Not fit for the benchmark |
+| GDELT 2017 labels | 88 candidates | 35 yes, 32 no, 21 unclear (3 passes) | Not fit for the benchmark |
 | Voter validation | public panels | none feasible | Blocked (restricted access) |
 | Tests | full suite | see §4 | Firefox: 1 open failure |
 | Commit | working tree | one commit on the branch | See §5 |
@@ -79,8 +79,8 @@ Notation: $y$ observed poll change (points), $\hat y$ simulated change, $\rho$ a
 ### Step 6. GDELT 2017 re-adjudication (labels, not a verdict)
 
 - **Input.** 120 candidate rows (C001–C120), 30 background rows. Rows were judged by agents, not people, from source URLs and searches.
-- **Operation.** Two passes over the 88 unclear or snippet-only rows, each reader checking up to three searches per row.
-- **Output.** 35 yes, 27 no, 26 unclear. Evidence: 33 two-source, 10 one-source, 19 snippet, 26 unclear. Rate of yes: $\hat p = 35/88 = 0.40$. Background sample: 1 of 30 confirmed.
+- **Operation.** Three passes: two over the 88 candidate rows, then a third over the 26 rows still unclear, each reader checking up to three searches per row.
+- **Output.** After the third pass (`final-candidate-part3-unclear.csv`, 26 rows): 35 yes, 32 no, 21 unclear. Before it: 35 yes, 27 no, 26 unclear, with evidence 33 two-source, 10 one-source, 19 snippet, 26 unclear. Rate of yes: $\hat p = 35/88 = 0.40$. Background sample: 1 of 30 confirmed.
 - **Problems.** Several yes rows have dates that differ from the sample date. C115 places the event in Nice, not Paris. Many links were blocked.
 - **Consequence.** Labels are not fit for the incidence benchmark, which stays blocked until a person checks the sources. Files: `data/trajectories/historical/events/adjudication-2017/reviews/final-candidate-part1.csv` and `part2.csv`.
 
