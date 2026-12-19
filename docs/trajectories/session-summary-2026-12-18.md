@@ -129,8 +129,19 @@ Excluded by `.gitignore` (regenerable, about 300 MB): `data/trajectories/impact-
 ## 6. Still open
 
 1. Firefox subgroup clip on `google-6926` (design decision).
-2. Events API HTTP 503; events current only to 12 December.
+2. Events API: resolved 19 Dec (feed through 18 Dec 2026 22:31 UTC). See the explorer note, 'Update 19 Dec 2026'.
 3. GDELT labels need a person who can open the sources before the incidence benchmark can run.
 4. Fading and the 2022 event list cannot be validated further from current data.
 5. Voter validation needs restricted access (CDSP or the authors).
 6. Regeneration cost not computed; the explorer's few thousand calls not separately recorded.
+
+
+## Update 19 Dec 2026
+
+- Analysis overspend guard: `--dry-run`, `--max-events 25`, `run-hash stale` check. Verified; 285 rewritten analyses kept.
+- Re-analysed `google-4172` and `google-131414` with `--only` (77 calls each).
+- 2022 backtest v5: source-check decisions applied (Pécresse date, Maréchal title); 39 scored, Pearson 0.244, slope 0.520.
+- GDELT 2017 round 4: no label changes (21 unclear).
+- Explorer page data re-exported with `eventsThrough` stamp; freshness gate refuses feeds older than yesterday.
+- Tests: Vitest 68/68, tsc clean, Python 350 OK, Chromium 29/29.
+- Not done: Firefox layout (frontend), voter validation (restricted data request), push.

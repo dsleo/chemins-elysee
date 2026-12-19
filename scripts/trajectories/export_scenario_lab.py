@@ -7,7 +7,8 @@ This export never opens the release gate and never substitutes missing effects.
 from __future__ import annotations
 
 import argparse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 import gzip
 from hashlib import sha256
 import json
@@ -121,8 +122,17 @@ def export(dirs):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in CASES:parser.add_argument('--'+name,type=Path,required=True)
-    parser.add_argument('--output',type=Path,required=True);args=parser.parse_args()
+    parser.add_argument('--output',type=Path,required=True)
+    # ponytail: freshness gate reads only the feed's `through` stamp; the explorer's path does not ingest events.
+    parser.add_argument('--event-decisions',type=Path,default=Path('data/event-decisions.json'))
+    parser.add_argument('--allow-stale-feed',action='store_true')
+    args=parser.parse_args()
+    feed_through=json.loads(args.event_decisions.read_text(encoding='utf-8'))['through']
+    today=datetime.now(ZoneInfo('Europe/Paris')).date()
+    if date.fromisoformat(feed_through[:10])<today-timedelta(days=1) and not args.allow_stale_feed:
+        parser.error(f'event feed ends {feed_through[:10]}, before {today}; run npm run data:collect or pass --allow-stale-feed')
     result=export({name:getattr(args,name) for name in CASES})
+    result['eventsThrough']=feed_through
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
     print(json.dumps({'output':str(args.output),'cases':{k:v['unavailableCount'] for k,v in result['cases'].items()},'releaseReady':False}))
 

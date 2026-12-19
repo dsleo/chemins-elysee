@@ -131,5 +131,18 @@ The whole session, including crashed and superseded runs, made about 12,100 prov
 - **Fading.** Cannot be estimated from 2022. A sensitivity range (r from 0.5 to 1.0) has been suggested but not run.
 - **GDELT adjudication by a person.** The unclear rows and the snippet-only rows need a reviewer who can open the sources. The incidence benchmark stays blocked until then.
 - **Firefox layout.** One browser test fails: a subgroup label on `google-6926` is clipped at the desktop two-line clamp. A three-line clamp did not fix it, so the design needs a decision.
-- **Events feed.** The events API returned HTTP 503. Events are current only to 12 December 2026 until collection succeeds again.
+- **Events feed.** Resolved 19 Dec 2026: collection succeeded and the feed runs to 18 Dec 2026 22:31 UTC (345 snapshot events). The explorer's path does not ingest the feed; `export_scenario_lab.py` now stamps `eventsThrough` and refuses a feed older than yesterday unless `--allow-stale-feed` is passed.
 - **WebKit** browser checks run only in CI.
+
+
+## Update 19 Dec 2026
+
+**Analysis overspend, fixed.** A plain `data:analyze` on 18 Dec re-analysed every event (22,005 calls, about 94.6M tokens), because 216 committed analyses were built with `gpt-4.1-mini` and the hash includes the model. Guards now in code: `--dry-run` (plans with no model calls), `--max-events N` (default 25; `--allow-many` overrides), and `check-analyses` reports `run-hash stale` (`--strict` exits non-zero). Dry run verified; cap refusal verified with exit 2. The 285 rewritten analyses are kept. `google-4172` and `google-131414` were re-analysed with `--only` (77 calls each, about 330k tokens each). Final state: 345 publishable, 0 stale, 0 run-hash stale.
+
+**2022 backtest v5.** Source-check decisions: the Pécresse event moves to 5 Jan 2022 (low confidence: one source dates it 5 Jan, coverage is 6 Jan); the Maréchal title now reads "apporte son soutien à" because she did not join Reconquête; the 19 dropped events stay dropped; Ukraine stays as a judgement. The two controls in the built-in list (14 and 23 March) are not in the v4 event file, so they play no part in the results. Two events needed live calls (about 200 provider attempts). Result: 39 scored, 468 cells, Pearson 0.244, slope 0.520 (90% bootstrap 0.32–0.75), actor sign agreement 32/51. Compare v4: Pearson 0.241, slope 0.513. Retention: the backtest never applies fading, so r = 0.5 and r = 1.0 give identical scores (MSE 0.368, slope 0.513); the fading sensitivity cannot be tested on 2022 data.
+
+**GDELT 2017, round 4.** A fourth agent pass on the 21 unclear rows: 0 yes, 0 no, 21 unclear. Totals unchanged: 35 yes, 32 no, 21 unclear.
+
+**Explorer.** Page data re-exported from the existing runs (no model calls): the numbers are identical to the 18 Dec page, and `eventsThrough` is now stamped. The explorer's path depends on 2017 event rates and the 15 Dec poll baseline; the feed does not change it. Making the feed drive the path would be a design change with model spend.
+
+**Tests.** `npm test` 68/68 (Vitest) plus Node tests; `tsc --noEmit` clean; Python trajectory tests 350 OK; Chromium 29/29. Firefox was not run, and its `google-6926` layout failure is still open (frontend).
