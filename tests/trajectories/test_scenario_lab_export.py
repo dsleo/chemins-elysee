@@ -1,13 +1,17 @@
 import json
 from pathlib import Path
 import unittest
-from scripts.trajectories.export_scenario_lab import verify_weekly
+from scripts.trajectories.export_scenario_lab import scenario_metadata, verify_weekly
 
 
 ROOT=Path(__file__).resolve().parents[2]
 
 
 class ScenarioLabExportTests(unittest.TestCase):
+    def test_seed_and_gain_are_recorded_or_explicitly_missing(self):
+        self.assertEqual(scenario_metadata({'impactGain': .5}, {'seed': 2027}), {'seed': 2027, 'impactGain': .5})
+        self.assertEqual(scenario_metadata({}, {}), {'seed': None, 'impactGain': None})
+
     @classmethod
     def setUpClass(cls):
         cls.data=json.loads((ROOT/'src/data/scenario-lab-2027.json').read_text())

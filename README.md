@@ -53,6 +53,8 @@ Les pourcentages décrivent des **réponses simulées**, sans estimer la proport
 
 ## Génération d’événements de campagne
 
+Pour le périmètre, la configuration reproductible et les limites de la simulation synthétique 2027, commencer par le [guide v1 du moteur](docs/trajectories/v1.md). Ce moteur produit des scénarios conditionnels, pas une prévision électorale.
+
 Le générateur événementiel campagne échantillonne des comptes et des types à la semaine. Le runner couplé applique chaque événement puis transmet les parts d'opinion au callback qui choisit les prochaines opportunités; les lois de taux et de mélange des types restent celles fournies pour le parcours. Commencer par les trois guides : [ontologie](docs/trajectories/event-ontology.html), [contraintes](docs/trajectories/logic-constraints-review.html), [échantillonnage et ajustement](docs/trajectories/probabilistic-sampling-review.html).
 
 ```sh

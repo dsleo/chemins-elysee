@@ -221,7 +221,8 @@ class Policy2027ContractTests(unittest.TestCase):
         unavailable = [row for row in result["eventTrace"] if row["response"]["status"] == "impact_unavailable"]
         self.assertTrue(unavailable)
         for row in unavailable:
-            self.assertIn("invalid conditional vector", row["response"]["transition"]["reason"])
+            reason = row["response"]["transition"]["reason"]
+            self.assertTrue("invalid conditional vector" in reason or "inactive choice" in reason, reason)
             self.assertEqual(row["sharesBefore"], row["sharesAfter"])
 
     def test_single_persona_and_projection_are_rejected(self):

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { pollCandidates } from "../../data/chartData";
 import scenario from "../../data/scenario-lab-2027.json";
+import { retentionDescription } from "./scenario-display";
 
 type ReachCase = "none" | "half" | "full";
 type EventStatus = "unavailable" | "structural" | "zero_control" | "not_exposed" | "applied";
@@ -82,6 +83,12 @@ export function RecordedScenarioLab() {
       })}</p></div>
     </div>
 
+    <div className="recorded-assumption" aria-label="Hypothèses et limites du scénario">
+      <strong>Hypothèses et limites de ce parcours enregistré</strong>
+      <span>Un seul parcours fictif{current.seed != null ? `, graine ${current.seed}` : ""}, avec {choices.length - 2} candidatures de travail. {current.impactGain != null ? `L’amplitude des réponses utilise un coefficient supposé de ${current.impactGain.toLocaleString("fr-FR")}` : "Le coefficient d’amplitude n’est pas renseigné pour ce parcours"} ; la persistance hebdomadaire est de {Math.round(current.weeklyRetention * 100)} %. La portée sélectionnée est de {Math.round(current.assumedReach * 100)} %. Ces valeurs ne sont pas des mesures d’électeurs.</span>
+      <span>Couverture : {current.unavailableCount} réponse(s) indisponible(s) dans cette variante. Les trois portées comparent le même parcours ; elles ne constituent ni un intervalle de confiance ni l’ensemble des futurs possibles. Les résultats varient aussi avec les événements, les profils et les réponses du modèle.</span>
+    </div>
+
     <div className="recorded-reach" aria-labelledby="reach-title">
       <div><p className="scenario-kicker">01 / Hypothèse de portée</p><h3 id="reach-title">Qui est exposé ?</h3><p>Choisissez une hypothèse appliquée à chaque événement ordinaire. Elle ne mesure pas l’audience réelle.</p></div>
       <div className="reach-options" role="group" aria-label="Hypothèse de portée du scénario">
@@ -114,17 +121,19 @@ export function RecordedScenarioLab() {
 
     <div className="recorded-comparison" aria-labelledby="recorded-comparison-title">
       <div className="recorded-section-heading"><div><p className="scenario-kicker">03 / Comparaison</p><h3 id="recorded-comparison-title">Face au zéro persuasion</h3></div><p>Le parcours zéro persuasion conserve les mêmes événements et les mêmes règles structurelles, sans réponse ordinaire aux événements.</p></div>
-      {current.unavailableCount > 0 ? <div className="recorded-warning" role="status"><strong>{current.unavailableCount} réponses indisponibles sur ce parcours.</strong><span>Le calcul a été exécuté hors ligne et aucune réponse compatible n’a été trouvée pour ces événements. Le parcours est incomplet à partir de la semaine {(current.firstUnavailableWeek ?? 0) + 1} : les parts de la variante et les écarts ne sont pas affichés ensuite. Indisponible ne signifie pas effet nul.</span></div>
-        : current.assumedReach > 0 ? <div className="recorded-assumption" role="status"><strong>Réponses simulées par un modèle de langage.</strong><span>Chaque événement ordinaire a reçu une réponse synthétique du panel, appliquée à la part exposée. Les effets d’un événement ne s’atténuent pas avec le temps : hypothèse non calibrée, que le backtest 2022 ne permet pas de tester. Ce ne sont pas des réactions mesurées d’électeurs.</span></div>
+      {current.unavailableCount > 0 ? <div className="recorded-warning" role="status"><strong>{current.unavailableCount} réponses indisponibles sur ce parcours.</strong><span>Aucune réponse compatible n’a été appliquée pour ces événements. Le parcours est incomplet à partir de la semaine {(current.firstUnavailableWeek ?? 0) + 1} : les parts de la variante et les écarts ne sont pas affichés ensuite. Indisponible ne signifie pas effet nul.</span></div>
+        : current.assumedReach > 0 ? <div className="recorded-assumption" role="status"><strong>{current.modelResponses ? "Réponses simulées par un modèle de langage." : "Réponses synthétiques pré-calculées."}</strong><span>Chaque événement ordinaire a reçu une réponse synthétique du panel, appliquée à la part exposée. {retentionDescription(current.weeklyRetention)} Ce ne sont pas des réactions mesurées d’électeurs.</span></div>
         : <div className="recorded-assumption" role="status"><strong>Portée supposée nulle.</strong><span>Aucune personne n’est exposée : les réponses ordinaires ne sont pas nécessaires pour ce cas. Cela ne démontre pas qu’elles seraient nulles en cas d’exposition.</span></div>}
-      <p className="recorded-table-intro">Scénario fictif · semaine {selectedWeek + 1} · parts supposées des inscrits · les retraits hypothétiques utilisent une répartition proportionnelle.</p>
+      <p className="recorded-table-intro">Scénario fictif · semaine {selectedWeek + 1} · parts supposées des inscrits · les retraits hypothétiques utilisent une répartition proportionnelle. La plage couvre seulement les trois hypothèses de portée sur ce parcours ; ce n’est pas un intervalle de probabilité.</p>
       <div className="share-table-wrap" role="region" aria-label="Comparaison du parcours enregistré" tabIndex={0}>
         <table className="share-table recorded-table">
           <caption>Scénario fictif : point de départ et comparaison à la fin de la semaine {selectedWeek + 1}</caption>
-          <thead><tr><th scope="col">Choix</th><th scope="col">Départ supposé</th><th scope="col">Zéro persuasion fictif</th><th scope="col">Variante · {Math.round(current.assumedReach * 100)} %</th><th scope="col">Écart</th></tr></thead>
+          <thead><tr><th scope="col">Choix</th><th scope="col">Départ supposé</th><th scope="col">Zéro persuasion fictif</th><th scope="col">Variante · {Math.round(current.assumedReach * 100)} %</th><th scope="col">Écart</th><th scope="col">Plage des trois portées</th></tr></thead>
           <tbody>{choices.map((choice) => {
             const selected = selectedShares?.[choice];
-            return <tr key={choice}><th scope="row">{CHOICE_LABELS[choice] ?? choice}</th><td>{formatShare(startingShares[choice])}</td><td>{formatShare(zeroShares[choice])}</td><td>{selected === undefined ? <span aria-label="Indisponible">—</span> : formatShare(selected)}</td><td>{selected === undefined ? <span aria-label="Indisponible">—</span> : formatDelta(selected - zeroShares[choice])}</td></tr>;
+            const range = CASES.map(({ id }) => (scenario.cases[id].weeks[selectedWeek].selectedShares as Record<string, number> | null)?.[choice]);
+            const complete = range.every((value): value is number => typeof value === "number");
+            return <tr key={choice}><th scope="row">{CHOICE_LABELS[choice] ?? choice}</th><td>{formatShare(startingShares[choice])}</td><td>{formatShare(zeroShares[choice])}</td><td>{selected === undefined ? <span aria-label="Indisponible">—</span> : formatShare(selected)}</td><td>{selected === undefined ? <span aria-label="Indisponible">—</span> : formatDelta(selected - zeroShares[choice])}</td><td>{complete ? `${formatShare(Math.min(...range))} – ${formatShare(Math.max(...range))}` : <span aria-label="Plage indisponible">—</span>}</td></tr>;
           })}</tbody>
         </table>
       </div>

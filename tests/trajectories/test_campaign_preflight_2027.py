@@ -18,6 +18,31 @@ DIAGNOSTIC = ROOT / "data/trajectories/runs/fr-2027-incomplete-diagnostic-2026-1
 
 
 class CampaignPreflightTests(unittest.TestCase):
+    def test_portable_cache_context_rejects_code_and_batch_mismatches(self):
+        value = {'codeVersion': 'code', 'promptSha256': 'b' * 64, 'personaIndexSha256': 'a' * 64,
+                 'responseFormat': 'simplex-transfer', 'rosterSha256': None, 'batch': 4, 'concurrency': 4,
+                 'environment': {}, 'envFileSha256': {}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'context.json'; path.write_text(json.dumps(value))
+            with patch('scripts.trajectories.run_2027.bridge_source_fingerprint', return_value='code'):
+                self.assertEqual(run_2027.portable_cache_context(path, 'simplex-transfer', 4, 4), value)
+                with self.assertRaisesRegex(ValueError, 'batching'):
+                    run_2027.portable_cache_context(path, 'simplex-transfer', 2, 4)
+            with patch('scripts.trajectories.run_2027.bridge_source_fingerprint', return_value='changed'):
+                with self.assertRaisesRegex(ValueError, 'bridge and prompt source'):
+                    run_2027.portable_cache_context(path, 'simplex-transfer', 4, 4)
+
+    def test_cache_only_rejects_missing_cache_or_online_mode(self):
+        cases = [
+            ['--obsv-cache-only'],
+            ['--stateful-panel', '--panel', 'panel.json', '--exposure-plan', 'exposure.json', '--obsv-cache-only', '--obsv-cache-dir', 'cache', '--online-obsv'],
+        ]
+        for extra in cases:
+            with self.subTest(extra=extra), patch('sys.argv', ['run_2027', '--impact-library', 'impact.json', '--output', 'unused', *extra]), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as error:
+                    run_2027.main()
+                self.assertEqual(error.exception.code, 2)
+
     def test_preflight_rejects_tampered_path_trace(self):
         summary = json.loads(DIAGNOSTIC.read_text())
         with tempfile.TemporaryDirectory() as directory:

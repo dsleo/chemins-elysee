@@ -1105,7 +1105,9 @@
         "exposurePlanSha256": "3565a5f1d1e828dc6746eb4e37d2b20ef93909a60066d064fc621074e6f68496",
         "baselineSha256": "f5c3108d1804f33013cf06ee0150d41b0d06d7dc46c8bb9c673e9242a2d8d5f0",
         "impactLibrarySha256": "ebeb323adfef46e92c39a462ebf53e365ac9fff503925e1f0fe7d0a1b23a5d62"
-      }
+      },
+      "seed": 2027,
+      "impactGain": 0.5
     },
     "half": {
       "assumedReach": 0.5,
@@ -2177,7 +2179,9 @@
         "exposurePlanSha256": "3565a5f1d1e828dc6746eb4e37d2b20ef93909a60066d064fc621074e6f68496",
         "baselineSha256": "f5c3108d1804f33013cf06ee0150d41b0d06d7dc46c8bb9c673e9242a2d8d5f0",
         "impactLibrarySha256": "ebeb323adfef46e92c39a462ebf53e365ac9fff503925e1f0fe7d0a1b23a5d62"
-      }
+      },
+      "seed": 2027,
+      "impactGain": 0.5
     },
     "full": {
       "assumedReach": 1.0,
@@ -3249,7 +3253,9 @@
         "exposurePlanSha256": "3565a5f1d1e828dc6746eb4e37d2b20ef93909a60066d064fc621074e6f68496",
         "baselineSha256": "f5c3108d1804f33013cf06ee0150d41b0d06d7dc46c8bb9c673e9242a2d8d5f0",
         "impactLibrarySha256": "ebeb323adfef46e92c39a462ebf53e365ac9fff503925e1f0fe7d0a1b23a5d62"
-      }
+      },
+      "seed": 2027,
+      "impactGain": 0.5
     }
   },
   "eventsThrough": "2026-12-18T22:31:19Z"

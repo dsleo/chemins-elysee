@@ -462,12 +462,13 @@ const transferSchemaFor = (choices: string[]) => {
   })) });
 };
 const TRANSFER_SYSTEM = `Pour chaque profil synthétique, considérez sa distribution de base comme la distribution sans événement. Estimez sa réaction conditionnelle à l'événement, qui peut être positive, négative ou nulle. Renvoyez exactement un transfert entre deux choix représentés : sourceChoice, destinationChoice, et transferFraction entre 0 et 1, fraction de la part de sourceChoice à transférer. Choisissez transferFraction égal à 0 si aucun changement n'est justifié. Les choix autorisés sont les candidats fournis et abstention ; la part other reste fixe. Un transfert unique ne décrit pas tous les changements possibles. Renvoyez uniquement les réponses structurées par profil.`;
+class TransferValidationError extends Error {}
 
 /** Diagnostic only: a single bounded transfer per persona, with constructed baseline. */
 export async function evaluateDiagnosticSimplexEvent(
   event: Pick<RadarEvent, "title" | "description" | "occurredAt">, currentStates: CurrentStateMap,
-  { seed = "stateful-panel-event", personaIndex = process.env.RADAR_PERSONA_INDEX || "data/radar/personas.jsonl", batch = 4, concurrency = 1 }:
-    { seed?: string; personaIndex?: string; batch?: number; concurrency?: number } = {},
+  { seed = "stateful-panel-event", personaIndex = process.env.RADAR_PERSONA_INDEX || "data/radar/personas.jsonl", batch = 4, concurrency = 1, inactiveChoices = [] }:
+    { seed?: string; personaIndex?: string; batch?: number; concurrency?: number; inactiveChoices?: string[] } = {},
 ) {
   const ids = Object.keys(currentStates);
   if (!ids.length || !Number.isInteger(batch) || batch < 1 || !Number.isInteger(concurrency) || concurrency < 1) throw new Error("Diagnostic transfer needs personas and a positive batch and concurrency");
@@ -479,20 +480,20 @@ export async function evaluateDiagnosticSimplexEvent(
   validateCurrentStates(currentStates, personas);
   const chunks = Array.from({ length: Math.ceil(personas.length / batch) }, (_, index) => personas.slice(index * batch, (index + 1) * batch));
   const responses: CurrentStateMap = {};
-  const diagnostics: { model: string; resolvedModel?: string; responseId?: string; outputText: string; promptSha256: string; requestSha256: string }[] = [];
+  const diagnostics: { model: string; resolvedModel?: string; responseId?: string; outputText: string; promptSha256: string; requestSha256: string }[][] = chunks.map(() => []);
   // Path runs set OBSV_DROP_PANEL_ZERO_CHOICES: a withdrawn candidate has zero share for every supplied persona, so it is
   // kept out of the prompt and the allowed transfers. ponytail: inferred from the states, which is only safe for a large
   // exposed panel; pass the active roster explicitly if small panels ever run with withdrawals.
   const dropZero = process.env.OBSV_DROP_PANEL_ZERO_CHOICES === "1";
-  const activeChoices = [...CANDIDATE_IDS, "abstention"].filter((key) => !dropZero || key === "abstention" || ids.some((id) => currentStates[id][key] > 0));
+  if (inactiveChoices.some((key) => !CANDIDATE_IDS.includes(key) || ids.some((id) => currentStates[id][key] > 1e-8))) throw new Error("Invalid inactive choice or nonzero inactive mass");
+  const activeChoices = [...CANDIDATE_IDS, "abstention"].filter((key) => !inactiveChoices.includes(key) && (!dropZero || key === "abstention" || ids.some((id) => currentStates[id][key] > 0)));
   const activeSet = new Set(activeChoices);
   const activeSchema = transferSchemaFor(activeChoices);
   const activeDefinitions = Object.fromEntries(Object.entries(CANDIDATE_DEF).filter(([key]) => activeSet.has(key)));
   // Chunks are independent requests; results are stored by chunk index so output order does not depend on timing.
   let next = 0;
-  const runChunk = async (index: number) => {
-    const chunk = chunks[index];
-    const batchSeed = `${seed}|b${index}`;
+  const runChunk = async (index: number, chunk = chunks[index], suffix = "") => {
+    const batchSeed = `${seed}|b${index}${suffix}`;
     const order = activeChoices.slice().sort((a, b) => createHash("sha256").update(`${batchSeed}${a}`).digest("hex").localeCompare(createHash("sha256").update(`${batchSeed}${b}`).digest("hex")));
     const base0 = (p: RadarPersona) => {
       const state = stateForObsv(currentStates[p.id]);
@@ -503,25 +504,33 @@ export async function evaluateDiagnosticSimplexEvent(
     if (process.env.OBSV_DIAGNOSTIC_CAPTURE_PATH) {
       appendFileSync(process.env.OBSV_DIAGNOSTIC_CAPTURE_PATH, JSON.stringify({ system: TRANSFER_SYSTEM, user, rawTransfers: out.data.responses, diagnostics: out.diagnostics, seed: batchSeed, armOrder: "constructed_baseline" }) + "\n", { mode: 0o600 });
     }
-    diagnostics[index] = ({ ...out.diagnostics, promptSha256: createHash("sha256").update(TRANSFER_SYSTEM).digest("hex"), requestSha256: createHash("sha256").update(JSON.stringify({ system: TRANSFER_SYSTEM, user })).digest("hex") });
     const wanted = new Set(chunk.map((p) => p.id));
     const seen = new Set<string>();
     for (const row of out.data.responses) {
-      if (!wanted.has(row.personaId) || seen.has(row.personaId)) throw new Error("Unexpected or duplicate persona transfer");
+      if (!wanted.has(row.personaId) || seen.has(row.personaId)) throw new TransferValidationError("Unexpected or duplicate persona transfer");
       seen.add(row.personaId);
-      if (!activeSet.has(row.sourceChoice) || !activeSet.has(row.destinationChoice)) throw new Error("Transfer names an inactive choice");
-      responses[row.personaId] = applySimplexTransfer(currentStates[row.personaId], row);
+      if (!activeSet.has(row.sourceChoice) || !activeSet.has(row.destinationChoice)) throw new TransferValidationError("Transfer names an inactive choice");
     }
-    if (seen.size !== wanted.size) throw new Error("The model omitted a sampled persona transfer");
+    if (seen.size !== wanted.size) throw new TransferValidationError("The model omitted a sampled persona transfer");
+    for (const row of out.data.responses) responses[row.personaId] = applySimplexTransfer(currentStates[row.personaId], row);
+    diagnostics[index].push({ ...out.diagnostics, promptSha256: createHash("sha256").update(TRANSFER_SYSTEM).digest("hex"), requestSha256: createHash("sha256").update(JSON.stringify({ system: TRANSFER_SYSTEM, user })).digest("hex") });
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, chunks.length) }, async () => {
     while (next < chunks.length) {
       const index = next++;
-      // One fresh request if a reply names the wrong personas or choices; a second failure makes the event unavailable.
-      await runChunk(index).catch(() => runChunk(index));
+      try { await runChunk(index); } catch (first) {
+        if (!(first instanceof TransferValidationError)) throw first;
+        try { await runChunk(index); } catch (second) {
+          if (!(second instanceof TransferValidationError) || chunks[index].length === 1) throw second;
+          for (const [i, persona] of chunks[index].entries()) {
+            try { await runChunk(index, [persona], `|single${i}`); }
+            catch (error) { if (!(error instanceof TransferValidationError)) throw error; await runChunk(index, [persona], `|single${i}`); }
+          }
+        }
+      }
     }
   }));
-  return { responses, baselines: currentStates, diagnostics, diagnosticPromptVariant: "simplex_transfer_exploratory",
+  return { responses, baselines: currentStates, diagnostics: diagnostics.flat(), diagnosticPromptVariant: "simplex_transfer_exploratory",
     diagnosticArmOrder: "constructed_baseline", stateTreatment: "constructed baseline; one bounded transfer; other fixed",
     evidenceGrade: "unvalidated_llm_directional_hypothesis" as const,
     claimBoundary: "Experimental one-transfer synthetic response, not an observed voter effect or causal estimate." };

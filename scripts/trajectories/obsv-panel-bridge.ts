@@ -21,7 +21,7 @@ import { evaluateCurrentStateEvent, evaluateDiagnosticSimplexEvent, statefulProm
 import type { RadarEvent } from "../../pipeline/radar/pipeline";
 
 type Request = {
-  event: Pick<RadarEvent, "title" | "description" | "occurredAt">;
+  event: Pick<RadarEvent, "title" | "description" | "occurredAt"> & { inactiveChoices?: string[] };
   currentStates: CurrentStateMap;
   seed: string;
   personaIndex: string;
@@ -46,7 +46,7 @@ for await (const line of input) {
     if (simplex && (process.argv.includes("--diagnostic-matched") || process.argv.includes("--diagnostic-event-first"))) throw new Error("Conflicting diagnostic modes");
     const options = { seed: request.seed, personaIndex: request.personaIndex, batch: request.batch ?? 4, concurrency: request.concurrency ?? 4 };
     const result = simplex
-      ? await evaluateDiagnosticSimplexEvent(request.event, request.currentStates, options)
+      ? await evaluateDiagnosticSimplexEvent(request.event, request.currentStates, { ...options, inactiveChoices: request.event.inactiveChoices })
       : await evaluateCurrentStateEvent(request.event, request.currentStates, {
           ...options,
           // Explicit process-level opt-in for a diagnostic comparison only.

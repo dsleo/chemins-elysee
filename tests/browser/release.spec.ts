@@ -114,10 +114,18 @@ test("recorded scenario exposes reach assumptions and labels simulated responses
   const reach = page.getByRole("group", { name: "Hypothèse de portée du scénario" });
   await expect(reach.getByRole("button", { name: /^50 %/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Réponses simulées par un modèle de langage.")).toBeVisible();
+  const assumptions = page.getByLabel("Hypothèses et limites du scénario");
+  await expect(assumptions).toContainText("graine 2027");
+  await expect(assumptions).toContainText("coefficient supposé de 0,5");
+  await expect(assumptions).toContainText("portée sélectionnée est de 50 %");
+  await expect(assumptions).toContainText("ni un intervalle de confiance");
   const comparison = page.getByRole("region", { name: "Comparaison du parcours enregistré" });
+  await expect(comparison.getByRole("columnheader", { name: "Plage des trois portées" })).toBeVisible();
+  await expect(page.getByText(/ce n’est pas un intervalle de probabilité/)).toBeVisible();
   await expect(comparison.getByRole("row", { name: /Marine Le Pen/ })).toContainText("18,7 %");
   await expect(comparison.getByRole("cell", { name: "Indisponible" })).toHaveCount(0);
   await reach.getByRole("button", { name: /^0 %/ }).click();
+  await expect(assumptions).toContainText("portée sélectionnée est de 0 %");
   await expect(page.getByText("Portée supposée nulle.")).toBeVisible();
   await page.getByRole("button", { name: /^Semaine 3,/ }).click();
   await expect(page.getByText("Aucune personne exposée").first()).toBeVisible();

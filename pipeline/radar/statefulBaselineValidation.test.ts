@@ -113,6 +113,34 @@ describe("raw no-event provider baseline validation", () => {
 
 
 describe("diagnostic simplex transfer", () => {
+  it("omits explicitly inactive choices even when another active choice has zero panel mass", async () => {
+    vi.stubEnv("OBSV_DROP_PANEL_ZERO_CHOICES", "0");
+    mocks.call.mockImplementation(async ({ schema, user }) => {
+      const request = JSON.parse(user);
+      expect(request.definitions_des_candidats).not.toHaveProperty(candidates[1]);
+      expect(request.definitions_des_candidats).toHaveProperty(candidates[2]);
+      expect(() => schema.parse({ responses: [{ personaId: persona.id, sourceChoice: candidates[0], destinationChoice: candidates[1], transferFraction: .2 }] })).toThrow();
+      return { data: schema.parse({ responses: [{ personaId: persona.id, sourceChoice: candidates[0], destinationChoice: "abstention", transferFraction: .2 }] }), diagnostics: { model: "fixture", outputText: "{}" } };
+    });
+    const result = await evaluateDiagnosticSimplexEvent(event, { [persona.id]: current }, { personaIndex: "fixture", inactiveChoices: [candidates[1]] });
+    expect(result.responses[persona.id][candidates[1]]).toBe(0);
+    await expect(evaluateDiagnosticSimplexEvent(event, { [persona.id]: current }, { personaIndex: "fixture", inactiveChoices: [candidates[0]] })).rejects.toThrow("nonzero inactive mass");
+  });
+  it("splits a batch after two invalid persona responses and keeps all personas", async () => {
+    const second = { id: "persona-b" } as RadarPersona;
+    mocks.load.mockResolvedValue({ personas: [persona, second], priorMass: [] });
+    mocks.hydrate.mockResolvedValue([persona, second]);
+    mocks.call.mockImplementation(async ({ schema, user }) => {
+      const people = JSON.parse(user).personnes;
+      const ids = people.length > 1 ? ["unknown"] : people.map((p: { id: string }) => p.id);
+      return { data: schema.parse({ responses: ids.map((personaId: string) => ({ personaId, sourceChoice: candidates[0], destinationChoice: "abstention", transferFraction: .25 })) }), diagnostics: { model: "fixture", outputText: "{}" } };
+    });
+    const result = await evaluateDiagnosticSimplexEvent(event, { [persona.id]: current, [second.id]: current }, { personaIndex: "fixture", batch: 2 });
+    expect(mocks.call).toHaveBeenCalledTimes(4);
+    expect(Object.keys(result.responses).sort()).toEqual([persona.id, second.id]);
+    expect(result.diagnostics).toHaveLength(2);
+  });
+
   it("preserves every choice, other mass and total under zero, full and partial transfers", () => {
     for (const fraction of [0, .001, .5, 1]) {
       for (const source of [...candidates, "abstention"]) for (const destination of [...candidates, "abstention"]) {

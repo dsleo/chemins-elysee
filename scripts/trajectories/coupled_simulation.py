@@ -16,6 +16,11 @@ from pathlib import Path
 import random
 from typing import Callable, Mapping, Sequence
 
+def ensure_active_responses(responses, inactive):
+    if any(any(abs(float(vector.get(choice, 0))) > 1e-8 for choice in inactive)
+           for vector in responses.values()):
+        raise PanelResponseUnavailable("conditional response allocates mass to an inactive choice")
+
 from scripts.trajectories.event_threads import (
     EventSequenceRejected, ThreadedCampaignState, ThreadedEvent,
     apply_threaded_event, review_threaded_sequence,
@@ -272,6 +277,8 @@ def run_coupled_path(
                         source_by_persona.update({persona_id: "online_obsv" for persona_id in fresh})
                         reusable.update(fresh)
                         provider_provenance = getattr(panel_response, "last_provenance", None)
+                    inactive = set(choices) - cursor.active
+                    ensure_active_responses(reusable, inactive)
                     return reusable
 
                 panel_result = persona_panel.apply_event(

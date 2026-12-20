@@ -1,6 +1,30 @@
 # Reviewer start here
 
+For current implementation priorities, commands and remaining work, see the [synthetic simulation work tracker](simulation-work-tracker.md).
+
+## Additional checks
+
+Run `python3 -m scripts.trajectories.evaluate_temporal_gain data/trajectories/historical/backtest-2022-v5/summary.json` to compare gain choices with no change, fitting on events at least nine days earlier. On the existing v5 artifact, 30 events give MSE 0.3376 for no change and 0.3244 for the earlier-event fitted gain. The gap avoids overlap with the nominal day 2–8 poll window, but publication and fieldwork availability are unknown. This remains an isolated-event retrospective comparison, not a prospective as-of-time test.
+
+Run `python3 -m scripts.trajectories.sensitivity_report_2027 src/data/scenario-lab-2027.json --output /tmp/scenario-sensitivity.json` to summarize existing scenarios against their zero-persuasion comparators. It reports the assumptions already represented in exports; it does not generate new scenarios or predictive intervals.
+
+**Current explorer update, 19 December 2026.** The committed page now uses the [monotonic-library explorer run](../../data/trajectories/runs/fr-2027-explorer-monotonic-2026-12-19/scenario-lab-2027-monotonic.json), superseding the earlier explorer example below. It uses a fixed path and a synthetic 200-person panel, with online stateful responses for the half and full reach cases, gain 0.5 and weekly retention 1.0. The monotonic library constrains aggregate response magnitudes; this does not establish that the online persona responses are themselves monotonic. The stored output is an exploratory simulation, not an election forecast.
+
+For the latest historical comparison and its limitations, including the 2022 v5 update, see [the explorer and backtest report](explorer-fill-and-2022-backtest-2026-12-18.md). The 2017 annotations inform provisional event-generation parameters, not validated event incidence. The 2022 fit adjusts response scale; it does not validate multi-event paths, exposure or persistence. A synthetic project can use these assumptions without a human review, while keeping their provenance and uncertainty visible.
+
 Status as of 16 December 2026. This page is the short route through the trajectory work in this branch. The current goal is to inspect and tune an exploratory event-path pipeline. The branch does not claim a forecast or measured opinion effects.
+
+## Latest committed explorer run
+
+The latest committed explorer artifact is [the 19 December monotonic run](../../data/trajectories/runs/fr-2027-explorer-monotonic-2026-12-19/scenario-lab-2027-monotonic.json), also exported to `src/data/scenario-lab-2027.json`. It uses a fixed path, 200 synthetic personas, gain 0.5, retention 1.0, and none/half/full reach scenarios. The half and full cases use online simplex-transfer responses; the monotonic aggregate library is a separate input and its constraint does not guarantee monotonic individual online responses. Earlier diagnostics below remain historical.
+
+To check whether local inputs match the recorded run, execute:
+
+```sh
+python3 -m scripts.trajectories.verify_run_inputs data/trajectories/runs/fr-2027-explorer-monotonic-2026-12-19/full-rerun/summary.json
+```
+
+The command returns nonzero for missing or different inputs; individual paths can be overridden with `--baseline`, `--impactLibrary`, `--personaPanel`, and `--exposurePlan`. The impact-library directory contains ignored local artifacts, including the baseline and precompute: a fresh checkout may lack them. Rebuilding the monotonic library requires the frozen paired batch or new provider calls; follow the [matched response protocol](matched-obsv-response-protocol.md). A newly generated batch is not byte-identical to the original. The recorded provider response caches are not committed, so matching inputs alone does not reproduce online model responses exactly; generating them again requires credentials and incurs provider usage. The committed export is available without those calls.
 
 ## Read in this order
 

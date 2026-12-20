@@ -35,6 +35,11 @@ def verify_weekly(record):
         previous=week['sharesAfter']
 
 
+def scenario_metadata(summary, info):
+    # Older frozen runs may not have recorded these settings.
+    return {'seed': info.get('seed'), 'impactGain': summary.get('impactGain')}
+
+
 def export(dirs):
     cases={}; reference_path=None; reference_baseline=None; reference_zero=None; reference_start=None; reference_panel=None; reference_exposure=None
     for name,rate in CASES.items():
@@ -105,7 +110,7 @@ def export(dirs):
             weeks.append({'week':index,'weekStart':(date.fromisoformat(summary['start'])+timedelta(weeks=index)).isoformat(),
               'zeroShares':zw['sharesAfter'],
               'selectedShares':None if first_unavailable is not None and index>=first_unavailable else week['sharesAfter']})
-        cases[name]={'assumedReach':rate,'status':summary['status'],'modelResponses':summary['onlineObsvEnabled'],
+        cases[name]={'assumedReach':rate,**scenario_metadata(summary,info),'status':summary['status'],'modelResponses':summary['onlineObsvEnabled'] or summary.get('obsvCacheOnly', False),
           'responseFormat':summary.get('obsvResponseFormat'),'fixedEventPath':summary.get('fixedEventPath',False),'weeklyRetention':summary.get('persuasionWeeklyRetention',1.0),'unavailableCount':coverage['unavailableImpactCount'],
           'firstUnavailableWeek':first_unavailable,'events':events,'weeks':weeks,
           'provenance':{'recordHash':pair['recordHash'],'compressedSha256':sha256(raw).hexdigest(),

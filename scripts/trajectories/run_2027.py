@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import statistics
+import subprocess
 from contextlib import nullcontext
 from datetime import date
 from zoneinfo import ZoneInfo
@@ -31,6 +32,47 @@ MATCHED_BATCH = ROOT / "data/trajectories/impact-library/paired-opinion-batch-ma
 
 SIMPLEX_BRIDGE_COMMAND = ["node", "--env-file-if-exists=.env", "--env-file-if-exists=.env.local", "--import", "tsx",
                           str(ROOT / "scripts/trajectories/obsv-panel-bridge.ts"), "--diagnostic-simplex"]
+
+def provider_cache_context(persona_index, response_format, batch, concurrency):
+    command = ["node", "--env-file-if-exists=.env", "--env-file-if-exists=.env.local", "--import", "tsx", str(ROOT / "scripts/trajectories/obsv-panel-bridge.ts"), "--describe-code"]
+    code = json.loads(subprocess.check_output(command, cwd=ROOT, text=True))
+    def filehash(path): return sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+    keys = ('OPENAI_MODEL', 'ANALYZE_BASELINE', 'ANALYZE_PERSONA', 'OBSV_DROP_PANEL_ZERO_CHOICES', 'RADAR_PROMPT_VARIANT', 'RADAR_PERSONA_INDEX', 'OBSV_ROSTER_JSON', 'OBSV_LOCAL_CONTEXT_ELECTIONS')
+    return {'codeVersion': code['codeVersion'], 'promptSha256': code['promptSha256'],
+            'personaIndexSha256': filehash(persona_index), 'responseFormat': response_format,
+            'chartDataSha256': filehash(ROOT / 'data/generated/chart.json'),
+            'rosterSha256': filehash(Path(os.environ['OBSV_ROSTER_JSON'])) if os.environ.get('OBSV_ROSTER_JSON') else None,
+            'batch': batch, 'concurrency': concurrency, 'environment': {k: os.environ.get(k) for k in keys},
+            'envFileSha256': {name: filehash(ROOT / name) for name in ('.env', '.env.local')}}
+
+
+def bridge_source_fingerprint():
+    # Match the bridge's codeFingerprint() without importing its Node modules,
+    # generated chart data, provider credentials or the 1.8 GB persona index.
+    roots = ['pipeline/radar', 'src/lib/radar', 'src/data/chartData.ts',
+             'scripts/trajectories/obsv-panel-bridge.ts', 'package-lock.json', 'tsconfig.json']
+    paths = []
+    for root in roots:
+        value = ROOT / root
+        paths.extend(p for p in value.rglob('*') if p.is_file()) if value.is_dir() else paths.append(value)
+    entries = [{'path': p.relative_to(ROOT).as_posix(), 'sha256': sha256(p.read_bytes()).hexdigest()}
+               for p in sorted(paths, key=lambda p: p.relative_to(ROOT).as_posix())]
+    return sha256(json.dumps(entries, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+
+
+def portable_cache_context(path, response_format, batch, concurrency):
+    """Use recorded, nonsecret cache identity offline without the provider index or credentials."""
+    context = json.loads(path.read_text(encoding='utf-8'))
+    keys = {'codeVersion', 'promptSha256', 'personaIndexSha256', 'responseFormat', 'rosterSha256', 'batch', 'concurrency', 'environment', 'envFileSha256'}
+    if not isinstance(context, dict) or set(context) not in (keys, keys | {'chartDataSha256'}):
+        raise ValueError('invalid portable cache context')
+    if context['codeVersion'] != bridge_source_fingerprint() or not isinstance(context['promptSha256'], str) or len(context['promptSha256']) != 64:
+        raise ValueError('portable cache context does not match local bridge and prompt source')
+    if (context['responseFormat'], context['batch'], context['concurrency']) != (response_format, batch, concurrency):
+        raise ValueError('portable cache context does not match response format or batching')
+    if not isinstance(context['personaIndexSha256'], str) or len(context['personaIndexSha256']) != 64:
+        raise ValueError('portable cache context lacks a persona index digest')
+    return context
 
 def quantile(values, probability):
     ordered = sorted(values)
@@ -72,6 +114,8 @@ def main():
     parser.add_argument("--exposure-plan", type=Path, help="reviewed exposure plan or explicit reach-sensitivity scenario plan")
     parser.add_argument("--exposure-scenario", help="scenario-assumption reach case, for example none, half, or full")
     parser.add_argument("--online-obsv", action="store_true", help="call the local TypeScript OBSV provider for exposed personas without exact precomputed matches")
+    parser.add_argument("--obsv-cache-only", action="store_true", help="replay cached provider responses only; never call the provider")
+    parser.add_argument("--obsv-cache-context", type=Path, help="recorded nonsecret cache identity for portable cache-only replay")
     parser.add_argument("--persona-index", type=Path, default=ROOT / "data/radar/complete-communes-calibrated-v5.jsonl", help="persona index used by online OBSV; must match the panel")
     parser.add_argument("--obsv-response-format", choices=("vector", "simplex-transfer"), default="vector",
                         help="simplex-transfer: experimental one-transfer responses, valid by construction; "
@@ -98,6 +142,10 @@ def main():
         parser.error("--panel and --exposure-plan require --stateful-panel")
     if args.online_obsv and not args.stateful_panel:
         parser.error("--online-obsv requires --stateful-panel")
+    if args.obsv_cache_only and (not args.stateful_panel or not args.obsv_cache_dir or args.online_obsv):
+        parser.error("--obsv-cache-only requires a stateful panel and cache directory, and cannot be combined with --online-obsv")
+    if args.obsv_cache_context and not args.obsv_cache_only:
+        parser.error("--obsv-cache-context is only allowed with --obsv-cache-only")
     if args.exposure_scenario and not args.stateful_panel:
         parser.error("--exposure-scenario requires --stateful-panel")
     original_start, first_round = date.fromisoformat(START_DATE), date.fromisoformat(FIRST_ROUND_DATE)
@@ -153,7 +201,10 @@ def main():
     impact_groups = {}
     files = []
     if args.obsv_response_format == "simplex-transfer":
-        os.environ["OBSV_DROP_PANEL_ZERO_CHOICES"] = "1"  # withdrawn candidates must not receive transfers
+        os.environ["OBSV_DROP_PANEL_ZERO_CHOICES"] = "0"  # active roster is passed explicitly
+    cache_context = (portable_cache_context(args.obsv_cache_context, args.obsv_response_format, args.obsv_batch, args.obsv_concurrency)
+                     if args.obsv_cache_context else provider_cache_context(args.persona_index, args.obsv_response_format, args.obsv_batch, args.obsv_concurrency)
+                     if (args.online_obsv or args.obsv_cache_only) and args.obsv_cache_dir else None)
     provider_context = (ObsvNodeBridge(persona_index=args.persona_index, batch=args.obsv_batch,
                                        concurrency=args.obsv_concurrency,
                                        command=SIMPLEX_BRIDGE_COMMAND if args.obsv_response_format == "simplex-transfer" else None,
@@ -163,23 +214,37 @@ def main():
                         if args.online_obsv else nullcontext(None))
     with provider_context as bridge:
         def panel_response(item, states):
-            if bridge is None:
+            if bridge is None and not args.obsv_cache_only:
                 raise PanelResponseUnavailable("online OBSV is disabled and no exact paired precompute matched")
             event = exposure_plan.obsv_event(item, start_date=args.start_date)
+            inactive = sorted(set(baseline["shares"]) - set(item.active_after) - {"abstention", "other"})
+            if inactive and args.obsv_response_format != "simplex-transfer":
+                raise PanelResponseUnavailable("withdrawn roster requires simplex-transfer response format")
+            if args.obsv_response_format == "simplex-transfer":
+                event["inactiveChoices"] = inactive
             # Exact-input disk cache: an interrupted run can be repeated without paying for the same calls again.
             cached = None
             if args.obsv_cache_dir:
-                key = sha256(json.dumps([args.obsv_response_format, event, states], sort_keys=True).encode()).hexdigest()
+                key = sha256(json.dumps([cache_context, event, states], sort_keys=True).encode()).hexdigest()
                 cached = args.obsv_cache_dir / f"{key}.json"
                 if cached.exists():
                     saved = json.loads(cached.read_text())
+                    if saved.get("responseSha256") != sha256(json.dumps(saved.get("response"), sort_keys=True, allow_nan=False).encode()).hexdigest():
+                        raise PanelResponseUnavailable("corrupt provider response cache entry")
                     panel_response.last_provenance = saved["provenance"]
                     return saved["response"]
+            if bridge is None:
+                raise PanelResponseUnavailable("provider response cache miss; cache-only mode cannot call provider")
             response = bridge(event, states)
             panel_response.last_provenance = bridge.last_provenance
             if cached:
                 args.obsv_cache_dir.mkdir(parents=True, exist_ok=True)
-                cached.write_text(json.dumps({"response": response, "provenance": bridge.last_provenance}))
+                import tempfile
+                payload = json.dumps({"response": response, "responseSha256": sha256(json.dumps(response, sort_keys=True, allow_nan=False).encode()).hexdigest(), "provenance": bridge.last_provenance})
+                with tempfile.NamedTemporaryFile(mode="w", dir=cached.parent, delete=False) as temp:
+                    temp.write(payload)
+                    name = temp.name
+                os.replace(name, cached)
             return response
 
         for index in range(args.paths):
@@ -240,7 +305,9 @@ def main():
         "panelWeighting": panel.weight_basis if panel is not None else None,
         "fixedEventPath": args.fixed_event_path, "persuasionWeeklyRetention": args.persuasion_weekly_retention, "impactGain": args.impact_gain,
         "onlineObsvEnabled": args.online_obsv,
-        "obsvResponseFormat": args.obsv_response_format if args.online_obsv else None,
+        "obsvCacheOnly": args.obsv_cache_only,
+        "obsvCacheContextSha256": sha256(args.obsv_cache_context.read_bytes()).hexdigest() if args.obsv_cache_context else None,
+        "obsvResponseFormat": args.obsv_response_format if (args.online_obsv or args.obsv_cache_only) else None,
         "providerAttemptBudget": args.obsv_max_attempts if args.online_obsv else None,
         "providerDeadlineSeconds": args.obsv_deadline_seconds if args.online_obsv else None,
         "providerAttemptAudit": "provider-attempts.jsonl" if args.online_obsv else None,
