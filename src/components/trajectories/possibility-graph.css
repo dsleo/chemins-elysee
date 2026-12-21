@@ -29,3 +29,4 @@
 .continuous-event .event-date{background:var(--paper);justify-self:end;padding:0 2px}.continuous-event .event-date:empty{background:none;padding:0}
 .rounds-navigation a{display:inline-block;padding:10px 0}
 @media(max-width:700px){.outcome-columns button{padding:5px 0}.outcome-columns button strong,.outcome-columns button span{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:8.5px;letter-spacing:-.01em}.continuous-event{height:34px}}
+.event-count{color:var(--orange-dark);font-weight:700;margin-left:6px}

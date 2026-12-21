@@ -17,6 +17,10 @@ LIBRARY = ROOT / "data/trajectories/impact-library/precomputed-impact-matched-ra
 DIAGNOSTIC = ROOT / "data/trajectories/runs/fr-2027-incomplete-diagnostic-2026-12-16/summary.json"
 
 
+# The saved diagnostics below were generated under v4; these tests exercise the checks, not the version.
+FIXTURE_POLICY = patch("scripts.trajectories.campaign_preflight_2027.POLICY_VERSION", "fr-2027-conditional-v4")
+
+
 class CampaignPreflightTests(unittest.TestCase):
     def test_portable_cache_context_rejects_code_and_batch_mismatches(self):
         value = {'codeVersion': 'code', 'promptSha256': 'b' * 64, 'personaIndexSha256': 'a' * 64,
@@ -43,6 +47,7 @@ class CampaignPreflightTests(unittest.TestCase):
                     run_2027.main()
                 self.assertEqual(error.exception.code, 2)
 
+    @FIXTURE_POLICY
     def test_preflight_rejects_tampered_path_trace(self):
         summary = json.loads(DIAGNOSTIC.read_text())
         with tempfile.TemporaryDirectory() as directory:
@@ -60,12 +65,14 @@ class CampaignPreflightTests(unittest.TestCase):
         self.assertIn('diagnostic_path_verification_failed', result['blockers'])
         self.assertFalse(result['diagnostic']['pathCoverageVerified'])
 
+    @FIXTURE_POLICY
     def test_incomplete_coverage_is_visible_and_not_release_ready(self):
         result = inspect(BASELINE, LIBRARY, as_of=date(2026, 12, 16), diagnostic_path=DIAGNOSTIC)
         self.assertIn("diagnostic_contains_unavailable_impacts", result["warnings"])
         self.assertFalse(result["releaseReady"])
         self.assertEqual(result["diagnostic"]["coverage"]["selectedNonzeroIntensityImpactCount"], 0)
 
+    @FIXTURE_POLICY
     def test_context_library_supports_an_explicit_matching_audit(self):
         library = ROOT / "data/trajectories/impact-library/precomputed-context-debate-2042-v3.json"
         audit = ROOT / "data/trajectories/impact-library/impact-audit-context-debate-2042-v3.json"

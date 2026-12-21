@@ -1,6 +1,8 @@
 """Explicit assumptions for a conditional 2027 first-round scenario."""
 from __future__ import annotations
 
+from dataclasses import dataclass, field
+from datetime import date
 from hashlib import sha256
 import random
 from typing import Mapping, Sequence
@@ -10,11 +12,62 @@ from scripts.trajectories.ontology import (
     CandidateStatus, CampaignState, build_event, generated_occurrence_id, generation_key_for_slot,
 )
 
-POLICY_VERSION = "fr-2027-conditional-v4"
-START_DATE = "2026-12-21"
-FIRST_ROUND_DATE = "2027-04-18"
-WEEKS = 17
-DEBATE_WEEKS = frozenset({4, 8, 12, 15})
+POLICY_VERSION = "fr-2027-conditional-v5"
+
+
+@dataclass(frozen=True)
+class ExitAssumptions:
+    """ASSUMPTION TABLE for candidates leaving the race. Judgment, not estimated.
+
+    Anchors: in the last 17 weeks, 2017 saw Jadot withdraw (and Bayrou rally without running),
+    2022 saw Taubira withdraw, and no leading candidate dropped out. Each active candidate gets
+    one draw per campaign, independent of the event-type draw. The probability depends on the
+    candidate's share of the baseline vote among candidates (abstention and other excluded).
+    """
+
+    # (minimum share among candidates, probability of withdrawing during the campaign)
+    withdrawal_by_share: tuple[tuple[float, float], ...] = (
+        (0.10, 0.002),  # leading candidates: near zero
+        (0.05, 0.02),   # middle
+        (0.00, 0.08),   # minor
+    )
+    overrides: Mapping[str, float] = field(default_factory=dict)  # candidate id -> probability
+    max_withdrawals: int = 2       # per campaign
+    min_active: int = 3            # never go below this many candidates
+    quiet_final_weeks: int = 2     # nobody leaves this close to the first round
+    # (ballot slot, successor, probability): the party replaces its candidate. The slot id and its
+    # vote share are kept, so the successor inherits the whole share.
+    replacements: tuple[tuple[str, str, float], ...] = ()
+
+
+@dataclass(frozen=True)
+class CampaignCalendar:
+    """Everything that is specific to one election; pass another one to run_coupled_demo."""
+
+    start_date: str                # Monday of week 0
+    first_round_date: str
+    weeks: int
+    debate_weeks: frozenset[int]   # zero-based; each one always holds a debate
+    exits: ExitAssumptions = field(default_factory=ExitAssumptions)
+    contest_id: str = "fr-presidential-2027"
+    path_prefix: str = "fr-2027"
+
+    def __post_init__(self) -> None:
+        if date.fromisoformat(self.first_round_date) < date.fromisoformat(self.start_date):
+            raise ValueError("first round must not precede the calendar start")
+        if type(self.weeks) is not int or self.weeks < 1 or set(self.debate_weeks) - set(range(self.weeks)):
+            raise ValueError("debate weeks must fall inside a positive number of weeks")
+
+
+CALENDAR_2027 = CampaignCalendar(
+    start_date="2026-12-21", first_round_date="2027-04-18", weeks=17,
+    debate_weeks=frozenset({4, 8, 12, 15}),
+    exits=ExitAssumptions(replacements=(("le-pen", "bardella", 0.03),)),
+)
+START_DATE = CALENDAR_2027.start_date
+FIRST_ROUND_DATE = CALENDAR_2027.first_round_date
+WEEKS = CALENDAR_2027.weeks
+REPLACEMENT_CLAIM_PREFIX = "ticket-replacement"
 INTENSITY_WEIGHTS = (("zero", 0.05), ("ordinary", 0.75), ("high", 0.17), ("extreme", 0.03))
 # Cap on the share of untargeted context events (no actors or targets) among all applied events.
 # Set just above the pooled 2017 share: 26 of 49 accepted annotations (0.53) were context:* types.
@@ -23,28 +76,98 @@ INTENSITY_WEIGHTS = (("zero", 0.05), ("ordinary", 0.75), ("high", 0.17), ("extre
 # Source: data/trajectories/historical/events/benchmark/france-2017-20-week-fitted-parameters.json
 # Review: docs/trajectories/context-cap-review-2026-12-18.md (confidence about 55%)
 UNTARGETED_CONTEXT_SHARE_CAP = 0.55
-WITHDRAWAL_TYPES = frozenset({"withdrawal", "withdrawal_with_endorsement"})
+# Never drawn from the weekly event-type mix. Withdrawals come from ExitAssumptions instead.
+UNSAMPLED_TYPES = frozenset({"primary_candidacy", "primary_result", "candidacy", "non_candidacy",
+                             "withdrawal", "withdrawal_with_endorsement"})
 
 
 def _fraction(seed: int, key: str) -> float:
     return int.from_bytes(sha256(f"{seed}:{key}".encode()).digest()[:8], "big") / 2**64
 
 
-def make_options(path_id: str, weeks: int, seed: int, *, week_offset: int = 0):
+def draw_exits(seed: int, shares: Mapping[str, float], active: Sequence[str], calendar: CampaignCalendar):
+    """Draw, for the whole calendar, who leaves and when.
+
+    Returns (withdrawals, replacements): {candidate: week} and {slot: (successor, week)},
+    with weeks counted from the calendar start.
+    """
+    assumptions = calendar.exits
+    total = sum(shares[candidate] for candidate in active)
+    last = calendar.weeks - assumptions.quiet_final_weeks
+
+    def week_of(key: str) -> int:
+        return int(_fraction(seed, key) * last)
+
+    replaced = {
+        slot: (successor, week_of(f"replace-week:{slot}"))
+        for slot, successor, probability in assumptions.replacements
+        if last > 0 and slot in active and _fraction(seed, f"replace:{slot}") < probability
+    }
+    drawn = []
+    for candidate in sorted(active):
+        if candidate in replaced or last <= 0:
+            continue
+        relative = shares[candidate] / total if total > 0 else 0.0
+        probability = assumptions.overrides.get(candidate)
+        if probability is None:
+            probability = next((p for floor, p in assumptions.withdrawal_by_share if relative >= floor), 0.0)
+        if _fraction(seed, f"withdraw:{candidate}") < probability:
+            drawn.append((week_of(f"withdraw-week:{candidate}"), _fraction(seed, f"withdraw-order:{candidate}"), candidate))
+    limit = max(0, min(assumptions.max_withdrawals, len(active) - assumptions.min_active))
+    return {candidate: week for week, _, candidate in sorted(drawn)[:limit]}, replaced
+
+
+def make_scheduled_events(path_id: str, weeks: int, seed: int, shares: Mapping[str, float],
+                          active: Sequence[str], *, week_offset: int = 0,
+                          calendar: CampaignCalendar = CALENDAR_2027):
+    """Events that happen regardless of the weekly type draw: exits, then debates.
+
+    Returns (events_by_week, exit_weeks, intensities). Week keys are local to the path.
+    exit_weeks maps a withdrawn or replaced slot to the week it left, so callers can drop later
+    planned events that name it. Exits drawn before week_offset are not replayed: a rolling
+    baseline already reflects the roster at its start.
+    """
     if type(week_offset) is not int or week_offset < 0:
         raise ValueError("week_offset must be a non-negative integer")
+    withdrawals, replaced = draw_exits(seed, shares, active, calendar)
+    remaining = set(active)
+    by_week: dict[int, tuple] = {}
+    exit_weeks: dict[str, int] = {}
+    intensities: dict[str, str] = {}
+
+    def event(kind, week, slot, actors, details=None):
+        key = generation_key_for_slot(path_id=path_id, week_index=week, slot=slot)
+        return build_event(kind, actors=actors, occurrence_id=generated_occurrence_id(key),
+                           generation_key=key, week_index=week, details=details)
+
+    for week in range(weeks):
+        absolute = week + week_offset
+        events = []
+        for candidate, exit_week in withdrawals.items():
+            if exit_week == absolute:
+                events.append(event("withdrawal", week, f"hazard-withdrawal:{candidate}", (candidate,)))
+                remaining.discard(candidate)
+                exit_weeks[candidate] = week
+        for slot, (successor, exit_week) in replaced.items():
+            if exit_week == absolute:
+                item = event("statement", week, f"replacement:{slot}", (slot,), {
+                    "claim_id": f"{REPLACEMENT_CLAIM_PREFIX}-{slot}-{successor}",
+                    "statement_kind": "other", "position": successor,
+                })
+                events.append(item)
+                intensities[item.occurrence_id] = "zero"
+                exit_weeks[slot] = week
+        if absolute in calendar.debate_weeks and len(remaining) >= 2:
+            participants = sorted(sorted(remaining), key=lambda c: _fraction(seed, f"debate:{absolute}:{c}"))[:6]
+            events.append(event("debate", week, "scheduled-debate", participants,
+                                {"debate_id": f"scenario-debate-{absolute}", "format": "multi-candidate debate"}))
+        by_week[week] = tuple(events)
+    return by_week, exit_weeks, intensities
+
+
+def make_options(path_id: str, seed: int, *, contest_id: str = CALENDAR_2027.contest_id):
     def options(state: CampaignState, shares: Mapping[str, float], week: int):
-        active = sorted(c for c in state.candidates if state.status(c) == CandidateStatus.ACTIVE)
-        fixtures = []
-        absolute_week = week + week_offset
-        if absolute_week in DEBATE_WEEKS and len(active) >= 2:
-            participants = sorted(active, key=lambda c: _fraction(seed, f"debate:{absolute_week}:{c}"))[:6]
-            key = generation_key_for_slot(path_id=path_id, week_index=week, slot="scheduled-debate")
-            fixtures.append(build_event(
-                "debate", actors=participants, occurrence_id=generated_occurrence_id(key),
-                generation_key=key, week_index=week,
-                details={"debate_id": f"scenario-debate-{absolute_week}", "format": "multi-candidate debate"},
-            ))
+        active = {c for c in state.candidates if state.status(c) == CandidateStatus.ACTIVE}
 
         def details(kind, actors, targets, index):
             if kind == "campaign_visit":
@@ -62,17 +185,14 @@ def make_options(path_id: str, weeks: int, seed: int, *, week_offset: int = 0):
             return None
 
         offered = campaign_options(
-            state, week, path_id=path_id, contest_id="fr-presidential-2027",
-            primary_contest_id="scenario-primary", opportunities=fixtures, details=details,
+            state, week, path_id=path_id, contest_id=contest_id,
+            primary_contest_id="scenario-primary", details=details,
         )
-        # Non-withdrawal events may only involve candidates still active this week: a withdrawn
-        # or standby candidate cannot endorse, ratify agreements, or be endorsed. The ontology's
-        # endorse() allows post-withdrawal endorsements in general; this scenario does not.
+        # A withdrawn or standby candidate cannot act or be targeted. The ontology's endorse()
+        # allows post-withdrawal endorsements in general; this scenario does not.
         return [event for event in offered
-                if str(event.event_type) not in {"primary_candidacy", "primary_result", "candidacy", "non_candidacy"}
-                and (str(event.event_type) not in WITHDRAWAL_TYPES
-                     or (len(active) > 3 and week < weeks - 2))
-                and (str(event.event_type) in WITHDRAWAL_TYPES or set(event.actors + event.targets) <= set(active))]
+                if str(event.event_type) not in UNSAMPLED_TYPES
+                and set(event.actors + event.targets) <= active]
     return options
 
 

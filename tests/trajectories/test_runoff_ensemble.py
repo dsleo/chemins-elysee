@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import unittest
-from scripts.trajectories.runoff_ensemble import BASELINE, CONFIG, LIBRARY, runoff, summarize, validate_runoff_config
+from scripts.trajectories.runoff_ensemble import BASELINE, CONFIG, LIBRARY, path_events, runoff, summarize, validate_runoff_config
 from scripts.trajectories.coupled_demo import run_coupled_demo
 
 
@@ -37,6 +37,21 @@ class RunoffEnsembleTests(unittest.TestCase):
         self.assertFalse(standalone["persuasionEnabled"])
         self.assertEqual(standalone["recordHash"], paired["recordHash"])
         self.assertEqual(standalone["weekly"], paired["weekly"])
+
+    def test_replacement_renames_the_slot_from_its_week_on(self):
+        def event(kind, week, actors, details=None):
+            return {"eventType": kind, "weekIndex": week, "actors": actors, "targets": [],
+                    "impactIntensity": "zero", "details": details}
+        events, aliases = path_events([
+            event("statement", 1, ["le-pen"]),
+            event("statement", 2, ["le-pen"], {"claim_id": "ticket-replacement-le-pen-bardella", "position": "bardella"}),
+            event("proposal", 3, ["le-pen"])])
+        self.assertEqual(aliases, {"le-pen": "bardella"})
+        self.assertEqual([e["actors"] for e in events], [["le-pen"], ["bardella"], ["bardella"]])
+        self.assertEqual(events[1]["type"], "ticket_replacement")
+        outcome = runoff(self.shares, self.config, 11, aliases=aliases)
+        self.assertEqual(outcome["finalists"], ["bardella", "melenchon"])
+        self.assertIn(outcome["winner"], outcome["finalists"])
 
     def test_summary_reconciles_duels_winners_and_groups_and_reserves_examples(self):
         def path(seed, winner, withdraw):

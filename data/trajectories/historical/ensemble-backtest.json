@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "draws": 2000,
+  "elections": {
+    "2017": {
+      "startDate": "2017-01-08",
+      "weeks": 15,
+      "noiseFittedOn": "2022",
+      "actualFinalists": [
+        "emmanuel-macron",
+        "marine-le-pen"
+      ],
+      "actualWinner": "emmanuel-macron",
+      "variants": {
+        "noise_only": {
+          "candidates": 9,
+          "inside50": 7,
+          "inside90": 9,
+          "meanCrpsPoints": 1.74,
+          "probabilityActualFinalists": 0.231,
+          "probabilityActualWinner": 0.283
+        },
+        "events": {
+          "candidates": 9,
+          "inside50": 7,
+          "inside90": 9,
+          "meanCrpsPoints": 1.757,
+          "probabilityActualFinalists": 0.2305,
+          "probabilityActualWinner": 0.285
+        },
+        "events_effects": {
+          "candidates": 9,
+          "inside50": 7,
+          "inside90": 9,
+          "meanCrpsPoints": 1.755,
+          "probabilityActualFinalists": 0.231,
+          "probabilityActualWinner": 0.284
+        }
+      }
+    },
+    "2022": {
+      "startDate": "2021-12-12",
+      "weeks": 17,
+      "noiseFittedOn": "2017",
+      "actualFinalists": [
+        "emmanuel-macron",
+        "marine-le-pen"
+      ],
+      "actualWinner": "emmanuel-macron",
+      "variants": {
+        "noise_only": {
+          "candidates": 12,
+          "inside50": 5,
+          "inside90": 10,
+          "meanCrpsPoints": 2.95,
+          "probabilityActualFinalists": 0.2325,
+          "probabilityActualWinner": 0.52
+        },
+        "events": {
+          "candidates": 12,
+          "inside50": 5,
+          "inside90": 10,
+          "meanCrpsPoints": 2.933,
+          "probabilityActualFinalists": 0.2345,
+          "probabilityActualWinner": 0.517
+        },
+        "events_effects": {
+          "candidates": 12,
+          "inside50": 5,
+          "inside90": 10,
+          "meanCrpsPoints": 2.935,
+          "probabilityActualFinalists": 0.235,
+          "probabilityActualWinner": 0.5185
+        }
+      }
+    }
+  }
+}

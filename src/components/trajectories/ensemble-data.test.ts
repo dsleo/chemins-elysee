@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { ensemble, duelKey, groupFor } from "./ensemble-data";
+import { ensemble, duelKey, groupEvents, groupFor } from "./ensemble-data";
+
+describe("groupEvents", () => {
+  it("merges identical same-week events and keeps distinct actors apart", () => {
+    const ev = (week: number, type: string, actors: string[] = []) => ({ week, type, actors, targets: [] });
+    const rows = groupEvents([ev(13, "context:justice"), ev(13, "context:institutional"), ev(13, "context:justice"), ev(14, "context:justice"), ev(14, "statement", ["le-pen"]), ev(14, "statement", ["melenchon"])]);
+    expect(rows.map(r => [r.week, r.type, r.count])).toEqual([[13, "context:justice", 2], [13, "context:institutional", 1], [14, "context:justice", 1], [14, "statement", 1], [14, "statement", 1]]);
+  });
+  it("conserves the event total on every example path", () => {
+    for (const path of ensemble.paths) expect(groupEvents(path.events).reduce((n, r) => n + r.count, 0)).toBe(path.events.length);
+  });
+});
 
 describe("two-round ensemble artifact", () => {
   it("reconciles all duel, conditional winner, overall winner, and path-family counts", () => {

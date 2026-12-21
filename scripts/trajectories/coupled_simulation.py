@@ -25,7 +25,7 @@ from scripts.trajectories.event_threads import (
     EventSequenceRejected, ThreadedCampaignState, ThreadedEvent,
     apply_threaded_event, review_threaded_sequence,
 )
-from scripts.trajectories.ontology import CampaignState, CandidateStatus, EventTemplate
+from scripts.trajectories.ontology import CampaignState, CandidateStatus, EventTemplate, apply_event
 from scripts.trajectories.event_priors import SampledEventParameters
 from scripts.trajectories.opinion_baseline import OpinionBaseline
 from scripts.trajectories.opinion_scenario import (
@@ -102,6 +102,7 @@ def run_coupled_path(
     weeks: int,
     seed: int,
     planned_events_by_week: Mapping[int, Sequence[ThreadedEvent]] | None = None,
+    scheduled_events_by_week: Mapping[int, Sequence[EventTemplate]] | None = None,
     response_overlays: Mapping[str, Mapping[str, Mapping[str, object]]] | None = None,
     event_dates: Mapping[str, str | None] | None = None,
     impact_intensities: Mapping[str, str] | None = None,
@@ -180,7 +181,8 @@ def run_coupled_path(
         if any(abs(panel_start[key] - baseline.shares[key]) > 1e-8 for key in choices):
             raise ValueError("weighted persona panel aggregate must equal the initial opinion baseline")
     schedule = planned_events_by_week or {}
-    if set(schedule) - set(range(weeks)):
+    fixed = scheduled_events_by_week or {}
+    if (set(schedule) | set(fixed)) - set(range(weeks)):
         raise ValueError("planned event schedule contains a week outside the scenario horizon")
     rng = random.Random(seed)
     selected_impact_seed = impact_seed if impact_seed is not None else seed ^ 0x1A2B
@@ -425,17 +427,24 @@ def run_coupled_path(
             review = review_threaded_sequence(current, planned, planned_weeks)
             if not review.ready_to_apply:
                 raise EventSequenceRejected(review)
-            for event in planned:
-                adapted = adapt_typed_path(
-                    current, path_id, [PathInputEvent(event, "planned_sequence")],
-                    response_overlays=_one_event_input(response_overlays, event.event.occurrence_id),
-                    event_dates=_one_event_input(event_dates, event.event.occurrence_id),
-                    impact_intensities=_one_event_input(impact_intensities, event.event.occurrence_id),
-                )[0]
-                order = sum(row.week_index == week_index for row in cursor.adapted_path)
-                adapted = replace(adapted, order=order)
+        # Scheduled events (debates, exits) always happen; they are not drawn from the event mix.
+        for event in (*planned, *fixed.get(week_index, ())):
+            item = PathInputEvent(event, "planned_sequence")
+            occurrence_id = item.template.occurrence_id
+            adapted = adapt_typed_path(
+                current, path_id, [item],
+                response_overlays=_one_event_input(response_overlays, occurrence_id),
+                event_dates=_one_event_input(event_dates, occurrence_id),
+                impact_intensities=_one_event_input(impact_intensities, occurrence_id),
+            )[0]
+            order = sum(row.week_index == week_index for row in cursor.adapted_path)
+            adapted = replace(adapted, order=order)
+            if isinstance(event, ThreadedEvent):
                 current = apply_threaded_event(current, event, week_index=week_index)
-                consume(adapted)
+            else:
+                current = ThreadedCampaignState(
+                    apply_event(current.campaign, event, week_index=week_index), current.threads)
+            consume(adapted)
 
         def options(campaign: CampaignState, week: int) -> Sequence[EventTemplate]:
             return valid_events(campaign, cursor.shares, week)

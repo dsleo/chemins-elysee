@@ -1,39 +1,48 @@
 # Exploratory two-round ensemble
 
-The scenarios page uses 2,000 complete 2027 model draws and a separate 1,000-draw seed range to check Monte Carlo stability. The output is **not an election forecast**. It is an exploratory combination of a first-round event generator, an explicit zero-persuasion scenario, and an illustrative second-round transfer model. Neither the event rates nor the voter responses or runoff assumptions are validated for electoral prediction. `releaseReady` remains false.
+The scenarios page uses 2,000 complete 2027 model draws and a separate 1,000-draw seed range to check Monte Carlo stability. The output is **not an election forecast**. It combines a fictional event generator, first-round drift and poll error fitted on 2017 and 2022, and a second-round model anchored to published duel polls. `releaseReady` remains false. A [backtest on 2017 and 2022](ensemble-backtest.md) is the only outside check.
 
 ## Reproduce
 
-The run requires the frozen baseline and impact library described in [the configured 2027 run guide](configured-run.md). Use a new work directory; a matching manifest and an uncompressed checkpoint permit resumption after an interruption. A completed run writes the compact browser artifact, plus a gzip file containing every full path and runoff draw.
+The run needs the frozen inputs in `configs/trajectories/` and the impact library described in [the configured 2027 run guide](configured-run.md). Use a new work directory; a matching manifest and checkpoint permit resumption after an interruption.
 
 ```sh
+python3 -m scripts.trajectories.poll_inputs_2027     # only to refresh polls; needs data/incoming/sondax.csv
+python3 -m scripts.trajectories.first_round_noise    # only to refit the noise
 npm run scenario:two-round -- --paths 2000 --validation-paths 1000 \
   --seed 310000 --validation-seed 410000 --workers 6 \
-  --work-dir /tmp/fr-2027-two-round \
-  --output /tmp/scenario-ensemble-2027.json
+  --work-dir /tmp/fr-2027-two-round
 ```
 
-The checked run is [`scenario-ensemble-2027.json`](../../src/data/scenario-ensemble-2027.json); its full path records and manifest are in [`fr-2027-two-round-exploratory-v2`](../../data/trajectories/runs/fr-2027-two-round-exploratory-v2/). Each record contains its seed, full weekly shares, event types and participants, three runoff shocks, finalists, winner, simulated runoff shares, and the original engine record hash. The compact artifact retains all group counts and one example of each duel/winner/withdrawal combination, with additional uniformly sampled examples up to 100. These display examples are not a proportional sample; use the full counts for frequencies.
+The checked run is [`scenario-ensemble-2027.json`](../../src/data/scenario-ensemble-2027.json); its full path records and manifest are in [`fr-2027-two-round-exploratory-v3`](../../data/trajectories/runs/fr-2027-two-round-exploratory-v3/). The compact artifact retains all group counts, one example of each duel/winner/withdrawal combination and further uniformly sampled examples up to 100. Use the full counts, not the examples, for frequencies.
 
 ## First round
 
-Each draw runs the current `fr-2027-conditional-v4` policy with a posterior parameter draw and the frozen 12-person working roster, starting 21 December 2026 for 17 weeks. The working baseline combines dated poll inputs and assumptions about participation; it is not a directly measured distribution of registered voters. Actor selection uses fixed baseline weights. Withdrawals use the engine's structural transfer rules. Ordinary event persuasion is **set to zero as an explicit scenario assumption**. Missing impact responses do not demonstrate that actual effects are zero; this is the zero-persuasion comparator, not an imputed voter-response path. The two highest positive shares among the working candidates qualify. The model omits possible future candidates and does not resolve eligibility or ballot access.
+Each draw starts from a pollster-balanced average of recent first-round polls ([`poll-inputs-2027.json`](../../configs/trajectories/poll-inputs-2027.json), baseline [`registered-baseline-2027-v2.json`](../../configs/trajectories/registered-baseline-2027-v2.json)) and runs the `fr-2027-conditional-v5` policy for 17 weeks.
+
+- **Events** are narrative. Ordinary persuasion is set to zero by assumption; the [effect table](event-effect-table.md) is not applied because it improves nothing in the backtest.
+- **Debates** happen in weeks 5, 9, 13 and 16.
+- **Withdrawals** come from a judgment table (`ExitAssumptions` in `policy_2027.py`), not from data: near zero for leading candidates, at most two per campaign. Voters transfer proportionally.
+- **Replacement:** in about 3% of draws Jordan Bardella takes over Marine Le Pen's ballot slot and whole share. An assumption, not an estimate.
+- **Uncertainty:** weekly drift plus one final polling error ([method and coverage](first-round-uncertainty.md)). Historical drift already contains campaign events, so simulated withdrawals add some movement twice.
+
+The two highest candidates on election day qualify. Unmodelled and future candidates are not on the ballot.
 
 ## Runoff
 
-The frozen, subjective assumptions are in [`runoff-2027-illustrative.json`](../../configs/trajectories/runoff-2027-illustrative.json). For each pair:
+[`runoff-2027-illustrative.json`](../../configs/trajectories/runoff-2027-illustrative.json) holds the subjective transfer model: 90% of each finalist's support stays, 5% switches, 5% abstains; 70% of eliminated support participates and splits by distance on an assumed one-dimensional scale; three fictional seeded shocks shift it.
 
-- 90% of each finalist's first-round support remains with that finalist, 5% switches to the other, and 5% does not vote.
-- 70% of each eliminated candidate's support participates. Its allocation is a logistic function of relative distances on the **assumed** one-dimensional candidate-position scale. Independent seeded normal shocks for endorsements, debate, and the final campaign week shift the log odds. These shocks are invented model variables, not claims about real events.
-- First-round abstention and the residual other/nonexpressed group are excluded from the runoff calculation. The residual also contains expressed votes for candidates outside the working roster. It is not a forecast of runoff participation or a complete electorate.
-- Runoff shares are normalized only over modelled valid votes. The simulated winner is the finalist with the larger share. Exact ties are broken by the seeded random stream.
+- **Polled duels:** the published duel average is the level. The model only supplies the movement away from the starting point, then one polling error is added.
+- **Unpolled duels** (including every Bardella duel): spatial model plus a larger error.
+- The two error sizes rest on two elections and one assumption; see `poll_inputs_2027.py`.
+- First-round abstainers and the "other" group are excluded from the runoff.
 
-All transfer rates, candidate positions, shock standard deviations, and the distance scale are illustrative, editable assumptions—not measured transfer behaviour or probabilities of real-world developments. They are applied identically to the primary and validation draws.
+A duel's win rates are conditional on both candidates qualifying, so they can differ from today's duel poll: a candidate who qualifies has usually gained ground in that draw.
 
 ## Frequencies and checks
 
-Every full draw has equal Monte Carlo weight. A duel's frequency is the number of draws with that finalist pair divided by the number of complete draws. A winner's overall frequency uses all draws; a conditional winner frequency uses only draws in the selected duel. A path-family frequency groups draws by finalist pair, winner, and presence of at least one withdrawal. It is **not** the probability of one exact sequence of events. The graphic shows a bounded set of examples, while all denominators and counts use the entire ensemble. A family with zero observed draws is not proven impossible.
+Every full draw has equal Monte Carlo weight. A duel's frequency is the number of draws with that pair divided by all draws; a conditional winner frequency uses only the draws in that duel. A path family groups draws by finalist pair, winner and presence of a withdrawal; it is not the probability of one sequence of events. A family never drawn is not proven impossible.
 
-The independent seed range in the checked run produced a largest absolute duel-frequency difference of 1.05 percentage points and a largest winner-frequency difference of 0.90 points. These are sample-to-sample diagnostics for the chosen assumptions, not calibration, confidence intervals, or evidence that the underlying assumptions are accurate. Small or rare duel groups can have much larger conditional uncertainty; counts are shown beside percentages. Exact event-path probabilities are not calculated.
+The independent seed range differs by at most 1.65 points on any duel frequency and 1.15 points on any winner frequency. That measures sampling noise for these assumptions only, not their accuracy.
 
-Historical 2017 and 2022 election results and archived poll-model duels are separate from this 2027 ensemble. Their event timelines and source attribution remain in the page.
+Historical 2017 and 2022 results and archived poll-model duels are separate from this ensemble. The recorded detailed path at the bottom of the page predates this generator.

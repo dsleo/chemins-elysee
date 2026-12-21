@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 from hashlib import sha256
 import json
 import random
@@ -21,7 +22,7 @@ from scripts.trajectories.persona_panel import PersonaPanel
 from scripts.trajectories.scheduled_sequences import LegalStageTransitions, simulate_exogenous_schedule
 
 
-def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retention: float = 1.0, impact_gain: float = 1.0, seed: int = 7, weeks: int = 4, parameter_mode: str = "point", compare_zero: bool = False, baseline_path: Path | None = None, policy_2027: bool = False, impact_library_path: Path | None = None, calendar_start: str | None = None, calendar_week_offset: int = 0, persona_panel: PersonaPanel | None = None, panel_exposure_policy=None, panel_response=None, persuasion_enabled: bool = True) -> dict[str, object]:
+def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retention: float = 1.0, impact_gain: float = 1.0, seed: int = 7, weeks: int = 4, parameter_mode: str = "point", compare_zero: bool = False, baseline_path: Path | None = None, policy_2027: bool = False, impact_library_path: Path | None = None, calendar_start: str | None = None, calendar_week_offset: int = 0, persona_panel: PersonaPanel | None = None, panel_exposure_policy=None, panel_response=None, persuasion_enabled: bool = True, calendar=None) -> dict[str, object]:
     if parameter_mode not in {"point", "posterior"}:
         raise ValueError("parameter_mode must be point or posterior")
     if type(weeks) is not int or weeks < 1:
@@ -86,23 +87,28 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
     statuses = {candidate: "active" for candidate in baseline.active_candidates}
     statuses.update({candidate: "standby" for candidate in baseline.inactive_candidates})
     initial = ThreadedCampaignState(CampaignState.initial(statuses))
+    if calendar is not None and not policy_2027:
+        raise ValueError("a campaign calendar requires policy_2027=True")
     if policy_2027:
         from scripts.trajectories import policy_2027 as policy
+        calendar = calendar or policy.CALENDAR_2027
         if baseline_path is None:
             raise ValueError("the 2027 scenario requires an explicit baseline")
-        if type(calendar_week_offset) is not int or calendar_week_offset < 0 or weeks + calendar_week_offset > policy.WEEKS:
+        if type(calendar_week_offset) is not int or calendar_week_offset < 0 or weeks + calendar_week_offset > calendar.weeks:
             raise ValueError("2027 calendar offset and horizon must fit the declared policy")
-        expected_start = date.fromisoformat(policy.START_DATE) + timedelta(weeks=calendar_week_offset)
+        expected_start = date.fromisoformat(calendar.start_date) + timedelta(weeks=calendar_week_offset)
         if calendar_start is not None and date.fromisoformat(calendar_start) != expected_start:
             raise ValueError("2027 calendar start and week offset do not match")
         if calendar_week_offset and calendar_start is None:
             raise ValueError("rolling 2027 paths require an explicit calendar start")
-    path_id = f"fr-2027-{seed}" if policy_2027 else PATH_ID
+    path_id = f"{calendar.path_prefix}-{seed}" if policy_2027 else PATH_ID
     schedule_rng = random.Random(seed ^ 0x3D11)
     schedule = simulate_exogenous_schedule(
         initial, planned_parameters, legal, schedule_rng, weeks=weeks, path_id=path_id,
         select_legal_actor=lambda campaign, chooser: chooser.choice(sorted(campaign.candidates)),
     )
+
+    planned_by_week = {week: schedule.events_for_week(week) for week in range(weeks)}
 
     def options(campaign, current_shares: Mapping[str, float], week: int) -> Sequence:
         # The callback receives current shares so production callers can make
@@ -113,12 +119,24 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
     policy_inputs = {}
     selector = lambda _state, _kind, choices, chooser: chooser.choice(list(choices))
     if policy_2027:
-        options = policy.with_selection_shares(policy.make_options(path_id, weeks, seed, week_offset=calendar_week_offset),
+        scheduled, exit_weeks, intensities = policy.make_scheduled_events(
+            path_id, weeks, seed, baseline.shares, baseline.active_candidates,
+            week_offset=calendar_week_offset, calendar=calendar,
+        )
+        # The legal schedule is drawn before anyone leaves: drop what would name them afterwards.
+        planned_by_week = {
+            week: tuple(item for item in items
+                        if all(week <= exit_weeks.get(name, weeks) for name in item.event.actors + item.event.targets))
+            for week, items in planned_by_week.items()
+        }
+        options = policy.with_selection_shares(policy.make_options(path_id, seed, contest_id=calendar.contest_id),
                                                fixed_shares=dict(baseline.shares) if fixed_selection_shares else None)
         selector = policy.make_selector(options)
         policy_inputs = {
             "intensity_policy": policy.make_intensity_policy(seed),
             "untargeted_context_cap": policy.UNTARGETED_CONTEXT_SHARE_CAP,
+            "scheduled_events_by_week": scheduled,
+            "impact_intensities": intensities,
         }
     generator_path = Path(__file__).with_name("policy_2027.py" if policy_2027 else "event_demo.py")
     if compare_zero and not persuasion_enabled:
@@ -129,7 +147,7 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
         initial, baseline, campaign_parameters, options,
         selector,
         weeks=weeks, seed=seed,
-        planned_events_by_week={week: schedule.events_for_week(week) for week in range(weeks)},
+        planned_events_by_week=planned_by_week,
         path_id=path_id,
         impact_library_path=impact_library_path,
         persona_panel=persona_panel, persuasion_retention=persuasion_retention, impact_gain=impact_gain,
@@ -152,7 +170,10 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
             "seed": seed,
             "weeks": weeks,
             "scenarioMode": "coupled_2027_conditional" if policy_2027 else "coupled_generated_path_demo",
-            "calendar": ({"start": calendar_start or policy.START_DATE, "firstRoundScenarioDate": policy.FIRST_ROUND_DATE,
+            # Round-tripped so that the record equals its own JSON form (no tuples or sets).
+            **({"campaignAssumptions": json.loads(json.dumps(asdict(calendar), default=sorted))}
+               if policy_2027 else {}),
+            "calendar": ({"start": calendar_start or calendar.start_date, "firstRoundScenarioDate": calendar.first_round_date,
                           "weeks": weeks, **({"policyWeekOffset": calendar_week_offset} if calendar_week_offset else {})}
                          if policy_2027 else {"eventIntervals": "weekly; exact calendar dates unknown"}),
             "impactDataStatus": ("synthetic paired scenarios when available; see per-event coverage"

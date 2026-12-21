@@ -320,7 +320,7 @@ def main():
             "Anonymous synthetic impacts do not identify effects for particular candidates.",
             "Paired paths can diverge when opinion changes affect actor selection.",
             "Percentiles describe simulated path variation under these assumptions.",
-            "Withdrawals use the proportional structural transfer assumption, including endorsement scenarios.",
+            "Withdrawals follow a per-candidate hazard assumption table and use the proportional structural transfer.",
             "Impacts incompatible with the active roster are unavailable; infeasible effects are rejected.",
             "Unavailable impacts do not imply zero effects; paths with unavailable impacts are incomplete diagnostics.",
             "Registered voter turnout conversion is a scenario assumption.",

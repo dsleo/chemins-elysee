@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-16",
+  "source": {
+    "file": "data/incoming/sondax.csv",
+    "sha256": "f0121a27e18de40276b76fda087f5b806dccb8fb6bea9fb20bf041ff61d0ca44"
+  },
+  "method": "Each poll normalised to 1; mean within pollster, then across pollsters. A candidate absent from a configuration is not counted as zero.",
+  "firstRound": {
+    "since": "2026-11-01",
+    "until": "2026-12-16",
+    "pollCount": 21,
+    "pollsters": [
+      "Cluster17",
+      "Elabe",
+      "Harris",
+      "Ifop",
+      "Ipsos",
+      "Odoxa",
+      "OpinionWay",
+      "YouGov"
+    ],
+    "fieldDates": [
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-10",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-16",
+      "2026-11-17",
+      "2026-11-19",
+      "2026-11-26",
+      "2026-11-30",
+      "2026-12-03",
+      "2026-12-09",
+      "2026-12-11",
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "candidates": {
+      "arthaud": {
+        "mean": 0.00754,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.004221,
+        "min": 0.0,
+        "max": 0.019802
+      },
+      "asselineau": {
+        "mean": 0.0125,
+        "n": 2,
+        "pollsters": 1,
+        "sd": 0.0025,
+        "min": 0.01,
+        "max": 0.015
+      },
+      "attal": {
+        "mean": 0.034405,
+        "n": 18,
+        "pollsters": 7,
+        "sd": 0.009374,
+        "min": 0.019802,
+        "max": 0.05
+      },
+      "bouamrane": {
+        "mean": 0.00495,
+        "n": 3,
+        "pollsters": 2,
+        "sd": 0.004667,
+        "min": 0.0,
+        "max": 0.009901
+      },
+      "dupont-aignan": {
+        "mean": 0.018467,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.006011,
+        "min": 0.009901,
+        "max": 0.03
+      },
+      "glucksmann": {
+        "mean": 0.104733,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.014182,
+        "min": 0.08,
+        "max": 0.13
+      },
+      "lagarde": {
+        "mean": 0.08,
+        "n": 1,
+        "pollsters": 1,
+        "sd": 0.0,
+        "min": 0.08,
+        "max": 0.08
+      },
+      "le-pen": {
+        "mean": 0.309049,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.021182,
+        "min": 0.27,
+        "max": 0.37
+      },
+      "lisnard": {
+        "mean": 0.127896,
+        "n": 20,
+        "pollsters": 8,
+        "sd": 0.035135,
+        "min": 0.08,
+        "max": 0.178218
+      },
+      "melenchon": {
+        "mean": 0.179111,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.012873,
+        "min": 0.148515,
+        "max": 0.2
+      },
+      "philippe": {
+        "mean": 0.083635,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.029401,
+        "min": 0.049505,
+        "max": 0.19
+      },
+      "polony": {
+        "mean": 0.014375,
+        "n": 9,
+        "pollsters": 4,
+        "sd": 0.005152,
+        "min": 0.01,
+        "max": 0.025
+      },
+      "retailleau": {
+        "mean": 0.038587,
+        "n": 19,
+        "pollsters": 7,
+        "sd": 0.009922,
+        "min": 0.02,
+        "max": 0.06
+      },
+      "riner": {
+        "mean": 0.022829,
+        "n": 16,
+        "pollsters": 7,
+        "sd": 0.012094,
+        "min": 0.009901,
+        "max": 0.045
+      },
+      "roussel": {
+        "mean": 0.016404,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.005972,
+        "min": 0.009901,
+        "max": 0.03
+      },
+      "ruffin": {
+        "mean": 0.0175,
+        "n": 2,
+        "pollsters": 2,
+        "sd": 0.0025,
+        "min": 0.015,
+        "max": 0.02
+      },
+      "tondelier": {
+        "mean": 0.020858,
+        "n": 19,
+        "pollsters": 8,
+        "sd": 0.008498,
+        "min": 0.009901,
+        "max": 0.04
+      },
+      "villepin": {
+        "mean": 0.019174,
+        "n": 15,
+        "pollsters": 7,
+        "sd": 0.005412,
+        "min": 0.009901,
+        "max": 0.03
+      },
+      "zemmour": {
+        "mean": 0.030038,
+        "n": 21,
+        "pollsters": 8,
+        "sd": 0.007728,
+        "min": 0.019802,
+        "max": 0.05
+      }
+    }
+  },
+  "duels": {
+    "since": "2026-09-01",
+    "until": "2026-12-16",
+    "pollCount": 95,
+    "pollsters": [
+      "Elabe",
+      "Harris",
+      "Ifop",
+      "Odoxa",
+      "OpinionWay",
+      "YouGov"
+    ],
+    "fieldDates": [
+      "2026-09-03",
+      "2026-09-10",
+      "2026-09-21",
+      "2026-09-24",
+      "2026-10-07",
+      "2026-10-08",
+      "2026-10-14",
+      "2026-10-15",
+      "2026-10-16",
+      "2026-10-19",
+      "2026-10-21",
+      "2026-10-22",
+      "2026-11-05",
+      "2026-11-12",
+      "2026-11-13",
+      "2026-11-17",
+      "2026-11-19",
+      "2026-11-26",
+      "2026-11-30",
+      "2026-12-03",
+      "2026-12-09",
+      "2026-12-11",
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "meanOf": "share of the first candidate in the key",
+    "pairs": {
+      "attal|le-pen": {
+        "mean": 0.433125,
+        "n": 8,
+        "pollsters": 4,
+        "sd": 0.02,
+        "min": 0.4,
+        "max": 0.45
+      },
+      "glucksmann|le-pen": {
+        "mean": 0.435528,
+        "n": 19,
+        "pollsters": 6,
+        "sd": 0.018251,
+        "min": 0.4,
+        "max": 0.465
+      },
+      "hollande|le-pen": {
+        "mean": 0.4275,
+        "n": 3,
+        "pollsters": 2,
+        "sd": 0.016997,
+        "min": 0.41,
+        "max": 0.45
+      },
+      "le-pen|lisnard": {
+        "mean": 0.504722,
+        "n": 9,
+        "pollsters": 6,
+        "sd": 0.023094,
+        "min": 0.47,
+        "max": 0.55
+      },
+      "le-pen|melenchon": {
+        "mean": 0.671329,
+        "n": 27,
+        "pollsters": 6,
+        "sd": 0.016833,
+        "min": 0.63,
+        "max": 0.7
+      },
+      "le-pen|philippe": {
+        "mean": 0.552528,
+        "n": 24,
+        "pollsters": 6,
+        "sd": 0.018759,
+        "min": 0.52,
+        "max": 0.59
+      },
+      "le-pen|retailleau": {
+        "mean": 0.61,
+        "n": 1,
+        "pollsters": 1,
+        "sd": 0.0,
+        "min": 0.61,
+        "max": 0.61
+      },
+      "melenchon|philippe": {
+        "mean": 0.375,
+        "n": 4,
+        "pollsters": 1,
+        "sd": 0.020616,
+        "min": 0.34,
+        "max": 0.39
+      }
+    }
+  },
+  "error": {
+    "duelLogitSd": 0.186529,
+    "unpolledLogitSd": 0.336442,
+    "duelBasis": [
+      {
+        "year": 2017,
+        "candidate": "Emmanuel Macron",
+        "estimate": 0.638069,
+        "result": 0.661,
+        "logitError": 0.100761
+      },
+      {
+        "year": 2022,
+        "candidate": "Emmanuel Macron",
+        "estimate": 0.525379,
+        "result": 0.5855,
+        "logitError": 0.24379
+      }
+    ],
+    "note": "duelLogitSd is weakly estimated: RMS over two elections of the D'après les sondages poll-based duel estimate dated the day before the first round. It omits drift from today's polls to 2027, which must come from the simulated path and runoff shocks. unpolledLogitSd adds an assumed model error of 0.28 in quadrature."
+  }
+}

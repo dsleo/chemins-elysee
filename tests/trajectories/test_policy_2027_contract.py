@@ -9,7 +9,7 @@ from scripts.trajectories.coupled_demo import run_coupled_demo
 from types import SimpleNamespace
 
 from scripts.trajectories.coupled_simulation import _capped_planned_events, run_coupled_path
-from scripts.trajectories.policy_2027 import POLICY_VERSION, make_options
+from scripts.trajectories.policy_2027 import POLICY_VERSION, make_options, make_scheduled_events
 from scripts.trajectories.ontology import CampaignState
 from scripts.trajectories.run_2027 import coverage_by_event_type
 from scripts.trajectories import gdelt_candidate_review
@@ -243,21 +243,19 @@ class Policy2027ContractTests(unittest.TestCase):
         self.assertEqual(groups["debate"]["statusesByIntensity"]["high"], {"impact_unavailable": 1})
         self.assertEqual(sum(row["eventCount"] for row in groups.values()), 3)
 
-    def test_rolling_policy_keeps_debate_opportunities_on_original_weeks(self):
-        state = CampaignState.initial({"a": "active", "b": "active", "c": "active"})
-        full = make_options("full", 17, 7)(state, {}, 4)
-        rolling = make_options("rolling", 15, 7, week_offset=2)(state, {}, 2)
-        debates = lambda options: [event for event in options if str(event.event_type) == "debate"]
+    def test_rolling_policy_keeps_debates_on_original_weeks(self):
+        shares = {"a": .4, "b": .3, "c": .3}
+        full = make_scheduled_events("full", 17, 7, shares, tuple(shares))[0][4]
+        rolling = make_scheduled_events("rolling", 15, 7, shares, tuple(shares), week_offset=2)[0][2]
+        debates = lambda events: [event for event in events if str(event.event_type) == "debate"]
         self.assertEqual(len(debates(full)), 1)
         self.assertEqual(debates(full)[0].actors, debates(rolling)[0].actors)
         self.assertEqual(dict(debates(full)[0].details)["debate_id"], dict(debates(rolling)[0].details)["debate_id"])
 
     def test_withdrawn_candidate_cannot_endorse_ratify_or_be_endorsed(self):
         state = CampaignState.initial({"a": "withdrawn", "b": "active", "c": "active"})
-        offered = make_options("withdrawn-check", 17, 7)(state, {}, 2)
+        offered = make_options("withdrawn-check", 7)(state, {}, 2)
         for event in offered:
-            if str(event.event_type) in {"withdrawal", "withdrawal_with_endorsement"}:
-                continue
             self.assertFalse("a" in event.actors + event.targets, f"{event.event_type} involves withdrawn candidate")
         self.assertTrue(any(str(e.event_type) == "endorsement" and e.actors == ("b",) for e in offered))
 
