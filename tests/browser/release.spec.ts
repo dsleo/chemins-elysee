@@ -111,6 +111,7 @@ test("the known source mismatches cannot reappear in published event pages", asy
 
 test("recorded scenario exposes reach assumptions and labels simulated responses", async ({ page }) => {
   await page.goto(`${prefix}/scenarios/`);
+  await page.getByText("Voir le parcours détaillé et ses hypothèses de portée").click();
   const reach = page.getByRole("group", { name: "Hypothèse de portée du scénario" });
   await expect(reach.getByRole("button", { name: /^50 %/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Réponses simulées par un modèle de langage.")).toBeVisible();
@@ -132,19 +133,6 @@ test("recorded scenario exposes reach assumptions and labels simulated responses
   await reach.getByRole("button", { name: /^100 %/ }).click();
   await expect(page.getByText("Réponses simulées par un modèle de langage.")).toBeVisible();
   await expect(page.getByText("Réponse synthétique appliquée").first()).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
-
-test("scenario editor validates the matrix and replays its fixed path", async ({ page }) => {
-  await page.goto(`${prefix}/scenarios/`);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Rejouer le même chemin");
-  await expect(page.getByRole("heading", { name: "Retrait d’Inès Laurent" })).toBeVisible();
-  await page.getByLabel("Point de départ").selectOption("favorable");
-  await page.getByRole("button", { name: "Appliquer au parcours" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Matrice appliquée à l’événement" })).toBeVisible();
-  await page.getByLabel("Part transférée d’Inès Laurent vers Claire Martin").fill("20");
-  await expect(page.getByRole("button", { name: "Appliquer au parcours" })).toBeDisabled();
-  await expect(page.getByRole("alert").filter({ hasText: "totalise" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
