@@ -71,7 +71,8 @@
     "trust:refresh": "node --env-file-if-exists=.env scripts/trust-refresh.mjs",
     "release:check": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/check-release.mjs",
     "test:browser": "node scripts/test-browser.mjs",
-    "data:check-historical-calibration": "python3 -m scripts.trajectories.calibrate_france_2017 --check"
+    "data:check-historical-calibration": "python3 -m scripts.trajectories.calibrate_france_2017 --check",
+    "scenario:two-round": "python3 -m scripts.trajectories.runoff_ensemble"
   },
   "dependencies": {
     "csv-parse": "^7.0.3",

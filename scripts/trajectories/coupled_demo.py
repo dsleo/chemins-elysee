@@ -21,7 +21,7 @@ from scripts.trajectories.persona_panel import PersonaPanel
 from scripts.trajectories.scheduled_sequences import LegalStageTransitions, simulate_exogenous_schedule
 
 
-def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retention: float = 1.0, impact_gain: float = 1.0, seed: int = 7, weeks: int = 4, parameter_mode: str = "point", compare_zero: bool = False, baseline_path: Path | None = None, policy_2027: bool = False, impact_library_path: Path | None = None, calendar_start: str | None = None, calendar_week_offset: int = 0, persona_panel: PersonaPanel | None = None, panel_exposure_policy=None, panel_response=None) -> dict[str, object]:
+def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retention: float = 1.0, impact_gain: float = 1.0, seed: int = 7, weeks: int = 4, parameter_mode: str = "point", compare_zero: bool = False, baseline_path: Path | None = None, policy_2027: bool = False, impact_library_path: Path | None = None, calendar_start: str | None = None, calendar_week_offset: int = 0, persona_panel: PersonaPanel | None = None, panel_exposure_policy=None, panel_response=None, persuasion_enabled: bool = True) -> dict[str, object]:
     if parameter_mode not in {"point", "posterior"}:
         raise ValueError("parameter_mode must be point or posterior")
     if type(weeks) is not int or weeks < 1:
@@ -121,7 +121,10 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
             "untargeted_context_cap": policy.UNTARGETED_CONTEXT_SHARE_CAP,
         }
     generator_path = Path(__file__).with_name("policy_2027.py" if policy_2027 else "event_demo.py")
+    if compare_zero and not persuasion_enabled:
+        raise ValueError("a paired comparison owns persuasion_enabled")
     runner = run_coupled_path_pair if compare_zero else run_coupled_path
+    persuasion_option = {} if compare_zero else {"persuasion_enabled": persuasion_enabled}
     return runner(
         initial, baseline, campaign_parameters, options,
         selector,
@@ -132,7 +135,7 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
         persona_panel=persona_panel, persuasion_retention=persuasion_retention, impact_gain=impact_gain,
         panel_exposure_policy=panel_exposure_policy,
         panel_response=panel_response,
-        **policy_inputs,
+        **policy_inputs, **persuasion_option,
         generator_provenance={
             "generator": "scripts.trajectories.coupled_simulation.run_coupled_path",
             "campaignOptionPolicy": policy.POLICY_VERSION if policy_2027 else "scripts.trajectories.event_demo._valid_events",
