@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { chartEvents, pollCandidates } from "../../data/chartData";
-import scenario from "../../data/scenario-lab-2027.json";
 import { addDays, duelKey, ensemble, frDate, groupEvents, groupFor, roundDates, weekStart, type EnsemblePath } from "./ensemble-data";
 
 type GraphEvent = { kind: "observed"; event: { date: string; title: string; description?: string; url?: string | null } } | { kind: "simulated"; week: number; type: string; actors: string[]; targets: string[]; count?: number };

@@ -1,5 +1,7 @@
 # Scenario laboratory
 
+> **Retired from the site on 22 December 2026.** `/scenarios` no longer shows this lab or the recorded path; see [the two-round ensemble](two-round-exploratory-ensemble.md). The exporter and its data file remain.
+
 > **Update, 18 December 2026.** The page data in `src/data/scenario-lab-2027.json` is now the current explorer run: 200-persona panel, impact gain 0.5, weekly persuasion retention 1.0 (no fading), context cap 0.55 with a sample floor of 4, 37 events, 0 unavailable responses. The fading sentence on the page was corrected to match. The body below describes the earlier frozen 16 December diagnostic and is kept as the record of that state. See [the filled path and calibration](explorer-fill-and-2022-backtest-2026-12-18.md) and [the session summary](session-summary-2026-12-18.md).
 
 `/scenarios/` contains two clearly separated experiences:

@@ -45,4 +45,4 @@ Every full draw has equal Monte Carlo weight. A duel's frequency is the number o
 
 The independent seed range differs by at most 1.65 points on any duel frequency and 1.15 points on any winner frequency. That measures sampling noise for these assumptions only, not their accuracy.
 
-Historical 2017 and 2022 results and archived poll-model duels are separate from this ensemble. The recorded detailed path at the bottom of the page predates this generator.
+Historical 2017 and 2022 results and archived poll-model duels are separate from this ensemble.
