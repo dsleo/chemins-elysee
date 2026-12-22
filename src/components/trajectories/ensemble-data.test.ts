@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ensemble, duelKey, groupEvents, groupFor } from "./ensemble-data";
+import { ensembles, years, strongestEvents, duelKey, groupEvents, groupFor } from "./ensemble-data";
+
+const ensemble = ensembles[2027];
 
 describe("groupEvents", () => {
   it("merges identical same-week events and keeps distinct actors apart", () => {
@@ -41,5 +43,28 @@ describe("two-round ensemble artifact", () => {
       expect(example!.runoff.finalists).toContain(example!.runoff.winner);
       expect(Object.values(example!.runoff.shares).reduce((a,b) => a+b, 0)).toBeCloseTo(1);
     }
+  });
+});
+
+describe("the same experiment for past elections", () => {
+  it.each(years)("reconciles %i and names every candidate it shows", (year) => {
+    const run = ensembles[year];
+    expect(run.provenance.paths).toBe(2000);
+    expect(run.duels.reduce((sum, duel) => sum + duel.count, 0)).toBe(2000);
+    expect(run.winners.reduce((sum, winner) => sum + winner.count, 0)).toBe(2000);
+    if (year === 2027) return;
+    const known = Object.keys(run.names!);
+    for (const winner of run.winners) expect(known).toContain(winner.candidate);
+    for (const id of run.observed!.finalists) expect(known).toContain(id);
+  });
+});
+
+describe("strongestEvents", () => {
+  it("ranks by the share moved and counts a withdrawal as everything the candidate held", () => {
+    const ensemble = ensembles[2027];
+    const base = ensemble.paths[0];
+    const ev = (week: number, type: string, actors: string[], effect?: Record<string, number>) => ({ week, type, actors, targets: [], effect });
+    const path = { ...base, weeks: [{ week: 0, shares: { zemmour: 0.06 } }], events: [ev(0, "statement", ["x"], { x: 0.001 }), ev(1, "withdrawal", ["zemmour"]), ev(1, "proposal", ["y"], { y: -0.004, abstention: 0.003 }), ev(1, "ticket_replacement", ["z"])] };
+    expect(strongestEvents(ensemble, path, 2).map(r => [r.event.type, r.id, r.size])).toEqual([["withdrawal", "zemmour", 0.06], ["proposal", "y", -0.004]]);
   });
 });

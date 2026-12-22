@@ -77,3 +77,17 @@ A duel's win rates are conditional on both qualifying, so they can differ from t
 Each draw has equal weight. A duel's frequency is its share of all draws. A path family groups finalist pair, winner and presence of a withdrawal. A family never drawn is not proven impossible. The second seed range measures sampling noise only.
 
 `data/trajectories/runs/fr-2027-two-round-exploratory-v2` and `-v3` record earlier generators.
+
+## 2017 and 2022
+
+```sh
+python3 -m scripts.trajectories.historical_ensemble
+```
+
+The same experiment run from about 17 weeks before each past first round, writing `src/data/scenario-ensemble-2017.json` and `-2022.json` (2,000 draws and a 1,000-draw check each, no model calls). Differences from 2027:
+
+- The 2027 event cells name 2027 candidates, so events move votes through the name-free rule that `backtest_events.py` derives from them (event type and left-right distance), at the same three intensities. One electorate, no age bands.
+- One ballot (the candidates polled at the starting date) with their poll average; noise fitted on the other election; no duel polls.
+- Debates and withdrawal odds sit at the same distance from the first round as in 2027. No replacement candidate.
+
+The ballot and candidate positions are set knowing what happened, and the event size (gain) was calibrated on these two elections. This is not an out-of-sample test; that is what the [backtest](ensemble-backtest.md) is for, and it runs without events.
