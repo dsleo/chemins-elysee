@@ -27,6 +27,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      # Feeds are not committed: collect them, as pages.yml does, before anything imports the snapshot.
+      - run: npm run data:collect
+        env:
+          ELECTION_API_KEY: ${{ secrets.ELECTION_API_KEY }}
+      - run: npm run data:prepare
       - run: npm run test:response-controls
       - run: npm run scenario:response-controls -- --dry-run
   scenario-ui:
@@ -38,6 +43,10 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      # Feeds are not committed: collect them, as pages.yml does, before anything imports the snapshot.
+      - run: npm run data:collect
+        env:
+          ELECTION_API_KEY: ${{ secrets.ELECTION_API_KEY }}
       - run: npm run typecheck
       - run: npm run build
       - run: npm run smoke
