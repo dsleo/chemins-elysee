@@ -31,7 +31,7 @@ The table above excludes events: their cells name 2027 candidates. They are scor
 | Mean squared error, no event effect | 0.632 | 0.930 | 0.387 |
 | Mean squared error, fitted gain, leave one event out | 0.630 | 0.919 | 0.394 |
 
-**The events barely beat assuming no effect.** The 90% interval of the pooled gain, −0.01 to 0.54, includes zero, and a gain fitted on one election does not help on the other in 2022.
+**The events barely beat assuming no effect.** The 90% interval of the pooled gain, −0.02 to 0.55, includes zero, and a gain fitted on one election does not help on the other in 2022.
 
 By type, on the candidate the event is about: visits (8 of 12 right sign), endorsements (7 of 9), the two legal events (2 of 2) have the sign the polls showed. Proposals (0 of 7) and statements (1 of 6) do not: the cells treat every announcement as favourable, while several real ones were not. Interviews showed no average movement.
 

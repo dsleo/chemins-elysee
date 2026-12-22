@@ -28,7 +28,7 @@ LIBRARY = ROOT / "configs/trajectories/event-cells-2027-v1.json"
 BANDS = (("18-24", 24), ("25-34", 34), ("35-49", 49), ("50-64", 64), ("65+", 200))
 LEVELS = ("ordinary", "high", "extreme")
 # Size calibration: ordinary cells against 55 events of 2017 and 2022 (backtest_events.py) fit 0.26,
-# 90% interval -0.01 to 0.54, so "no effect" is not ruled out.
+# 90% interval -0.02 to 0.55, so "no effect" is not ruled out.
 GAIN = 0.25
 PLACEBO = "placebo"
 # Directed support (actor -> target): the event is about whoever receives it.
