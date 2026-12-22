@@ -1,10 +1,11 @@
 from dataclasses import replace
 import json
 from pathlib import Path
+import tempfile
 import unittest
 from scripts.trajectories.policy_2027 import ExitAssumptions
 from scripts.trajectories.runoff_ensemble import (
-    CONFIG, campaign_path, load_inputs, rolling_calendar, runoff, summarize, validate_runoff_config,
+    CONFIG, compute_path, load_inputs, prepare_inputs, rolling_calendar, runoff, summarize, validate_runoff_config,
 )
 
 
@@ -31,17 +32,23 @@ class RunoffEnsembleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             runoff(dict(self.shares, **{"le-pen": -1}), self.config, 11)
 
-    def test_campaign_path_conserves_shares_and_renames_a_replaced_slot(self):
-        calendar = replace(rolling_calendar("2026-12-16"), exits=ExitAssumptions(
+    def test_campaign_path_applies_named_cells_and_renames_a_replaced_slot(self):
+        inputs, _ = load_inputs()
+        inputs["calendar"] = replace(inputs["calendar"], exits=ExitAssumptions(
             overrides={"melenchon": 1.0}, replacements=(("le-pen", "bardella", 1.0),)))
-        weekly, events, aliases = campaign_path(3, self.shares, ["le-pen", "melenchon", "glucksmann", "attal"], calendar)
-        self.assertEqual(aliases, {"le-pen": "bardella"})
-        self.assertEqual({e["type"] for e in events}, {"ticket_replacement", "withdrawal", "debate"})
-        self.assertEqual(weekly[-1]["melenchon"], 0)
-        for week in weekly:
-            self.assertAlmostEqual(sum(week.values()), 1)
-        outcome = runoff(dict(self.shares, melenchon=0, glucksmann=.45), self.config, 11, aliases=aliases)
-        self.assertEqual(outcome["finalists"], ["glucksmann", "bardella"] if outcome["finalists"][0] == "glucksmann" else ["bardella", "glucksmann"])
+        with tempfile.TemporaryDirectory() as directory:
+            inputs = prepare_inputs(inputs, Path(directory))
+            path = compute_path(3, inputs)
+            self.assertEqual(path, compute_path(3, inputs))
+        types = {e["type"] for e in path["events"]}
+        self.assertLessEqual({"ticket_replacement", "withdrawal", "debate"}, types)
+        self.assertTrue(any("effect" in e and "byAge" in e for e in path["events"]))
+        self.assertIn("bardella", path["firstRound"])
+        self.assertNotIn("le-pen", path["firstRound"])
+        self.assertEqual(path["firstRound"]["melenchon"], 0)
+        self.assertAlmostEqual(sum(path["firstRound"].values()), 1)
+        outcome = runoff(dict(self.shares, melenchon=0, glucksmann=.45), self.config, 11, aliases={"le-pen": "bardella"})
+        self.assertEqual(sorted(outcome["finalists"]), ["bardella", "glucksmann"])
 
     def test_rolling_calendar_follows_the_latest_poll(self):
         first = rolling_calendar("2026-12-16")

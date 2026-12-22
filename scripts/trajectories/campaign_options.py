@@ -15,6 +15,7 @@ def campaign_options(
     state: CampaignState, week: int, *, path_id: str,
     contest_id: str, primary_contest_id: str,
     opportunities: Sequence[EventTemplate] = (), details: Details | None = None,
+    solo_interviews: bool = False,
 ) -> list[EventTemplate]:
     """Offer directed actions and supplied fixtures, filtering rules and identity.
 
@@ -43,7 +44,10 @@ def campaign_options(
         offer("withdrawal", (actor,))
         offer("statement", (actor,), claim_id=f"claim-{actor}-week-{week}",
               statement_kind="policy_position", policy_area_id="education")
-    if active:
+        if solo_interviews:
+            offer("campaign_interview", (actor,), interview_id=f"campaign-interview-{actor}-week-{week}",
+                  program_id="campaign-broadcast", medium="television")
+    if active and not solo_interviews:
         if not any(str(event.event_type) == "campaign_interview" for event in options):
             interview = offer("campaign_interview", tuple(active),
                 interview_id=f"campaign-interviews-week-{week}",

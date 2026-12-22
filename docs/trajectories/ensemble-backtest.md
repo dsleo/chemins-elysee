@@ -1,6 +1,6 @@
 # Ensemble backtest on 2017 and 2022
 
-`python3 -m scripts.trajectories.backtest_ensemble` runs the published generator from about 17 weeks before each past first round and scores it against the results. Output: [`ensemble-backtest.json`](../../data/trajectories/historical/ensemble-backtest.json).
+`python3 -m scripts.trajectories.backtest_ensemble` runs withdrawals, drift and poll error from about 17 weeks before each past first round and scores them against the results. Campaign event effects are not included: their [cells](two-round-exploratory-ensemble.md#event-effects) name 2027 candidates. Output: [`ensemble-backtest.json`](../../data/trajectories/historical/ensemble-backtest.json).
 
 Each election uses first-round noise fitted on the **other** election. The ballot roster and the left-right positions in the runoff model are set with hindsight. The transfer parameters come from the 2027 positions file, not from these elections, and no duel polls are used, so every runoff is the spatial model with the larger error.
 
@@ -17,9 +17,9 @@ Each election uses first-round noise fitted on the **other** election. The ballo
 
 The previous generator (Gaussian noise, narrative events) scored 1.76 and 2.93. The changes did not improve these two elections; two elections cannot tell such differences apart.
 
-## Why there is no event persuasion
+## Events are not scored here
 
-With the previous generator, adding simulated events or the [offline effect table](event-effect-table.md) changed CRPS by less than 0.03 points against noise alone (2017: 1.740 noise only, 1.757 events, 1.755 with effects; 2022: 2.950, 2.933, 2.935).
+With an earlier generator, adding simulated events or the [offline effect table](event-effect-table.md) changed CRPS by less than 0.03 points against noise alone (2017: 1.740 noise only, 1.757 events, 1.755 with effects; 2022: 2.950, 2.933, 2.935).
 
 ## Limits
 

@@ -1,7 +1,7 @@
 """Run the two-round ensemble from before the 2017 and 2022 first rounds and score it.
 
-It runs the published generator (structural exits, drift, poll error). Noise is
-fitted on the other election.
+It runs withdrawals, drift and poll error. Campaign event effects are not part of
+it: their cells name 2027 candidates. Noise is fitted on the other election.
 
 Hindsight that remains: the ballot roster and the candidate
 positions used by the runoff model are all set knowing what happened.
@@ -15,9 +15,10 @@ from pathlib import Path
 import unicodedata
 
 from scripts.trajectories.first_round_noise import CONFIG as NOISE, RESULTS, apply_noise, weekly_polls
-from scripts.trajectories.policy_2027 import CampaignCalendar
+from scripts.trajectories.policy_2027 import CampaignCalendar, draw_exits
 from scripts.trajectories.poll_inputs_2027 import POLL_INPUTS
-from scripts.trajectories.runoff_ensemble import CONFIG, campaign_path, runoff
+from scripts.trajectories.opinion_transition import apply_withdrawal
+from scripts.trajectories.runoff_ensemble import CONFIG, runoff
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "data/trajectories/historical/ensemble-backtest.json"
@@ -60,6 +61,19 @@ def setup(year: str) -> dict:
             "finalists": sorted(second), "winner": max(second, key=second.get)}
 
 
+def withdrawals_path(seed: int, shares: dict, active: list, calendar: CampaignCalendar) -> list[dict]:
+    """Weekly shares with withdrawals only: the event cells name 2027 candidates, so they cannot be replayed."""
+    withdrawals, _ = draw_exits(seed, shares, active, calendar)
+    current, standing, weekly = dict(shares), set(active) | {"abstention", "other"}, []
+    for week in range(calendar.weeks):
+        for candidate, when in sorted(withdrawals.items()):
+            if when == week:
+                outcome = apply_withdrawal(current, candidate, standing, row=None, choices=tuple(shares))
+                current, standing = dict(outcome.shares), set(outcome.active_choices)
+        weekly.append(dict(current))
+    return weekly
+
+
 def one_draw(args: tuple) -> dict:
     """First-round shares among candidates and the runoff outcome."""
     seed, election, noise, polls = args
@@ -67,7 +81,7 @@ def one_draw(args: tuple) -> dict:
         start_date=election["startDate"], first_round_date=election["firstRoundDate"], weeks=election["weeks"],
         debate_weeks=frozenset(), contest_id=f"fr-presidential-{election['year']}",
         path_prefix=f"fr-{election['year']}")
-    weekly, _, _ = campaign_path(seed, election["shares"], sorted(election["truth"]), calendar)
+    weekly = withdrawals_path(seed, election["shares"], sorted(election["truth"]), calendar)
     _, day = apply_noise(weekly, noise, seed)
     second = runoff(day, election["config"], seed, election["shares"], polls, weeks=election["weeks"])
     total = sum(v for k, v in day.items() if k not in ("abstention", "other"))

@@ -2,12 +2,17 @@ import pollInputs from "../../../configs/trajectories/poll-inputs-2027.json";
 import rawEnsemble from "../../data/scenario-ensemble-2027.json";
 
 export type RunoffEvent = { id: string; title: string; logOddsShift: number };
+/** `effect` is the simulated change in shares of registered voters; `byAge` is the change of its first entry per age band. */
+export type SimulatedEvent = {
+  week: number; type: string; actors: string[]; targets: string[];
+  intensity?: string; effect?: Record<string, number>; byAge?: Record<string, number>; strong?: string; weak?: string;
+};
 export type EnsemblePath = {
   seed: number;
   lineup: string;
   weeks: { week: number; shares: Record<string, number> }[];
   firstRound: Record<string, number>;
-  events: { week: number; type: string; actors: string[]; targets: string[] }[];
+  events: SimulatedEvent[];
   runoff: { finalists: string[]; winner: string; shares: Record<string, number>; shocks: RunoffEvent[] };
 };
 export type EnsembleDuel = { key: string; candidates: string[]; count: number; wins: Record<string, number> };

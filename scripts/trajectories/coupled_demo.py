@@ -124,9 +124,11 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
             week_offset=calendar_week_offset, calendar=calendar,
         )
         # The legal schedule is drawn before anyone leaves: drop what would name them afterwards.
+        standing = set(baseline.active_candidates)
         planned_by_week = {
             week: tuple(item for item in items
-                        if all(week <= exit_weeks.get(name, weeks) for name in item.event.actors + item.event.targets))
+                        if all(name in standing and week <= exit_weeks.get(name, weeks)
+                               for name in item.event.actors + item.event.targets))
             for week, items in planned_by_week.items()
         }
         options = policy.with_selection_shares(policy.make_options(path_id, seed, contest_id=calendar.contest_id),

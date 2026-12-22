@@ -1,36 +1,43 @@
 """Reproducible, exploratory two-round paths.
 
-This is not a forecast. Only events that change who can be voted for are
-simulated (withdrawal, ticket replacement); debates are dated but move nothing.
-No OBSV or other event persuasion is applied: a 2017/2022 backtest found no
-skill in it. Each draw uses one polled ballot line-up, weighted equally (a
-judgment). First-round uncertainty is drift and poll error fitted on 2017 and
-2022. Runoff transfers are fitted to published duel polls, which also anchor
+This is not a forecast. Each draw picks one polled ballot line-up (equal weight,
+a judgment) and runs the coupled campaign simulation on it: the controlled event
+generator emits dated events, and each one is applied to age sub-populations
+from precomputed, candidate-named persona responses (event_cells.py), with no
+model calls here. First-round uncertainty is drift and poll error fitted on 2017
+and 2022. Runoff transfers are fitted to published duel polls, which also anchor
 the polled duels. The calendar starts the Monday after the latest poll.
 """
 from __future__ import annotations
 
 import argparse
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
+from copy import deepcopy
 from dataclasses import replace
+from functools import partial
 from datetime import date, timedelta
 from hashlib import sha256
 import json
 import math
 from pathlib import Path
 import random
+import tempfile
 
+from scripts.trajectories.coupled_demo import run_coupled_demo
+from scripts.trajectories.event_cells import BENEFICIARY_EVENTS, GAIN, LIBRARY, REACH, EventCells, Responder
 from scripts.trajectories.first_round_noise import apply_noise
-from scripts.trajectories.opinion_transition import apply_withdrawal
 from scripts.trajectories.poll_inputs_2027 import BASELINE_V2 as BASELINE, POLL_INPUTS, anchored_share
-from scripts.trajectories.policy_2027 import CALENDAR_2027, CampaignCalendar, draw_exits
+from scripts.trajectories.policy_2027 import (
+    CALENDAR_2027, REPLACEMENT_CLAIM_PREFIX, CampaignCalendar, draw_exits,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 NOISE = ROOT / "configs/trajectories/first-round-noise.json"
 CONFIG = ROOT / "configs/trajectories/runoff-2027-illustrative.json"
 OUTPUT = ROOT / "src/data/scenario-ensemble-2027.json"
 SNAPSHOTS = ROOT / "data/trajectories/snapshots"
-MODEL_VERSION = "fr-2027-structural-v1"
+MODEL_VERSION = "fr-2027-event-cells-v1"
 DEBATE_DATES = ("2027-01-18", "2027-02-15", "2027-03-15", "2027-04-05")  # assumption
 
 
@@ -142,37 +149,73 @@ def lineup_baselines(baseline: dict, inputs: dict) -> list[dict]:
     return result
 
 
-def campaign_path(seed: int, shares: dict[str, float], active: list[str],
-                  calendar: CampaignCalendar) -> tuple[list[dict], list[dict], dict[str, str]]:
-    """Weekly shares, events, and who took over each ballot slot (slot id -> successor)."""
-    withdrawals, replaced = draw_exits(seed, shares, active, calendar)
-    current, choices = dict(shares), tuple(shares)
-    standing = set(active) | {"abstention", "other"}
-    weekly, events, aliases = [], [], {}
-    named = lambda slot: aliases.get(slot, slot)
-    for week in range(calendar.weeks):
-        def event(kind: str, actors: list[str]) -> None:
-            events.append({"week": week, "type": kind, "actors": actors, "targets": []})
-        for slot, (successor, when) in replaced.items():
-            if when == week:
-                aliases[slot] = successor
-                event("ticket_replacement", [successor])
-        for candidate, when in sorted(withdrawals.items()):
-            if when == week:
-                outcome = apply_withdrawal(current, candidate, standing, row=None, choices=choices)
-                current, standing = dict(outcome.shares), set(outcome.active_choices)
-                event("withdrawal", [named(candidate)])
-        if week in calendar.debate_weeks:
-            event("debate", [])
-        weekly.append(dict(current))
-    return weekly, events, aliases
+def top_moves(before: dict, after: dict, limit: int = 2, floor: float = 5e-5) -> dict[str, float]:
+    """Largest candidate changes of one event (abstention included)."""
+    delta = {k: after[k] - before[k] for k in before if k != "other"}
+    return {k: v for k, v in sorted(delta.items(), key=lambda x: -abs(x[1]))[:limit] if abs(v) >= floor}
 
 
-def compute_path(seed: int, inputs: dict) -> dict:
+def path_events(record: dict, responder: Responder) -> tuple[list[dict], dict[str, str]]:
+    """Events with their simulated effect, plus who took over each slot (slot id -> successor).
+
+    Weekly shares stay keyed by slot; later events are renamed to the successor.
+    """
+    events, aliases = [], {}
+    named = lambda ids: [aliases.get(c, c) for c in ids]
+    for adapted, row in zip(record["eventPath"], record["eventTrace"]):
+        kind, actors = adapted["eventType"], adapted["actors"]
+        claim = str((adapted.get("details") or {}).get("claim_id", ""))
+        event = {"week": adapted["weekIndex"], "type": kind, "intensity": adapted["impactIntensity"]}
+        if claim.startswith(REPLACEMENT_CLAIM_PREFIX):
+            event["type"] = "ticket_replacement"
+            aliases[actors[0]] = adapted["details"]["position"]
+        elif kind in BENEFICIARY_EVENTS:
+            actors = adapted["targets"]
+        event.update({"actors": named(actors), "targets": []})
+        status, change = row["response"]["status"], row["response"]["transition"]
+        if status == "impact_unavailable":
+            raise ValueError(f"No response for {kind} {actors}: {row['response'].get('reason')}")
+        if status == "selected_obsv_panel_response" and change.get("kind") == "persona_panel_update":
+            if kind == "debate":
+                event["strong"], event["weak"] = named(responder.performers(adapted["actors"], adapted["occurrenceId"]))
+            moves = top_moves(change["sharesBefore"], change["sharesAfter"])
+            if moves:
+                first = next(iter(moves))
+                event["effect"] = {aliases.get(k, k): v for k, v in moves.items()}
+                event["byAge"] = {band: state[first] - change["statesBefore"][band][first]
+                                  for band, state in change["statesAfter"].items()}
+        events.append(event)
+    return events, aliases
+
+
+def prepare_inputs(inputs: dict, directory: Path, library: Path = LIBRARY) -> dict:
+    """Write each line-up's starting point where the coupled simulation reads it."""
+    cells = EventCells(library)
+    for index, lineup in enumerate(inputs["lineups"]):
+        path = directory / f"lineup-{index}.json"
+        path.write_text(json.dumps({
+            "schemaVersion": 2, "shareBasis": "registered_voters", "shares": lineup["shares"],
+            "activeCandidates": lineup["active"],
+            "inactiveCandidates": [c for c in lineup["shares"]
+                                   if c not in lineup["active"] and c not in ("abstention", "other")],
+            "choiceUniverseVersion": inputs["choiceUniverseVersion"],
+            "metadata": {"asOf": inputs["polls"]["asOf"]}}))
+        lineup["baselinePath"], lineup["panel"] = path, cells.panel(lineup["shares"])
+    return {**inputs, "cells": cells}
+
+
+def compute_path(seed: int, inputs: dict, impacts: bool = True) -> dict:
     lineup = inputs["lineups"][seed % len(inputs["lineups"])]
     calendar = inputs["calendar"]
-    structural, events, aliases = campaign_path(seed, lineup["shares"], lineup["active"], calendar)
-    weekly, election_day = apply_noise(structural, inputs["noise"], seed)
+    _, replaced = draw_exits(seed, lineup["shares"], lineup["active"], calendar)
+    responder = Responder(inputs["cells"], seed, replaced)
+    record = run_coupled_demo(
+        seed=seed, weeks=calendar.weeks, parameter_mode="posterior", policy_2027=True, calendar=calendar,
+        baseline_path=lineup["baselinePath"], fixed_selection_shares=True,
+        persona_panel=deepcopy(lineup["panel"]), panel_exposure_policy=responder.exposure,
+        panel_response=responder, impact_gain=GAIN, persuasion_enabled=impacts)
+    weekly, election_day = apply_noise([w["sharesAfter"] for w in record["weekly"]], inputs["noise"], seed)
+    events, aliases = path_events(record, responder) if impacts else ([], {s: n for s, (n, _) in replaced.items()})
     second = runoff(election_day, inputs["config"], seed, lineup["shares"], inputs["polls"], aliases, calendar.weeks)
     election_day = {aliases.get(k, k): v for k, v in election_day.items()}
     return {"seed": seed, "lineup": lineup["id"],
@@ -252,6 +295,7 @@ def load_inputs() -> tuple[dict, dict]:
     if not lineups:
         raise ValueError("No ballot line-up is polled often enough")
     return {"config": config, "lineups": lineups, "polls": polls, "calendar": rolling_calendar(polls["asOf"]),
+            "choiceUniverseVersion": baseline["choiceUniverseVersion"],
             "noise": json.loads(NOISE.read_text())["pooled"]}, baseline
 
 
@@ -262,6 +306,7 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=310000)
     parser.add_argument("--validation-seed", type=int, default=410000)
     parser.add_argument("--sample-size", type=int, default=100)
+    parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--snapshots", type=Path, default=SNAPSHOTS)
     args = parser.parse_args()
@@ -272,13 +317,17 @@ def main() -> None:
     if set(primary_seeds) & set(validation_seeds):
         parser.error("primary and validation seed ranges must not overlap")
     inputs, baseline = load_inputs()
-    primary = [compute_path(seed, inputs) for seed in primary_seeds]
-    validation = [compute_path(seed, inputs) for seed in validation_seeds]
+    with tempfile.TemporaryDirectory() as directory, ProcessPoolExecutor(max_workers=args.workers) as pool:
+        inputs = prepare_inputs(inputs, Path(directory))
+        work = partial(compute_path, inputs=inputs)
+        primary = list(pool.map(work, primary_seeds, chunksize=8))
+        validation = list(pool.map(work, validation_seeds, chunksize=8))
     result = summarize(primary, inputs["config"], args.seed, validation, args.sample_size)
     calendar, lineups = inputs["calendar"], inputs["lineups"]
     result["provenance"] = {"policy": MODEL_VERSION, "start": calendar.start_date, "weeks": calendar.weeks,
         "primarySeed": args.seed, "validationSeed": args.validation_seed, "paths": args.paths,
-        "firstRoundResponse": "no_event_persuasion_structural_exits_historical_drift_and_poll_error",
+        "firstRoundResponse": "precomputed_candidate_named_cells_by_age_band_historical_drift_and_poll_error",
+        "eventCellsSha256": inputs["cells"].sha256, "reachByIntensity": REACH, "impactGain": GAIN,
         "pollsAsOf": inputs["polls"]["asOf"], "noiseSha256": file_sha(NOISE), "pollInputsSha256": file_sha(POLL_INPUTS),
         "baselineSha256": file_sha(BASELINE), "runoffConfigSha256": file_sha(CONFIG),
         "runoffCodeSha256": file_sha(Path(__file__)), "excludedFromRunoff": inputs["config"]["baselineUncommitted"]}

@@ -152,11 +152,13 @@ def run_coupled_path(
         raise ValueError("persona_panel, panel_exposure_policy, and panel_response must be supplied together")
     panel_response_cache = ExactStateResponseCache() if persona_panel is not None else None
     choices = tuple(baseline.shares)
+    # A self-contained response source replaces the type-keyed impact library.
+    precomputed = bool(getattr(panel_response, "precomputed", False))
     catalog, catalog_hash = load_catalog()
     library_path = impact_library_path if impact_library_path is not None else DEFAULT_PRECOMPUTE
     if impact_library_path is not None and not library_path.is_file():
         raise FileNotFoundError(f"impact library not found: {library_path}")
-    precompute = load_precompute_artifact(library_path) if library_path.exists() else None
+    precompute = load_precompute_artifact(library_path) if library_path.exists() and not precomputed else None
     initial_panel = deepcopy(persona_panel) if persona_panel is not None else None
     current = initial_state
     campaign_active = {
@@ -236,7 +238,7 @@ def run_coupled_path(
                     raise ValueError("persona panel does not reconcile after candidate activation")
             structural.append(_transition_dict(outcome))
 
-        impact = lookup_event_impacts(
+        impact = {"status": "impact_unavailable"} if precomputed else lookup_event_impacts(
             [item], choices,
             choice_universe_version=baseline.choice_universe_version,
             catalog=catalog, catalog_sha256=catalog_hash,
@@ -266,7 +268,7 @@ def run_coupled_path(
 
                 def resolve_response(event_payload, states):
                     nonlocal provider_provenance
-                    reusable, _reasons = exact_precomputed_responses(
+                    reusable, _reasons = ({}, {}) if precomputed else exact_precomputed_responses(
                         impact, event_payload, states, choices,
                     )
                     source_by_persona.update({persona_id: "exact_paired_precompute" for persona_id in reusable})
@@ -276,7 +278,8 @@ def run_coupled_path(
                         fresh = panel_response(item, missing)  # type: ignore[misc]
                         if set(fresh) != set(missing):
                             raise PanelResponseUnavailable("online OBSV callback omitted a requested exposed persona")
-                        source_by_persona.update({persona_id: "online_obsv" for persona_id in fresh})
+                        source = getattr(panel_response, "response_source", "online_obsv")
+                        source_by_persona.update({persona_id: source for persona_id in fresh})
                         reusable.update(fresh)
                         provider_provenance = getattr(panel_response, "last_provenance", None)
                     inactive = set(choices) - cursor.active

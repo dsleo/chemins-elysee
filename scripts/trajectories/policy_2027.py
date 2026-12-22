@@ -12,7 +12,7 @@ from scripts.trajectories.ontology import (
     CandidateStatus, CampaignState, build_event, generated_occurrence_id, generation_key_for_slot,
 )
 
-POLICY_VERSION = "fr-2027-conditional-v5"
+POLICY_VERSION = "fr-2027-conditional-v6"
 
 
 @dataclass(frozen=True)
@@ -186,7 +186,7 @@ def make_options(path_id: str, seed: int, *, contest_id: str = CALENDAR_2027.con
 
         offered = campaign_options(
             state, week, path_id=path_id, contest_id=contest_id,
-            primary_contest_id="scenario-primary", details=details,
+            primary_contest_id="scenario-primary", details=details, solo_interviews=True,
         )
         # A withdrawn or standby candidate cannot act or be targeted. The ontology's endorse()
         # allows post-withdrawal endorsements in general; this scenario does not.
