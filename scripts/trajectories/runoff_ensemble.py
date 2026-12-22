@@ -22,10 +22,11 @@ import json
 import math
 from pathlib import Path
 import random
+from statistics import fmean, pvariance
 import tempfile
 
 from scripts.trajectories.coupled_demo import run_coupled_demo
-from scripts.trajectories.event_cells import BENEFICIARY_EVENTS, GAIN, LIBRARY, REACH, EventCells, Responder
+from scripts.trajectories.event_cells import BENEFICIARY_EVENTS, GAIN, LIBRARY, EventCells, Responder
 from scripts.trajectories.first_round_noise import apply_noise
 from scripts.trajectories.poll_inputs_2027 import BASELINE_V2 as BASELINE, POLL_INPUTS, anchored_share
 from scripts.trajectories.policy_2027 import (
@@ -37,7 +38,7 @@ NOISE = ROOT / "configs/trajectories/first-round-noise.json"
 CONFIG = ROOT / "configs/trajectories/runoff-2027-illustrative.json"
 OUTPUT = ROOT / "src/data/scenario-ensemble-2027.json"
 SNAPSHOTS = ROOT / "data/trajectories/snapshots"
-MODEL_VERSION = "fr-2027-event-cells-v1"
+MODEL_VERSION = "fr-2027-event-cells-v2"
 DEBATE_DATES = ("2027-01-18", "2027-02-15", "2027-03-15", "2027-04-05")  # assumption
 
 
@@ -204,7 +205,8 @@ def prepare_inputs(inputs: dict, directory: Path, library: Path = LIBRARY) -> di
     return {**inputs, "cells": cells}
 
 
-def compute_path(seed: int, inputs: dict, impacts: bool = True) -> dict:
+def simulate(seed: int, inputs: dict, impacts: bool) -> tuple[dict, dict, Responder, dict]:
+    """One campaign before first-round noise."""
     lineup = inputs["lineups"][seed % len(inputs["lineups"])]
     calendar = inputs["calendar"]
     _, replaced = draw_exits(seed, lineup["shares"], lineup["active"], calendar)
@@ -214,7 +216,64 @@ def compute_path(seed: int, inputs: dict, impacts: bool = True) -> dict:
         baseline_path=lineup["baselinePath"], fixed_selection_shares=True,
         persona_panel=deepcopy(lineup["panel"]), panel_exposure_policy=responder.exposure,
         panel_response=responder, impact_gain=GAIN, persuasion_enabled=impacts)
-    weekly, election_day = apply_noise([w["sharesAfter"] for w in record["weekly"]], inputs["noise"], seed)
+    return lineup, record, responder, replaced
+
+
+def among_candidates(shares: dict) -> dict[str, float]:
+    total = sum(v for k, v in shares.items() if k not in ("abstention", "other"))
+    return {k: v / total for k, v in shares.items() if k not in ("abstention", "other") and v > 0}
+
+
+def overlap_probe(seed: int, inputs: dict) -> tuple[list[float], dict, dict]:
+    """What events add to one campaign, next to what historical drift adds to the same campaign."""
+    on = [w["sharesAfter"] for w in simulate(seed, inputs, True)[1]["weekly"]]
+    off = [w["sharesAfter"] for w in simulate(seed, inputs, False)[1]["weekly"]]
+    drift_only = {**inputs["noise"], "finalError": {"scale": 0.0, "exponent": 0.0}}
+    base = among_candidates(off[-1])
+    def change(shares: dict) -> dict:
+        new = among_candidates(shares)
+        return {c: (math.log(new[c] / v), v) for c, v in base.items() if c in new}
+    return ([a["abstention"] - b["abstention"] for a, b in zip(on, off)],
+            change(on[-1]), change(apply_noise(off, drift_only, seed)[1]))
+
+
+def event_overlap(probes: list[tuple]) -> dict:
+    """What has to come out so that events are not counted on top of what already includes them.
+
+    The turnout assumption is an election-day one, so the average mobilisation of
+    a campaign is removed. The drift uncertainty was fitted on polls that moved
+    with their campaigns' events, so it is shrunk by the variance events now add.
+    """
+    turnout = [sum(week) / len(probes) for week in zip(*(p[0] for p in probes))]
+    totals = [0.0, 0.0]
+    for index, source in enumerate((1, 2)):
+        for candidate in sorted({c for p in probes for c in p[source]}):
+            values = [p[source][candidate] for p in probes if candidate in p[source]]
+            if len(values) > 1:
+                totals[index] += fmean(v[1] for v in values) * pvariance([v[0] for v in values])
+    ratio = totals[0] / totals[1]
+    return {"turnout": turnout, "driftScale": math.sqrt(max(0.0, 1.0 - ratio)), "eventVarianceRatio": ratio}
+
+
+def without_average_turnout(weekly: list[dict], turnout: list[float]) -> list[dict]:
+    result = []
+    for shares, average in zip(weekly, turnout):
+        abstention = shares["abstention"] - average
+        scale = (1 - abstention - shares["other"]) / (1 - shares["abstention"] - shares["other"])
+        result.append({k: abstention if k == "abstention" else v if k == "other" else v * scale
+                       for k, v in shares.items()})
+    return result
+
+
+def compute_path(seed: int, inputs: dict, impacts: bool = True) -> dict:
+    lineup, record, responder, replaced = simulate(seed, inputs, impacts)
+    calendar = inputs["calendar"]
+    shares, noise = [w["sharesAfter"] for w in record["weekly"]], inputs["noise"]
+    overlap = inputs.get("overlap") if impacts else None
+    if overlap:
+        shares = without_average_turnout(shares, overlap["turnout"])
+        noise = {**noise, "drift": {**noise["drift"], "scale": noise["drift"]["scale"] * overlap["driftScale"]}}
+    weekly, election_day = apply_noise(shares, noise, seed)
     events, aliases = path_events(record, responder) if impacts else ([], {s: n for s, (n, _) in replaced.items()})
     second = runoff(election_day, inputs["config"], seed, lineup["shares"], inputs["polls"], aliases, calendar.weeks)
     election_day = {aliases.get(k, k): v for k, v in election_day.items()}
@@ -307,6 +366,8 @@ def main() -> None:
     parser.add_argument("--validation-seed", type=int, default=410000)
     parser.add_argument("--sample-size", type=int, default=100)
     parser.add_argument("--workers", type=int, default=6)
+    parser.add_argument("--overlap-paths", type=int, default=400)
+    parser.add_argument("--overlap-seed", type=int, default=510000)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--snapshots", type=Path, default=SNAPSHOTS)
     args = parser.parse_args()
@@ -319,6 +380,8 @@ def main() -> None:
     inputs, baseline = load_inputs()
     with tempfile.TemporaryDirectory() as directory, ProcessPoolExecutor(max_workers=args.workers) as pool:
         inputs = prepare_inputs(inputs, Path(directory))
+        probes = pool.map(partial(overlap_probe, inputs=inputs), range(args.overlap_seed, args.overlap_seed + args.overlap_paths), chunksize=8)
+        inputs["overlap"] = event_overlap(list(probes))
         work = partial(compute_path, inputs=inputs)
         primary = list(pool.map(work, primary_seeds, chunksize=8))
         validation = list(pool.map(work, validation_seeds, chunksize=8))
@@ -327,7 +390,11 @@ def main() -> None:
     result["provenance"] = {"policy": MODEL_VERSION, "start": calendar.start_date, "weeks": calendar.weeks,
         "primarySeed": args.seed, "validationSeed": args.validation_seed, "paths": args.paths,
         "firstRoundResponse": "precomputed_candidate_named_cells_by_age_band_historical_drift_and_poll_error",
-        "eventCellsSha256": inputs["cells"].sha256, "reachByIntensity": REACH, "impactGain": GAIN,
+        "eventCellsSha256": inputs["cells"].sha256, "impactGain": GAIN,
+        "monotonicAdjustments": len(inputs["cells"].adjusted),
+        "driftScaleBesideEvents": round(inputs["overlap"]["driftScale"], 4),
+        "eventVarianceShareOfDrift": round(inputs["overlap"]["eventVarianceRatio"], 4),
+        "averageTurnoutEffectRemoved": round(inputs["overlap"]["turnout"][-1], 4),
         "pollsAsOf": inputs["polls"]["asOf"], "noiseSha256": file_sha(NOISE), "pollInputsSha256": file_sha(POLL_INPUTS),
         "baselineSha256": file_sha(BASELINE), "runoffConfigSha256": file_sha(CONFIG),
         "runoffCodeSha256": file_sha(Path(__file__)), "excludedFromRunoff": inputs["config"]["baselineUncommitted"]}

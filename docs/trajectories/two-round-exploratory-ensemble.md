@@ -25,25 +25,39 @@ The two highest candidates qualify.
 
 ## Event effects
 
-[`generate-event-cells.ts`](../../scripts/trajectories/generate-event-cells.ts) asks each of the 200 personas of the frozen panel, once, how they react to each event **naming the candidate** (13 event kinds × 12 candidates, plus Bardella, five context events and three neutral controls), as one bounded vote transfer (`simplex-transfer`). The result is [`event-cells-2027-v1.json`](../../configs/trajectories/event-cells-2027-v1.json). The ensemble reads it and makes no model calls.
+[`generate-event-cells.ts`](../../scripts/trajectories/generate-event-cells.ts) asks each of the 200 personas of the frozen panel how they react to each event **naming the candidate**, as one bounded vote transfer (`simplex-transfer`): 13 event kinds × 12 candidates plus Bardella and five context events, each at **three intensities with their own wording**, and three neutral controls. The result is [`event-cells-2027-v1.json`](../../configs/trajectories/event-cells-2027-v1.json). The ensemble reads it and makes no model calls.
 
 [`event_cells.py`](../../scripts/trajectories/event_cells.py) applies it through the persona panel of the coupled simulation:
 
 - personas are grouped into five **age bands**, raked so that together they match the line-up's starting shares;
 - a cell becomes, per band, the fraction of each choice's voters who move to each other choice, **minus the average of the neutral controls**;
+- the three levels of one event are held **monotone** (a stronger one never moves less, by the bounded isotonic fit of [`monotonic_response.py`](../../scripts/trajectories/monotonic_response.py), per age band). Before the fit, 151 of 174 events (87%) were already monotone in national terms, above the 80% gate of the [rank-signal rules](../rank-signal-rules.md); the number of adjusted band cells is in the output provenance;
 - nothing moves to or from a candidate who is not standing;
-- 50%, 75% or 100% of a band learns of an ordinary, high or extreme event, and the effect is multiplied by 0.5 (the [2022 calibration](gain-calibration-2026-12-18.md)); zero-intensity events move nothing. The reach values are assumptions.
+- the effect is multiplied by **0.25**, fitted on [past campaign events](ensemble-backtest.md#events-on-past-campaigns); zero-intensity events move nothing.
 
-A debate applies a "most convincing" cell to one participant and a "in difficulty" cell to another, drawn at random: who wins a debate is not modelled. Every response is synthetic. Their accuracy is **not demonstrated**: the backtest cannot replay these cells (they name 2027 candidates). The first-round noise was fitted on past poll movement, which already includes the effect of past events, so some movement is counted twice.
+### Not counting movement twice
+
+- **Turnout:** the starting abstention is an election-day assumption, so the average mobilisation of a simulated campaign is removed week by week. Only departures from it remain.
+- **Drift:** first-round noise was fitted on past polls that moved with their campaigns' events, so it is shrunk by the variance the events add.
+
+Both are measured on 400 separate seeds (each simulated with and without events) before the draws, and recorded in the provenance.
+
+### Open issues
+
+- **Debates:** the participant judged most convincing and the one in difficulty are drawn at random, whatever their size or past form. Who wins a debate is not modelled.
+- **Accuracy:** not demonstrated; see the backtest.
+- **Appeals** have no consistent direction: for 9 of 13 candidates the sign changes between intensity levels.
+- **Small candidates** gain nearly as many points from a favourable event as large ones.
+- A **court decision** moves slightly less than a charge for some candidates at the ordinary level, whose wording says the candidate appeals and stays in the race.
 
 Regenerate with (resumable, one checkpoint per cell; run a second time with `OBSV_ROSTER_JSON` naming the `le-pen` slot "Jordan Bardella" for the replacement cells):
 
 ```sh
-OBSV_PROVIDER_ATTEMPT_LIMIT=12000 OBSV_PROVIDER_AUDIT_PATH=<run>/provider-attempts.jsonl \
+OBSV_PROVIDER_ATTEMPT_LIMIT=30000 OBSV_PROVIDER_AUDIT_PATH=<run>/provider-attempts.jsonl \
 node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/trajectories/generate-event-cells.ts
 ```
 
-The committed cells took 8,853 requests to `gpt-6-luna` (25.2M input and 1.8M output tokens).
+The committed cells took about 26,650 requests to `gpt-6-luna` (76M input and 5.4M output tokens).
 
 The older type-keyed impact library (`data/trajectories/impact-library/`) is not used here: its cells are anonymous and have no event context, so the simulation never matched them to a generated event.
 

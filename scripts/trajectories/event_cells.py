@@ -8,8 +8,9 @@ events (model drift). Fractions apply to any line-up: nothing moves from or to a
 candidate who is not standing.
 
 The groups are the "personas" of the coupled simulation's panel, so each
-generated event is applied to each age band by the existing pipeline. Reach by
-intensity is an assumption; so is every response here.
+generated event is applied to each age band by the existing pipeline. Each intensity
+level has its own wording and its own responses, held to the usual constraint that a
+stronger version never moves less than a weaker one. Every response here is synthetic.
 """
 from __future__ import annotations
 
@@ -18,18 +19,26 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from scripts.trajectories.monotonic_response import _bounded_isotonic
 from scripts.trajectories.persona_panel import PanelResponseUnavailable, PersonaPanel
 from scripts.trajectories.policy_2027 import REPLACEMENT_CLAIM_PREFIX
 
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARY = ROOT / "configs/trajectories/event-cells-2027-v1.json"
 BANDS = (("18-24", 24), ("25-34", 34), ("35-49", 49), ("50-64", 64), ("65+", 200))
-# Share of each band that learns of the event. Assumption: "half" was the central case of the explorer.
-REACH = {"ordinary": 0.5, "high": 0.75, "extreme": 1.0}
-GAIN = 0.5  # size calibration from the 2022 event backtest (docs/trajectories/gain-calibration-2026-12-18.md)
+LEVELS = ("ordinary", "high", "extreme")
+# Size calibration: ordinary cells against 55 events of 2017 and 2022 (backtest_events.py) fit 0.26,
+# 90% interval -0.01 to 0.54, so "no effect" is not ruled out.
+GAIN = 0.25
 PLACEBO = "placebo"
 # Directed support (actor -> target): the event is about whoever receives it.
 BENEFICIARY_EVENTS = ("endorsement", "agreement_ratified")
+
+
+def level_keys(base: str) -> list[str]:
+    """The ordinary, high and extreme cell ids of one event."""
+    separator = "" if base.endswith("|") else "|"
+    return [base] + [f"{base}{separator}{level}" for level in LEVELS[1:]]
 
 
 def band_of(age: float) -> str:
@@ -76,7 +85,32 @@ class EventCells:
                 for placebo in placebos:
                     for pair, value in placebo[b].items():
                         cell[b][pair] -= value / len(placebos)
+        self.adjusted = self._monotonic(cells)
         self.cells = cells
+
+    def size(self, matrix: dict, band: str) -> float:
+        """Total variation between a band's shares before and after one cell."""
+        change: dict[str, float] = defaultdict(float)
+        for (source, destination), fraction in matrix.items():
+            moved = fraction * self.states[band][source]
+            change[source] -= moved
+            change[destination] += moved
+        return sum(abs(v) for v in change.values()) / 2
+
+    def _monotonic(self, cells: dict) -> list[tuple[str, str]]:
+        """Scale cells so a stronger level never moves less, as monotonic_response does; return what moved."""
+        adjusted = []
+        for base in list(cells):
+            keys = level_keys(base)
+            if not all(key in cells for key in keys):
+                continue
+            for b in self.bands:
+                raw = [self.size(cells[key][b], b) for key in keys]
+                for key, before, after in zip(keys, raw, _bounded_isotonic(raw, [1.0] * len(keys))):
+                    if before > 1e-12 and abs(after - before) > 1e-12:
+                        cells[key][b] = {pair: v * after / before for pair, v in cells[key][b].items()}
+                        adjusted.append((key, b))
+        return adjusted
 
     def respond(self, cell_ids: list[str], states: dict[str, dict[str, float]]) -> dict[str, dict[str, float]]:
         """Each band's shares once everyone in it knows of the event."""
@@ -132,10 +166,16 @@ class Responder:
 
     def performers(self, actors, occurrence_id: str) -> tuple[str, str]:
         """Who is judged to have done best and worst in a debate (a seeded draw, not a model)."""
+        # ponytail: open issue. Every participant is equally likely to win or flop, whatever their
+        # size or past form. Replace with a model of debate performance when there is data for one.
         order = sorted(actors, key=lambda c: sha256(f"{self.seed}:{occurrence_id}:{c}".encode()).digest())
         return order[0], order[-1]
 
     def cell_ids(self, event) -> list[str]:
+        level = event.impact_intensity
+        return [level_keys(base)[LEVELS.index(level)] for base in self._bases(event)]
+
+    def _bases(self, event) -> list[str]:
         def named(slot: str) -> str:
             successor, week = self.replacements.get(slot, (slot, 0))
             return successor if event.week_index >= week else slot
@@ -149,7 +189,8 @@ class Responder:
         return [f"{kind}|{named((event.targets if kind in BENEFICIARY_EVENTS else event.actors)[0])}"]
 
     def exposure(self, event, panel: PersonaPanel) -> dict[str, float]:
-        return dict.fromkeys(panel.persona_ids, REACH[event.impact_intensity])
+        # Intensity is in the wording of each cell, so reach is not scaled a second time.
+        return dict.fromkeys(panel.persona_ids, 1.0)
 
     def __call__(self, event, states):
         if str((event.details or {}).get("claim_id", "")).startswith(REPLACEMENT_CLAIM_PREFIX):

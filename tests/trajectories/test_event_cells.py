@@ -3,7 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.trajectories.event_cells import BANDS, EventCells, band_of
+from scripts.trajectories.backtest_events import Rule
+from scripts.trajectories.event_cells import BANDS, EventCells, band_of, level_keys
 from scripts.trajectories.persona_panel import PanelResponseUnavailable
 
 
@@ -35,6 +36,29 @@ class EventCellsTests(unittest.TestCase):
         shares = {"a": 0.55, "b": 0.05, "abstention": 0.3, "other": 0.1}
         for choice, value in cells.panel(shares).aggregate().items():
             self.assertAlmostEqual(value, shares[choice])
+
+    def test_a_stronger_level_never_moves_less(self):
+        cells = EventCells(library({"proposal|a": ["b", "a", 0.3], "proposal|a|high": ["b", "a", 0.1],
+                                    "proposal|a|extreme": ["b", "a", 0.6], "placebo|1": ["b", "a", 0.0]}))
+        band = band_of(18)
+        sizes = [cells.size(cells.cells[key][band], band) for key in level_keys("proposal|a")]
+        self.assertEqual(sizes, sorted(sizes))
+        self.assertAlmostEqual(sizes[0], sizes[1])  # the two violating levels are pooled
+        self.assertIn(("proposal|a", band), cells.adjusted)
+
+    def test_past_campaign_rule_conserves_shares(self):
+        positions = {"a": 0.0, "b": 0.2, "c": 3.0}
+        rule = Rule.__new__(Rule)
+        rule.by_bin = {"campaign_visit": {"abstention": 0.1, "near": 0.05, "far": 0.01},
+                       "decision_issued": {"abstention": -0.2, "near": -0.1, "mid": -0.1, "far": 0.0}}
+        shares = {"a": 0.3, "b": 0.3, "c": 0.2, "abstention": 0.2}
+        for kind, sign in (("campaign_visit", 1), ("decision_issued", -1)):
+            after = rule.apply(kind, ["a"], shares, positions)
+            self.assertAlmostEqual(sum(after.values()), 1)
+            self.assertGreater(sign * (after["a"] - shares["a"]), 0)
+        # No "mid" candidate on this ballot: the whole loss still leaves the subject.
+        lost = shares["a"] - rule.apply("decision_issued", ["a"], shares, positions)["a"]
+        self.assertAlmostEqual(lost, 0.3 * 0.4)
 
 
 if __name__ == "__main__":
