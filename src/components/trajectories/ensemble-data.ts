@@ -6,6 +6,7 @@ export type RunoffEvent = { id: string; title: string; logOddsShift: number };
 export type SimulatedEvent = {
   week: number; type: string; actors: string[]; targets: string[];
   intensity?: string; effect?: Record<string, number>; byAge?: Record<string, number>; strong?: string; weak?: string;
+  reception?: "popular" | "unpopular";
 };
 export type EnsemblePath = {
   seed: number;

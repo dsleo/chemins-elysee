@@ -1,24 +1,25 @@
 {
  "provenance": {
-  "policy": "fr-2027-event-cells-v2",
+  "policy": "fr-2027-event-cells-v3",
   "start": "2026-12-21",
   "weeks": 17,
   "primarySeed": 310000,
   "validationSeed": 410000,
   "paths": 2000,
   "firstRoundResponse": "precomputed_candidate_named_cells_by_age_band_historical_drift_and_poll_error",
-  "eventCellsSha256": "95894bd9d5c33ecc689e62bd3e164aa839d78756f2b33d1489a7cd9490809118",
-  "impactGain": 0.25,
-  "monotonicAdjustments": 304,
-  "driftScaleBesideEvents": 0.9894,
-  "eventVarianceShareOfDrift": 0.021,
-  "averageTurnoutEffectRemoved": -0.0127,
+  "eventCellsSha256": "0dfdd215e1a9cab0f6cb64475864e7f0cb2e9de8044c3f52325408df83906059",
+  "impactGain": 0.42,
+  "unpopularAnnouncementShare": 0.5,
+  "monotonicAdjustments": 312,
+  "driftScaleBesideEvents": 0.9728,
+  "eventVarianceShareOfDrift": 0.0537,
+  "averageTurnoutEffectRemoved": -0.0146,
   "pollsAsOf": "2026-12-16",
   "noiseSha256": "ad60aa1aacacdb78622e73887eba235518c44e061f2da45aae9812e5eca55523",
   "pollInputsSha256": "0be23d792b73af40ac802e10b8ee79b444721c5c47ab9f315586ae6b6b4f009e",
   "baselineSha256": "f53e3857b100ea18713fc6a449529d05b60b9b7ed9a9b1abe2b51acd8093d0a0",
   "runoffConfigSha256": "e9a3654fe43fca7b901a74c3376e9abbe85dd16d9a846f0445509a75fc5512c0",
-  "runoffCodeSha256": "8cfb271ecf4b0a7de9df7f17b5ffce2a94e4f94146f6da73b357323f87fae5fe",
+  "runoffCodeSha256": "54dc571723cc44ad3f1f75ae1807e989efb12f2f4130d4c107fbcb795a0c6337",
   "excludedFromRunoff": "Abstention and other/unexpressed groups are excluded from both rounds; these groups are not redistributed. The unmodelled other group includes some expressed intentions."
  },
  "duels": [
@@ -28,10 +29,10 @@
     "le-pen",
     "melenchon"
    ],
-   "count": 1070,
+   "count": 1105,
    "wins": {
-    "le-pen": 1020,
-    "melenchon": 50
+    "le-pen": 1061,
+    "melenchon": 44
    }
   },
   {
@@ -40,10 +41,10 @@
     "le-pen",
     "lisnard"
    ],
-   "count": 300,
+   "count": 283,
    "wins": {
-    "le-pen": 126,
-    "lisnard": 174
+    "le-pen": 123,
+    "lisnard": 160
    }
   },
   {
@@ -52,10 +53,10 @@
     "glucksmann",
     "le-pen"
    ],
-   "count": 247,
+   "count": 251,
    "wins": {
-    "glucksmann": 99,
-    "le-pen": 148
+    "glucksmann": 95,
+    "le-pen": 156
    }
   },
   {
@@ -64,10 +65,22 @@
     "le-pen",
     "philippe"
    ],
-   "count": 154,
+   "count": 120,
    "wins": {
-    "le-pen": 99,
-    "philippe": 55
+    "le-pen": 77,
+    "philippe": 43
+   }
+  },
+  {
+   "key": "le-pen|retailleau",
+   "candidates": [
+    "le-pen",
+    "retailleau"
+   ],
+   "count": 39,
+   "wins": {
+    "le-pen": 25,
+    "retailleau": 14
    }
   },
   {
@@ -76,9 +89,9 @@
     "bardella",
     "melenchon"
    ],
-   "count": 36,
+   "count": 37,
    "wins": {
-    "bardella": 29,
+    "bardella": 30,
     "melenchon": 7
    }
   },
@@ -88,22 +101,10 @@
     "glucksmann",
     "melenchon"
    ],
-   "count": 26,
+   "count": 24,
    "wins": {
-    "glucksmann": 20,
-    "melenchon": 6
-   }
-  },
-  {
-   "key": "le-pen|retailleau",
-   "candidates": [
-    "le-pen",
-    "retailleau"
-   ],
-   "count": 26,
-   "wins": {
-    "le-pen": 18,
-    "retailleau": 8
+    "glucksmann": 19,
+    "melenchon": 5
    }
   },
   {
@@ -112,9 +113,9 @@
     "lisnard",
     "melenchon"
    ],
-   "count": 25,
+   "count": 24,
    "wins": {
-    "lisnard": 23,
+    "lisnard": 22,
     "melenchon": 2
    }
   },
@@ -126,8 +127,8 @@
    ],
    "count": 17,
    "wins": {
-    "attal": 4,
-    "le-pen": 13
+    "attal": 5,
+    "le-pen": 12
    }
   },
   {
@@ -143,39 +144,27 @@
    }
   },
   {
-   "key": "melenchon|philippe",
-   "candidates": [
-    "melenchon",
-    "philippe"
-   ],
-   "count": 13,
-   "wins": {
-    "melenchon": 3,
-    "philippe": 10
-   }
-  },
-  {
    "key": "dupont-aignan|le-pen",
    "candidates": [
     "dupont-aignan",
     "le-pen"
    ],
-   "count": 9,
+   "count": 13,
    "wins": {
-    "dupont-aignan": 5,
-    "le-pen": 4
+    "dupont-aignan": 4,
+    "le-pen": 9
    }
   },
   {
-   "key": "glucksmann|lisnard",
+   "key": "melenchon|philippe",
    "candidates": [
-    "glucksmann",
-    "lisnard"
+    "melenchon",
+    "philippe"
    ],
-   "count": 9,
+   "count": 12,
    "wins": {
-    "glucksmann": 5,
-    "lisnard": 4
+    "melenchon": 3,
+    "philippe": 9
    }
   },
   {
@@ -184,10 +173,22 @@
     "le-pen",
     "roussel"
    ],
+   "count": 9,
+   "wins": {
+    "le-pen": 6,
+    "roussel": 3
+   }
+  },
+  {
+   "key": "glucksmann|lisnard",
+   "candidates": [
+    "glucksmann",
+    "lisnard"
+   ],
    "count": 8,
    "wins": {
-    "le-pen": 5,
-    "roussel": 3
+    "glucksmann": 4,
+    "lisnard": 4
    }
   },
   {
@@ -208,9 +209,9 @@
     "bardella",
     "philippe"
    ],
-   "count": 7,
+   "count": 6,
    "wins": {
-    "bardella": 6,
+    "bardella": 5,
     "philippe": 1
    }
   },
@@ -220,9 +221,9 @@
     "le-pen",
     "tondelier"
    ],
-   "count": 7,
+   "count": 6,
    "wins": {
-    "le-pen": 4,
+    "le-pen": 3,
     "tondelier": 3
    }
   },
@@ -239,39 +240,15 @@
    }
   },
   {
-   "key": "glucksmann|philippe",
-   "candidates": [
-    "glucksmann",
-    "philippe"
-   ],
-   "count": 3,
-   "wins": {
-    "glucksmann": 1,
-    "philippe": 2
-   }
-  },
-  {
-   "key": "lisnard|philippe",
-   "candidates": [
-    "lisnard",
-    "philippe"
-   ],
-   "count": 3,
-   "wins": {
-    "lisnard": 3,
-    "philippe": 0
-   }
-  },
-  {
    "key": "melenchon|retailleau",
    "candidates": [
     "melenchon",
     "retailleau"
    ],
-   "count": 3,
+   "count": 5,
    "wins": {
-    "melenchon": 2,
-    "retailleau": 1
+    "melenchon": 3,
+    "retailleau": 2
    }
   },
   {
@@ -287,6 +264,30 @@
    }
   },
   {
+   "key": "glucksmann|philippe",
+   "candidates": [
+    "glucksmann",
+    "philippe"
+   ],
+   "count": 2,
+   "wins": {
+    "glucksmann": 1,
+    "philippe": 1
+   }
+  },
+  {
+   "key": "lisnard|philippe",
+   "candidates": [
+    "lisnard",
+    "philippe"
+   ],
+   "count": 2,
+   "wins": {
+    "lisnard": 1,
+    "philippe": 1
+   }
+  },
+  {
    "key": "arthaud|le-pen",
    "candidates": [
     "arthaud",
@@ -296,6 +297,18 @@
    "wins": {
     "arthaud": 0,
     "le-pen": 1
+   }
+  },
+  {
+   "key": "arthaud|melenchon",
+   "candidates": [
+    "arthaud",
+    "melenchon"
+   ],
+   "count": 1,
+   "wins": {
+    "arthaud": 0,
+    "melenchon": 1
    }
   },
   {
@@ -318,8 +331,8 @@
    ],
    "count": 1,
    "wins": {
-    "bardella": 0,
-    "tondelier": 1
+    "bardella": 1,
+    "tondelier": 0
    }
   },
   {
@@ -332,18 +345,6 @@
    "wins": {
     "dupont-aignan": 1,
     "melenchon": 0
-   }
-  },
-  {
-   "key": "lisnard|zemmour",
-   "candidates": [
-    "lisnard",
-    "zemmour"
-   ],
-   "count": 1,
-   "wins": {
-    "lisnard": 1,
-    "zemmour": 0
    }
   },
   {
@@ -374,47 +375,47 @@
  "winners": [
   {
    "candidate": "le-pen",
-   "count": 1453
+   "count": 1488
   },
   {
    "candidate": "lisnard",
-   "count": 209
+   "count": 191
   },
   {
    "candidate": "glucksmann",
-   "count": 129
+   "count": 123
   },
   {
    "candidate": "melenchon",
-   "count": 71
+   "count": 66
   },
   {
    "candidate": "philippe",
-   "count": 68
+   "count": 55
   },
   {
    "candidate": "bardella",
-   "count": 40
+   "count": 41
   },
   {
    "candidate": "retailleau",
-   "count": 9
+   "count": 16
   },
   {
    "candidate": "attal",
-   "count": 6
+   "count": 7
   },
   {
    "candidate": "dupont-aignan",
-   "count": 6
-  },
-  {
-   "candidate": "tondelier",
-   "count": 4
+   "count": 5
   },
   {
    "candidate": "roussel",
    "count": 4
+  },
+  {
+   "candidate": "tondelier",
+   "count": 3
   },
   {
    "candidate": "zemmour",
@@ -428,11 +429,11 @@
    "duels": [
     {
      "key": "le-pen|melenchon",
-     "count": 164
+     "count": 172
     },
     {
      "key": "le-pen|lisnard",
-     "count": 58
+     "count": 53
     },
     {
      "key": "glucksmann|le-pen",
@@ -440,19 +441,19 @@
     },
     {
      "key": "le-pen|philippe",
-     "count": 15
+     "count": 10
     },
     {
      "key": "le-pen|retailleau",
-     "count": 6
-    },
-    {
-     "key": "glucksmann|melenchon",
-     "count": 4
+     "count": 9
     },
     {
      "key": "bardella|melenchon",
      "count": 4
+    },
+    {
+     "key": "glucksmann|melenchon",
+     "count": 3
     },
     {
      "key": "lisnard|melenchon",
@@ -467,11 +468,15 @@
      "count": 2
     },
     {
+     "key": "dupont-aignan|le-pen",
+     "count": 2
+    },
+    {
      "key": "bardella|philippe",
      "count": 1
     },
     {
-     "key": "dupont-aignan|le-pen",
+     "key": "attal|le-pen",
      "count": 1
     },
     {
@@ -479,50 +484,46 @@
      "count": 1
     },
     {
-     "key": "glucksmann|philippe",
-     "count": 1
-    },
-    {
      "key": "melenchon|retailleau",
-     "count": 1
-    },
-    {
-     "key": "lisnard|philippe",
      "count": 1
     }
    ],
    "winners": [
     {
      "candidate": "le-pen",
-     "count": 205
+     "count": 213
     },
     {
      "candidate": "lisnard",
-     "count": 42
-    },
-    {
-     "candidate": "melenchon",
-     "count": 12
+     "count": 38
     },
     {
      "candidate": "glucksmann",
-     "count": 11
+     "count": 10
     },
     {
-     "candidate": "philippe",
-     "count": 7
+     "candidate": "melenchon",
+     "count": 9
     },
     {
      "candidate": "bardella",
      "count": 5
     },
     {
+     "candidate": "retailleau",
+     "count": 4
+    },
+    {
+     "candidate": "philippe",
+     "count": 4
+    },
+    {
      "candidate": "tondelier",
      "count": 2
     },
     {
-     "candidate": "retailleau",
-     "count": 2
+     "candidate": "attal",
+     "count": 1
     }
    ],
    "openCandidates": [
@@ -544,7 +545,7 @@
     },
     {
      "key": "glucksmann|le-pen",
-     "count": 36
+     "count": 35
     },
     {
      "key": "le-pen|lisnard",
@@ -552,11 +553,11 @@
     },
     {
      "key": "attal|le-pen",
-     "count": 17
+     "count": 16
     },
     {
      "key": "le-pen|retailleau",
-     "count": 9
+     "count": 12
     },
     {
      "key": "bardella|melenchon",
@@ -587,15 +588,11 @@
      "count": 2
     },
     {
-     "key": "arthaud|le-pen",
+     "key": "arthaud|melenchon",
      "count": 1
     },
     {
      "key": "bardella|tondelier",
-     "count": 1
-    },
-    {
-     "key": "le-pen|tondelier",
      "count": 1
     },
     {
@@ -606,15 +603,15 @@
    "winners": [
     {
      "candidate": "le-pen",
-     "count": 219
+     "count": 222
     },
     {
      "candidate": "glucksmann",
-     "count": 19
+     "count": 17
     },
     {
      "candidate": "lisnard",
-     "count": 17
+     "count": 16
     },
     {
      "candidate": "melenchon",
@@ -626,7 +623,7 @@
     },
     {
      "candidate": "bardella",
-     "count": 4
+     "count": 5
     },
     {
      "candidate": "retailleau",
@@ -638,10 +635,6 @@
     },
     {
      "candidate": "zemmour",
-     "count": 1
-    },
-    {
-     "candidate": "tondelier",
      "count": 1
     }
    ],
@@ -659,15 +652,15 @@
    "duels": [
     {
      "key": "le-pen|melenchon",
-     "count": 106
+     "count": 111
     },
     {
      "key": "le-pen|lisnard",
-     "count": 100
+     "count": 97
     },
     {
      "key": "glucksmann|le-pen",
-     "count": 47
+     "count": 45
     },
     {
      "key": "lisnard|melenchon",
@@ -675,7 +668,7 @@
     },
     {
      "key": "glucksmann|lisnard",
-     "count": 8
+     "count": 7
     },
     {
      "key": "bardella|melenchon",
@@ -686,11 +679,11 @@
      "count": 3
     },
     {
-     "key": "bardella|lisnard",
-     "count": 2
+     "key": "glucksmann|melenchon",
+     "count": 3
     },
     {
-     "key": "glucksmann|melenchon",
+     "key": "bardella|lisnard",
      "count": 2
     },
     {
@@ -705,15 +698,15 @@
    "winners": [
     {
      "candidate": "le-pen",
-     "count": 181
+     "count": 186
     },
     {
      "candidate": "lisnard",
-     "count": 67
+     "count": 65
     },
     {
      "candidate": "glucksmann",
-     "count": 25
+     "count": 23
     },
     {
      "candidate": "bardella",
@@ -721,7 +714,7 @@
     },
     {
      "candidate": "melenchon",
-     "count": 6
+     "count": 5
     },
     {
      "candidate": "dupont-aignan",
@@ -740,27 +733,31 @@
    "duels": [
     {
      "key": "le-pen|melenchon",
-     "count": 166
-    },
-    {
-     "key": "le-pen|philippe",
-     "count": 47
+     "count": 176
     },
     {
      "key": "glucksmann|le-pen",
-     "count": 42
+     "count": 44
     },
     {
-     "key": "melenchon|philippe",
-     "count": 7
+     "key": "le-pen|philippe",
+     "count": 34
     },
     {
      "key": "le-pen|zemmour",
      "count": 6
     },
     {
+     "key": "melenchon|philippe",
+     "count": 6
+    },
+    {
      "key": "glucksmann|melenchon",
      "count": 5
+    },
+    {
+     "key": "dupont-aignan|le-pen",
+     "count": 3
     },
     {
      "key": "bardella|melenchon",
@@ -775,8 +772,8 @@
      "count": 2
     },
     {
-     "key": "dupont-aignan|le-pen",
-     "count": 2
+     "key": "arthaud|le-pen",
+     "count": 1
     },
     {
      "key": "glucksmann|philippe",
@@ -790,15 +787,15 @@
    "winners": [
     {
      "candidate": "le-pen",
-     "count": 224
-    },
-    {
-     "candidate": "philippe",
-     "count": 22
+     "count": 233
     },
     {
      "candidate": "glucksmann",
-     "count": 22
+     "count": 21
+    },
+    {
+     "candidate": "philippe",
+     "count": 15
     },
     {
      "candidate": "melenchon",
@@ -811,10 +808,6 @@
     {
      "candidate": "roussel",
      "count": 3
-    },
-    {
-     "candidate": "dupont-aignan",
-     "count": 1
     }
    ],
    "openCandidates": [
@@ -829,38 +822,46 @@
    "duels": [
     {
      "key": "le-pen|melenchon",
-     "count": 129
+     "count": 137
     },
     {
      "key": "le-pen|lisnard",
-     "count": 82
+     "count": 77
     },
     {
      "key": "glucksmann|le-pen",
-     "count": 38
-    },
-    {
-     "key": "le-pen|philippe",
-     "count": 9
+     "count": 37
     },
     {
      "key": "lisnard|melenchon",
-     "count": 9
+     "count": 8
     },
     {
-     "key": "glucksmann|melenchon",
-     "count": 4
+     "key": "le-pen|philippe",
+     "count": 7
     },
     {
      "key": "bardella|melenchon",
      "count": 4
     },
     {
+     "key": "glucksmann|melenchon",
+     "count": 3
+    },
+    {
      "key": "bardella|philippe",
      "count": 2
     },
     {
+     "key": "le-pen|roussel",
+     "count": 2
+    },
+    {
      "key": "bardella|lisnard",
+     "count": 2
+    },
+    {
+     "key": "le-pen|zemmour",
      "count": 2
     },
     {
@@ -872,14 +873,6 @@
      "count": 1
     },
     {
-     "key": "lisnard|zemmour",
-     "count": 1
-    },
-    {
-     "key": "le-pen|roussel",
-     "count": 1
-    },
-    {
      "key": "lisnard|philippe",
      "count": 1
     },
@@ -888,18 +881,18 @@
      "count": 1
     },
     {
-     "key": "le-pen|zemmour",
+     "key": "dupont-aignan|le-pen",
      "count": 1
     }
    ],
    "winners": [
     {
      "candidate": "le-pen",
-     "count": 191
+     "count": 198
     },
     {
      "candidate": "lisnard",
-     "count": 58
+     "count": 50
     },
     {
      "candidate": "glucksmann",
@@ -911,7 +904,7 @@
     },
     {
      "candidate": "philippe",
-     "count": 5
+     "count": 6
     },
     {
      "candidate": "bardella",
@@ -931,31 +924,35 @@
    "duels": [
     {
      "key": "le-pen|melenchon",
-     "count": 164
+     "count": 165
     },
     {
      "key": "le-pen|philippe",
-     "count": 55
+     "count": 47
     },
     {
      "key": "glucksmann|le-pen",
-     "count": 40
+     "count": 44
     },
     {
      "key": "le-pen|retailleau",
-     "count": 7
+     "count": 10
     },
     {
      "key": "bardella|melenchon",
-     "count": 5
+     "count": 6
     },
     {
      "key": "glucksmann|melenchon",
-     "count": 5
+     "count": 4
     },
     {
      "key": "le-pen|zemmour",
      "count": 3
+    },
+    {
+     "key": "melenchon|retailleau",
+     "count": 2
     },
     {
      "key": "melenchon|philippe",
@@ -972,20 +969,12 @@
     {
      "key": "bardella|retailleau",
      "count": 1
-    },
-    {
-     "key": "bardella|philippe",
-     "count": 1
-    },
-    {
-     "key": "melenchon|retailleau",
-     "count": 1
     }
    ],
    "winners": [
     {
      "candidate": "le-pen",
-     "count": 221
+     "count": 222
     },
     {
      "candidate": "glucksmann",
@@ -993,11 +982,11 @@
     },
     {
      "candidate": "philippe",
-     "count": 21
+     "count": 20
     },
     {
      "candidate": "melenchon",
-     "count": 12
+     "count": 10
     },
     {
      "candidate": "bardella",
@@ -1005,7 +994,7 @@
     },
     {
      "candidate": "retailleau",
-     "count": 1
+     "count": 3
     }
    ],
    "openCandidates": [
@@ -1021,27 +1010,27 @@
    "duels": [
     {
      "key": "le-pen|melenchon",
-     "count": 170
+     "count": 173
     },
     {
      "key": "le-pen|lisnard",
-     "count": 35
-    },
-    {
-     "key": "le-pen|philippe",
-     "count": 28
+     "count": 31
     },
     {
      "key": "glucksmann|le-pen",
+     "count": 24
+    },
+    {
+     "key": "le-pen|philippe",
      "count": 22
+    },
+    {
+     "key": "le-pen|retailleau",
+     "count": 8
     },
     {
      "key": "bardella|melenchon",
      "count": 8
-    },
-    {
-     "key": "le-pen|retailleau",
-     "count": 4
     },
     {
      "key": "melenchon|philippe",
@@ -1049,6 +1038,10 @@
     },
     {
      "key": "le-pen|tondelier",
+     "count": 2
+    },
+    {
+     "key": "dupont-aignan|le-pen",
      "count": 2
     },
     {
@@ -1068,10 +1061,6 @@
      "count": 1
     },
     {
-     "key": "dupont-aignan|le-pen",
-     "count": 1
-    },
-    {
      "key": "bardella|philippe",
      "count": 1
     },
@@ -1088,7 +1077,7 @@
      "count": 1
     },
     {
-     "key": "le-pen|zemmour",
+     "key": "melenchon|retailleau",
      "count": 1
     },
     {
@@ -1099,19 +1088,19 @@
    "winners": [
     {
      "candidate": "le-pen",
-     "count": 212
+     "count": 214
     },
     {
      "candidate": "lisnard",
-     "count": 25
-    },
-    {
-     "candidate": "philippe",
-     "count": 13
+     "count": 22
     },
     {
      "candidate": "melenchon",
-     "count": 11
+     "count": 12
+    },
+    {
+     "candidate": "philippe",
+     "count": 10
     },
     {
      "candidate": "bardella",
@@ -1122,11 +1111,11 @@
      "count": 9
     },
     {
-     "candidate": "dupont-aignan",
-     "count": 2
+     "candidate": "retailleau",
+     "count": 5
     },
     {
-     "candidate": "retailleau",
+     "candidate": "dupont-aignan",
      "count": 2
     },
     {

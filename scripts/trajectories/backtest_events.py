@@ -23,7 +23,7 @@ import statistics
 
 from scripts.trajectories.backtest_2022_events import score
 from scripts.trajectories.backtest_ensemble import POSITIONS, slug
-from scripts.trajectories.event_cells import BENEFICIARY_EVENTS, EventCells
+from scripts.trajectories.event_cells import ANNOUNCEMENTS, BENEFICIARY_EVENTS, UNPOPULAR_SHARE, EventCells
 from scripts.trajectories.first_round_noise import HYPOTHETICAL, RESULTS
 from scripts.trajectories.gain_loo_2022 import bootstrap, fit_gain, loo, mse, pct
 from scripts.trajectories.runoff_ensemble import CONFIG
@@ -32,7 +32,8 @@ ROOT = Path(__file__).resolve().parents[2]
 HISTORY = ROOT / "data/trajectories/historical"
 OUTPUT = HISTORY / "event-backtest.json"
 ABSTENTION = 0.26  # assumption, as in the 2022 event backtest
-LOSSES = ("judicial_matter_opened", "investigation_opened", "charge_issued", "decision_issued", "debate_weak")
+LOSSES = ("judicial_matter_opened", "investigation_opened", "charge_issued", "decision_issued", "debate_weak",
+          "proposal_unpopular", "statement_unpopular")
 GAINS = ("campaign_visit", "proposal", "statement", "campaign_interview", "endorsement", "agreement_ratified",
          "appeal_filed", "debate_strong")
 BINS = ("abstention", "near", "mid", "far")
@@ -105,8 +106,20 @@ class Rule:
                 self.context[key[:-1]] = ([(positions[c], new[c] / shares[c] - 1) for c in positions],
                                           new["abstention"] - shares["abstention"])
 
-    def apply(self, kind: str, subjects: list[str], shares: dict[str, float], positions: dict[str, float]) -> dict:
-        """New shares (candidates and abstention) after the event."""
+    def apply(self, kind: str, subjects: list[str], shares: dict[str, float], positions: dict[str, float],
+              unpopular: float = UNPOPULAR_SHARE) -> dict:
+        """New shares (candidates and abstention) after the event.
+
+        How a past announcement was received is not recorded here, so it gets the
+        same mix of popular and unpopular that the simulation draws from.
+        """
+        if kind in ANNOUNCEMENTS:
+            good = self._apply(kind, subjects, shares, positions)
+            bad = self._apply(f"{kind}_unpopular", subjects, shares, positions)
+            return {c: (1 - unpopular) * good[c] + unpopular * bad[c] for c in shares}
+        return self._apply(kind, subjects, shares, positions)
+
+    def _apply(self, kind: str, subjects: list[str], shares: dict[str, float], positions: dict[str, float]) -> dict:
         after = dict(shares)
         if kind.startswith("context:"):
             changes, abstention = self.context[kind]
@@ -165,7 +178,7 @@ def events(year: str) -> list[tuple[str, str, list[str]]]:
     return sorted(found)
 
 
-def backtest(year: str, rule: Rule) -> list[dict]:
+def backtest(year: str, rule: Rule, unpopular: float = UNPOPULAR_SHARE) -> list[dict]:
     result = json.loads(RESULTS.read_text())[year]["results"]
     polls = json.loads((HISTORY / f"prevision-{year}.json").read_text())["sondages"]
     ballot = set(result["premier_tour"])
@@ -183,7 +196,7 @@ def backtest(year: str, rule: Rule) -> list[dict]:
             continue
         total = sum(before.values())
         shares = {slug(n): (1 - ABSTENTION) * v / total for n, v in before.items()} | {"abstention": ABSTENTION}
-        after = rule.apply(kind, standing, shares, positions)
+        after = rule.apply(kind, standing, shares, positions, unpopular)
         valid = lambda state, c: total * state[c] / (1 - state["abstention"])
         rows.append({"date": day_text, "type": kind, "subjects": standing,
                      "cells": {slug(n): [valid(after, slug(n)) - valid(shares, slug(n)), delta[n]] for n in before}})
@@ -216,9 +229,15 @@ def main() -> None:
         held = [{"cells": list(map(tuple, r["cells"].values()))} for r in by_year[year]]
         report["elections"][year]["gainFromOtherElection"] = {
             "gain": gain, "mse": mse(gain, held), "noEventEffect": mse(0.0, held)}
+    # The one assumption about announcements, and how much the score depends on it.
+    report["unpopularShareSensitivity"] = {
+        str(share): {key: value for key, value in summarise(
+            [r for year in ("2017", "2022") for r in backtest(year, rule, share)]).items()
+            if key in ("pearson", "fittedGain", "mse")}
+        for share in (0.0, 0.25, 0.5, 0.75, 1.0)}
     report["events"] = by_year
     args.output.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
-    print(json.dumps({k: report[k] for k in ("pooled", "elections")}, indent=2))
+    print(json.dumps({k: report[k] for k in ("pooled", "elections", "unpopularShareSensitivity")}, indent=2))
     print(f"Wrote {args.output}")
 
 

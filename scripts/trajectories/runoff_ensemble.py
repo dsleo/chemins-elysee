@@ -26,7 +26,7 @@ from statistics import fmean, pvariance
 import tempfile
 
 from scripts.trajectories.coupled_demo import run_coupled_demo
-from scripts.trajectories.event_cells import BENEFICIARY_EVENTS, GAIN, LIBRARY, EventCells, Responder
+from scripts.trajectories.event_cells import ANNOUNCEMENTS, BENEFICIARY_EVENTS, GAIN, LIBRARY, UNPOPULAR_SHARE, EventCells, Responder
 from scripts.trajectories.first_round_noise import apply_noise
 from scripts.trajectories.poll_inputs_2027 import BASELINE_V2 as BASELINE, POLL_INPUTS, anchored_share
 from scripts.trajectories.policy_2027 import (
@@ -38,7 +38,7 @@ NOISE = ROOT / "configs/trajectories/first-round-noise.json"
 CONFIG = ROOT / "configs/trajectories/runoff-2027-illustrative.json"
 OUTPUT = ROOT / "src/data/scenario-ensemble-2027.json"
 SNAPSHOTS = ROOT / "data/trajectories/snapshots"
-MODEL_VERSION = "fr-2027-event-cells-v2"
+MODEL_VERSION = "fr-2027-event-cells-v3"
 DEBATE_DATES = ("2027-01-18", "2027-02-15", "2027-03-15", "2027-04-05")  # assumption
 
 
@@ -177,6 +177,8 @@ def path_events(record: dict, responder: Responder) -> tuple[list[dict], dict[st
         if status == "impact_unavailable":
             raise ValueError(f"No response for {kind} {actors}: {row['response'].get('reason')}")
         if status == "selected_obsv_panel_response" and change.get("kind") == "persona_panel_update":
+            if kind in ANNOUNCEMENTS:
+                event["reception"] = "unpopular" if responder.lands_badly(adapted["occurrenceId"]) else "popular"
             if kind == "debate":
                 event["strong"], event["weak"] = named(responder.performers(adapted["actors"], adapted["occurrenceId"]))
             moves = top_moves(change["sharesBefore"], change["sharesAfter"])
@@ -390,7 +392,7 @@ def main() -> None:
     result["provenance"] = {"policy": MODEL_VERSION, "start": calendar.start_date, "weeks": calendar.weeks,
         "primarySeed": args.seed, "validationSeed": args.validation_seed, "paths": args.paths,
         "firstRoundResponse": "precomputed_candidate_named_cells_by_age_band_historical_drift_and_poll_error",
-        "eventCellsSha256": inputs["cells"].sha256, "impactGain": GAIN,
+        "eventCellsSha256": inputs["cells"].sha256, "impactGain": GAIN, "unpopularAnnouncementShare": UNPOPULAR_SHARE,
         "monotonicAdjustments": len(inputs["cells"].adjusted),
         "driftScaleBesideEvents": round(inputs["overlap"]["driftScale"], 4),
         "eventVarianceShareOfDrift": round(inputs["overlap"]["eventVarianceRatio"], 4),

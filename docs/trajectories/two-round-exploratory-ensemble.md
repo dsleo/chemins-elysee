@@ -25,7 +25,7 @@ The two highest candidates qualify.
 
 ## Event effects
 
-[`generate-event-cells.ts`](../../scripts/trajectories/generate-event-cells.ts) asks each of the 200 personas of the frozen panel how they react to each event **naming the candidate**, as one bounded vote transfer (`simplex-transfer`): 13 event kinds × 12 candidates plus Bardella and five context events, each at **three intensities with their own wording**, and three neutral controls. The result is [`event-cells-2027-v1.json`](../../configs/trajectories/event-cells-2027-v1.json). The ensemble reads it and makes no model calls.
+[`generate-event-cells.ts`](../../scripts/trajectories/generate-event-cells.ts) asks each of the 200 personas of the frozen panel how they react to each event **naming the candidate**, as one bounded vote transfer (`simplex-transfer`): 13 event kinds × 12 candidates plus Bardella, badly received versions of proposals and statements, and five context events, each at **three intensities with their own wording**, and three neutral controls. The result is [`event-cells-2027-v1.json`](../../configs/trajectories/event-cells-2027-v1.json). The ensemble reads it and makes no model calls.
 
 [`event_cells.py`](../../scripts/trajectories/event_cells.py) applies it through the persona panel of the coupled simulation:
 
@@ -33,7 +33,8 @@ The two highest candidates qualify.
 - a cell becomes, per band, the fraction of each choice's voters who move to each other choice, **minus the average of the neutral controls**;
 - the three levels of one event are held **monotone** (a stronger one never moves less, by the bounded isotonic fit of [`monotonic_response.py`](../../scripts/trajectories/monotonic_response.py), per age band). Before the fit, 151 of 174 events (87%) were already monotone in national terms, above the 80% gate of the [rank-signal rules](../rank-signal-rules.md); the number of adjusted band cells is in the output provenance;
 - nothing moves to or from a candidate who is not standing;
-- the effect is multiplied by **0.25**, fitted on [past campaign events](ensemble-backtest.md#events-on-past-campaigns); zero-intensity events move nothing.
+- a proposal or statement has a badly received version of its cell; each occurrence draws which one applies, with **even odds** (an assumption, see the [sensitivity](ensemble-backtest.md#events-on-past-campaigns));
+- the effect is multiplied by **0.42**, fitted on [past campaign events](ensemble-backtest.md#events-on-past-campaigns); zero-intensity events move nothing.
 
 ### Not counting movement twice
 
@@ -44,10 +45,11 @@ Both are measured on 400 separate seeds (each simulated with and without events)
 
 ### Open issues
 
+- **Announcements:** nothing generates their content, so which ones land badly is a seeded draw.
 - **Debates:** the participant judged most convincing and the one in difficulty are drawn at random, whatever their size or past form. Who wins a debate is not modelled.
 - **Accuracy:** not demonstrated; see the backtest.
 - **Appeals** have no consistent direction: for 9 of 13 candidates the sign changes between intensity levels.
-- **Small candidates** gain nearly as many points from a favourable event as large ones.
+- **Small candidates** gain nearly as many points from a favourable event as large ones, while losses grow with size. With even odds, an average announcement therefore costs the largest candidates a little and helps the smallest.
 - A **court decision** moves slightly less than a charge for some candidates at the ordinary level, whose wording says the candidate appeals and stays in the race.
 
 Regenerate with (resumable, one checkpoint per cell; run a second time with `OBSV_ROSTER_JSON` naming the `le-pen` slot "Jordan Bardella" for the replacement cells):
@@ -57,7 +59,7 @@ OBSV_PROVIDER_ATTEMPT_LIMIT=30000 OBSV_PROVIDER_AUDIT_PATH=<run>/provider-attemp
 node --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/trajectories/generate-event-cells.ts
 ```
 
-The committed cells took about 26,650 requests to `gpt-6-luna` (76M input and 5.4M output tokens).
+The committed cells took about 30,550 requests to `gpt-6-luna` (87M input and 6.2M output tokens).
 
 The older type-keyed impact library (`data/trajectories/impact-library/`) is not used here: its cells are anonymous and have no event context, so the simulation never matched them to a generated event.
 

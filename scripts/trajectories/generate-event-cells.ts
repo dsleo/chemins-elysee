@@ -30,6 +30,8 @@ const CANDIDATE_EVENTS: Record<string, string> = {
   campaign_visit: "{name} effectue un déplacement de campagne très suivi, à la rencontre d'habitants, de commerçants et d'élus locaux.",
   proposal: "{name} présente une nouvelle proposition phare de son programme présidentiel, détaillée, chiffrée et largement reprise par les médias.",
   statement: "{name} fait une déclaration de fond sur la politique à mener pour le pays, largement reprise dans les médias.",
+  proposal_unpopular: "{name} présente une nouvelle proposition phare de son programme présidentiel, qui demande des efforts à une grande partie des Français et suscite une vive opposition, largement reprise par les médias.",
+  statement_unpopular: "{name} fait une déclaration sur la politique à mener pour le pays qui choque une partie de l'opinion, largement reprise dans les médias.",
   campaign_interview: "{name} accorde un long entretien de campagne à la télévision, à une heure de grande écoute.",
   endorsement: "Une personnalité politique de premier plan annonce publiquement son soutien à la candidature de {name}.",
   agreement_ratified: "Le parti de {name} ratifie un accord électoral avec un parti partenaire, qui soutiendra sa candidature.",
@@ -53,6 +55,12 @@ const LEVEL_EVENTS: Record<string, [high: string, extreme: string]> = {
   statement: [
     "{name} prononce un discours remarqué sur la politique à mener pour le pays, qui domine le débat public pendant plusieurs jours.",
     "{name} prononce un discours solennel sur la politique à mener pour le pays, qui devient le moment le plus commenté de toute la campagne pendant une semaine."],
+  proposal_unpopular: [
+    "{name} présente une mesure majeure qui pèserait sur le quotidien de millions de Français ; son rejet domine le débat public pendant plusieurs jours.",
+    "{name} présente la mesure la plus rejetée de toute la campagne, qui pénaliserait presque tous les Français ; le pays ne parle que de cela pendant une semaine."],
+  statement_unpopular: [
+    "{name} tient sur un sujet central des propos qui suscitent une vive polémique nationale pendant plusieurs jours.",
+    "{name} tient des propos jugés inacceptables bien au-delà de ses adversaires, y compris dans son propre camp ; la polémique domine toute la campagne pendant une semaine."],
   campaign_interview: [
     "{name} réalise devant une audience record une prestation télévisée très remarquée, commentée pendant plusieurs jours.",
     "{name} réalise devant plus de quinze millions de téléspectateurs une prestation télévisée jugée historique, qui devient le tournant de la campagne."],

@@ -1,10 +1,11 @@
 import json
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 
 from scripts.trajectories.backtest_events import Rule
-from scripts.trajectories.event_cells import BANDS, EventCells, band_of, level_keys
+from scripts.trajectories.event_cells import BANDS, EventCells, Responder, band_of, level_keys
 from scripts.trajectories.persona_panel import PanelResponseUnavailable
 
 
@@ -59,6 +60,24 @@ class EventCellsTests(unittest.TestCase):
         # No "mid" candidate on this ballot: the whole loss still leaves the subject.
         lost = shares["a"] - rule.apply("decision_issued", ["a"], shares, positions)["a"]
         self.assertAlmostEqual(lost, 0.3 * 0.4)
+
+    def test_announcements_can_land_badly(self):
+        cells = EventCells(library({"proposal|a": ["b", "a", 0.3], "proposal_unpopular|a": ["a", "b", 0.3],
+                                    "placebo|1": ["b", "a", 0.0]}))
+        responder = Responder(cells, seed=1, replacements={})
+        drawn = {responder.cell_ids(SimpleNamespace(event_type="proposal", impact_intensity="ordinary", actors=("a",),
+                                                    targets=(), week_index=0, occurrence_id=f"o{i}"))[0]
+                 for i in range(50)}
+        self.assertEqual(drawn, {"proposal|a", "proposal_unpopular|a"})
+        # A past announcement, whose reception is unknown, gets the mix of both.
+        rule = Rule.__new__(Rule)
+        rule.by_bin = {"proposal": {"abstention": 0.1}, "proposal_unpopular": {"abstention": -0.1}}
+        shares = {"a": 0.4, "b": 0.4, "abstention": 0.2}
+        positions = {"a": 0.0, "b": 1.0}
+        good, bad, half = (rule.apply("proposal", ["a"], shares, positions, share)["a"] for share in (0, 1, 0.5))
+        self.assertGreater(good, shares["a"])
+        self.assertLess(bad, shares["a"])
+        self.assertAlmostEqual(half, (good + bad) / 2)
 
 
 if __name__ == "__main__":

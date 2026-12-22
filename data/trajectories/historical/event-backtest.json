@@ -1,6 +1,6 @@
 {
  "schemaVersion": 1,
- "eventCellsSha256": "95894bd9d5c33ecc689e62bd3e164aa839d78756f2b33d1489a7cd9490809118",
+ "eventCellsSha256": "0dfdd215e1a9cab0f6cb64475864e7f0cb2e9de8044c3f52325408df83906059",
  "rule": {
   "campaign_visit": {
    "near": 0.005917765397516847,
@@ -79,89 +79,148 @@
    "mid": -0.00935745455633995,
    "far": -0.0007073038549656411,
    "abstention": -0.0949571491918161
+  },
+  "proposal_unpopular": {
+   "near": -0.007817751146855302,
+   "mid": -0.0033034593735435246,
+   "far": -0.0019180525463641318,
+   "abstention": -0.17073601706858835
+  },
+  "statement_unpopular": {
+   "near": -0.010049323355378064,
+   "mid": -0.0016826396585310844,
+   "far": -0.0003341850459372944,
+   "abstention": -0.15441028404539545
   }
  },
  "pooled": {
   "cells": 612,
   "events": 55,
-  "pearson": 0.09253835915253235,
-  "slopeObservedOnPredicted": 0.2625524289350991,
+  "pearson": 0.16285159647835817,
+  "slopeObservedOnPredicted": 0.4157881001759169,
   "slopeBootstrap90": [
-   -0.046161785040213024,
-   0.5499410065969264
+   0.19112123605879588,
+   0.6724392188138038
   ],
-  "meanAbsPredicted": 0.1358860135550588,
+  "meanAbsPredicted": 0.1476493857200636,
   "meanAbsObserved": 0.5098622782446312,
   "actorCells": 48,
-  "actorSignAgreement": 23,
-  "fittedGain": 0.2625524289350991,
+  "actorSignAgreement": 32,
+  "fittedGain": 0.4157881001759169,
   "gainBootstrap90": [
-   -0.016356803261954257,
-   0.5458052523881977
+   0.2102907489153929,
+   0.6693075193765609
   ],
   "mse": {
    "noEventEffect": 0.6315119242141302,
-   "gain1": 0.6687288804456708,
-   "gainFittedLeaveOneEventOut": 0.6301620782743973
+   "gain1": 0.64781145140259,
+   "gainFittedLeaveOneEventOut": 0.6182809882902496
   }
  },
  "elections": {
   "2017": {
    "cells": 276,
    "events": 27,
-   "pearson": 0.1453966513880059,
-   "slopeObservedOnPredicted": 0.48549937952608224,
+   "pearson": 0.13450571898118563,
+   "slopeObservedOnPredicted": 0.4183192782771346,
    "slopeBootstrap90": [
-    0.01141306066537745,
-    1.1318966726326039
+    -0.015293329196179397,
+    0.9591014962293744
    ],
-   "meanAbsPredicted": 0.12903199841789834,
+   "meanAbsPredicted": 0.14007148454741422,
    "meanAbsObserved": 0.6336611456176674,
    "actorCells": 11,
-   "actorSignAgreement": 7,
-   "fittedGain": 0.48549937952608224,
+   "actorSignAgreement": 8,
+   "fittedGain": 0.4183192782771346,
    "gainBootstrap90": [
-    0.09366442349466589,
-    1.0475361425266816
+    0.04852331271500917,
+    0.8613949885695359
    ],
    "mse": {
     "noEventEffect": 0.9296988481382891,
-    "gain1": 0.9321140843840929,
-    "gainFittedLeaveOneEventOut": 0.9194178625267567
+    "gain1": 0.9453817667698995,
+    "gainFittedLeaveOneEventOut": 0.9214311995944555
    },
    "gainFromOtherElection": {
-    "gain": 0.057376862205215456,
-    "mse": 0.9253332241218426,
+    "gain": 0.4137390673186399,
+    "mse": 0.9129014885761642,
     "noEventEffect": 0.9296988481382891
    }
   },
   "2022": {
    "cells": 336,
    "events": 28,
-   "pearson": 0.02517191821727534,
-   "slopeObservedOnPredicted": 0.057376862205215456,
+   "pearson": 0.20778880147461248,
+   "slopeObservedOnPredicted": 0.4137390673186399,
    "slopeBootstrap90": [
-    -0.2852165355050456,
-    0.39770369993854837
+    0.1460091029742446,
+    0.7162125153730126
    ],
-   "meanAbsPredicted": 0.1415160974177263,
+   "meanAbsPredicted": 0.15387409025473986,
    "meanAbsObserved": 0.40817035147392294,
    "actorCells": 37,
-   "actorSignAgreement": 16,
-   "fittedGain": 0.057376862205215456,
+   "actorSignAgreement": 24,
+   "fittedGain": 0.4137390673186399,
    "gainBootstrap90": [
-    -0.32961840205457493,
-    0.38985943327143924
+    0.14564315904278874,
+    0.7290975747019447
    ],
    "mse": {
     "noEventEffect": 0.3865726652764281,
-    "gain1": 0.4523767486391095,
-    "gainFittedLeaveOneEventOut": 0.3939697690883527
+    "gain1": 0.4033786923508716,
+    "gainFittedLeaveOneEventOut": 0.3763192258329961
    },
    "gainFromOtherElection": {
-    "gain": 0.48549937952608224,
-    "mse": 0.3999525842956032,
+    "gain": 0.4183192782771346,
+    "mse": 0.3698993965745164,
     "noEventEffect": 0.3865726652764281
+   }
+  }
+ },
+ "unpopularShareSensitivity": {
+  "0.0": {
+   "pearson": 0.09253835915253235,
+   "fittedGain": 0.2625524289350991,
+   "mse": {
+    "noEventEffect": 0.6315119242141302,
+    "gain1": 0.6687288804456708,
+    "gainFittedLeaveOneEventOut": 0.6301620782743973
+   }
+  },
+  "0.25": {
+   "pearson": 0.14459480066633806,
+   "fittedGain": 0.4351749793390091,
+   "mse": {
+    "noEventEffect": 0.6315119242141302,
+    "gain1": 0.6405418003898831,
+    "gainFittedLeaveOneEventOut": 0.6224684438520304
+   }
+  },
+  "0.5": {
+   "pearson": 0.16285159647835817,
+   "fittedGain": 0.4157881001759169,
+   "mse": {
+    "noEventEffect": 0.6315119242141302,
+    "gain1": 0.64781145140259,
+    "gainFittedLeaveOneEventOut": 0.6182809882902496
+   }
+  },
+  "0.75": {
+   "pearson": 0.15746386095216042,
+   "fittedGain": 0.3105320083425963,
+   "mse": {
+    "noEventEffect": 0.6315119242141302,
+    "gain1": 0.692979560315877,
+    "gainFittedLeaveOneEventOut": 0.6190334295994774
+   }
+  },
+  "1.0": {
+   "pearson": 0.1474993665783142,
+   "fittedGain": 0.22605273301660778,
+   "mse": {
+    "noEventEffect": 0.6315119242141302,
+    "gain1": 0.7786717857526033,
+    "gainFittedLeaveOneEventOut": 0.6208899645855346
    }
   }
  },
@@ -172,15 +231,19 @@
     "type": "context:economy",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.006480818260910959,
-      0.0
+     "jean-luc-melenchon": [
+      0.0753729461402397,
+      -1.0
      ],
-     "francois-fillon": [
-      -0.2372935055144474,
+     "nicolas-dupont-aignan": [
+      -0.016202045652276897,
+      -0.5
+     ],
+     "marine-le-pen": [
+      0.5185019026576008,
       1.0
      ],
-     "philippe-poutou": [
+     "nathalie-arthaud": [
       -0.006480818260910959,
       0.0
      ],
@@ -188,25 +251,21 @@
       0.0,
       0.0
      ],
-     "nicolas-dupont-aignan": [
-      -0.016202045652276897,
-      -0.5
-     ],
-     "benoit-hamon": [
-      -0.04536572782637638,
-      1.0
-     ],
-     "jean-luc-melenchon": [
-      0.0753729461402397,
-      -1.0
-     ],
-     "marine-le-pen": [
-      0.5185019026576008,
+     "francois-fillon": [
+      -0.2372935055144474,
       1.0
      ],
      "emmanuel-macron": [
       -0.28205193328291145,
       -1.0
+     ],
+     "philippe-poutou": [
+      -0.006480818260910959,
+      0.0
+     ],
+     "benoit-hamon": [
+      -0.04536572782637638,
+      1.0
      ]
     }
    },
@@ -215,41 +274,41 @@
     "type": "context:justice",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.0,
+     "jean-luc-melenchon": [
+      0.024603828371908776,
+      1.0
+     ],
+     "nicolas-dupont-aignan": [
+      -0.00091237943807565,
       0.5
      ],
-     "francois-fillon": [
-      -0.0024075505517870965,
-      -2.5
+     "marine-le-pen": [
+      0.010184207833429326,
+      1.5
      ],
-     "philippe-poutou": [
-      -0.0002280948595189125,
+     "nathalie-arthaud": [
+      0.0,
       0.5
      ],
      "jacques-cheminade": [
       0.0,
       0.0
      ],
-     "nicolas-dupont-aignan": [
-      -0.00091237943807565,
+     "francois-fillon": [
+      -0.0024075505517870965,
+      -2.5
+     ],
+     "emmanuel-macron": [
+      -0.023028596413269042,
+      0.5
+     ],
+     "philippe-poutou": [
+      -0.0002280948595189125,
       0.5
      ],
      "benoit-hamon": [
       -0.008211414942682183,
       -2.5
-     ],
-     "jean-luc-melenchon": [
-      0.024603828371908776,
-      1.0
-     ],
-     "marine-le-pen": [
-      0.010184207833429326,
-      1.5
-     ],
-     "emmanuel-macron": [
-      -0.023028596413269042,
-      0.5
      ]
     }
    },
@@ -258,41 +317,41 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.0,
+     "jean-luc-melenchon": [
+      -0.0890905073003676,
+      1.0
+     ],
+     "nicolas-dupont-aignan": [
+      -0.012460868121621616,
       0.5
      ],
-     "francois-fillon": [
-      -0.45730336305793173,
-      -2.5
+     "marine-le-pen": [
+      0.8360024067236367,
+      1.5
      ],
-     "philippe-poutou": [
-      -0.003115217030405404,
+     "nathalie-arthaud": [
+      0.0,
       0.5
      ],
      "jacques-cheminade": [
       0.0,
       0.0
      ],
-     "nicolas-dupont-aignan": [
-      -0.012460868121621616,
+     "francois-fillon": [
+      -0.45730336305793173,
+      -2.5
+     ],
+     "emmanuel-macron": [
+      -0.161884638118714,
+      0.5
+     ],
+     "philippe-poutou": [
+      -0.003115217030405404,
       0.5
      ],
      "benoit-hamon": [
       -0.11214781309459454,
       -2.5
-     ],
-     "jean-luc-melenchon": [
-      -0.0890905073003676,
-      1.0
-     ],
-     "marine-le-pen": [
-      0.8360024067236367,
-      1.5
-     ],
-     "emmanuel-macron": [
-      -0.161884638118714,
-      0.5
      ]
     }
    },
@@ -301,41 +360,41 @@
     "type": "context:social",
     "subjects": [],
     "cells": {
+     "jean-luc-melenchon": [
+      0.3192481241668901,
+      -0.5
+     ],
+     "nicolas-dupont-aignan": [
+      -0.007526332216822862,
+      -0.25
+     ],
+     "marine-le-pen": [
+      -0.13738802638241765,
+      1.0
+     ],
      "nathalie-arthaud": [
       0.02711806860930177,
+      0.0
+     ],
+     "jacques-cheminade": [
+      0.0,
       0.0
      ],
      "francois-fillon": [
       -0.17100810794283916,
       0.5
      ],
+     "emmanuel-macron": [
+      -0.07353907662650983,
+      -0.25
+     ],
      "philippe-poutou": [
       0.08135420582790531,
       -0.5
      ],
-     "jacques-cheminade": [
-      0.0,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.007526332216822862,
-      -0.25
-     ],
      "benoit-hamon": [
       -0.03825885543551166,
       -0.5
-     ],
-     "jean-luc-melenchon": [
-      0.3192481241668901,
-      -0.5
-     ],
-     "marine-le-pen": [
-      -0.13738802638241765,
-      1.0
-     ],
-     "emmanuel-macron": [
-      -0.07353907662650983,
-      -0.25
      ]
     }
    },
@@ -344,41 +403,41 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
+     "jean-luc-melenchon": [
+      -0.12247251303613638,
+      -0.5
+     ],
+     "nicolas-dupont-aignan": [
+      -0.02026987151802917,
+      -0.25
+     ],
+     "marine-le-pen": [
+      0.8571375245022956,
+      1.0
+     ],
      "nathalie-arthaud": [
       -0.0016891559598357642,
+      0.0
+     ],
+     "jacques-cheminade": [
+      0.0,
       0.0
      ],
      "francois-fillon": [
       -0.4235918712437545,
       0.5
      ],
+     "emmanuel-macron": [
+      -0.181008131315064,
+      -0.25
+     ],
      "philippe-poutou": [
       -0.0050674678795072925,
       -0.5
      ],
-     "jacques-cheminade": [
-      0.0,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.02026987151802917,
-      -0.25
-     ],
      "benoit-hamon": [
       -0.10303851354997917,
       -0.5
-     ],
-     "jean-luc-melenchon": [
-      -0.12247251303613638,
-      -0.5
-     ],
-     "marine-le-pen": [
-      0.8571375245022956,
-      1.0
-     ],
-     "emmanuel-macron": [
-      -0.181008131315064,
-      -0.25
      ]
     }
    },
@@ -387,41 +446,41 @@
     "type": "context:social",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.02711806860930177,
-      0.25
-     ],
-     "francois-fillon": [
-      -0.17100810794283916,
-      0.25
-     ],
-     "philippe-poutou": [
-      0.08135420582790531,
-      -0.5
-     ],
-     "jacques-cheminade": [
-      0.0,
-      0.0
+     "jean-luc-melenchon": [
+      0.3192481241668901,
+      -0.25
      ],
      "nicolas-dupont-aignan": [
       -0.007526332216822862,
-      -0.25
-     ],
-     "benoit-hamon": [
-      -0.03825885543551166,
-      -0.25
-     ],
-     "jean-luc-melenchon": [
-      0.3192481241668901,
       -0.25
      ],
      "marine-le-pen": [
       -0.13738802638241765,
       1.0
      ],
+     "nathalie-arthaud": [
+      0.02711806860930177,
+      0.25
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.0
+     ],
+     "francois-fillon": [
+      -0.17100810794283916,
+      0.25
+     ],
      "emmanuel-macron": [
       -0.07353907662650983,
       -0.75
+     ],
+     "philippe-poutou": [
+      0.08135420582790531,
+      -0.5
+     ],
+     "benoit-hamon": [
+      -0.03825885543551166,
+      -0.25
      ]
     }
    },
@@ -432,41 +491,41 @@
      "francois-fillon"
     ],
     "cells": {
+     "jean-luc-melenchon": [
+      0.16553751687740004,
+      -1.0
+     ],
+     "nicolas-dupont-aignan": [
+      0.03725188628705878,
+      1.0
+     ],
+     "marine-le-pen": [
+      0.3228496811545085,
+      0.0
+     ],
      "nathalie-arthaud": [
       0.0,
       0.0
      ],
+     "jacques-cheminade": [
+      0.0,
+      0.0
+     ],
      "francois-fillon": [
-      0.6789665577129114,
+      -1.022653413554881,
+      1.0
+     ],
+     "emmanuel-macron": [
+      0.27629764006604773,
       1.0
      ],
      "philippe-poutou": [
       0.0,
       1.0
      ],
-     "jacques-cheminade": [
-      0.0,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.041663181850858155,
-      1.0
-     ],
      "benoit-hamon": [
-      -0.07229212977432553,
+      0.22071668916986553,
       -3.0
-     ],
-     "jean-luc-melenchon": [
-      -0.05421909733074415,
-      -1.0
-     ],
-     "marine-le-pen": [
-      -0.3610809093741061,
-      0.0
-     ],
-     "emmanuel-macron": [
-      -0.1497112393828779,
-      1.0
      ]
     }
    },
@@ -477,41 +536,41 @@
      "marine-le-pen"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.003423672629334462,
-      0.0
-     ],
-     "francois-fillon": [
-      -0.24841695067858538,
-      0.5
-     ],
-     "philippe-poutou": [
-      -0.003423672629334462,
-      0.0
-     ],
-     "jacques-cheminade": [
-      0.0,
-      0.5
+     "jean-luc-melenchon": [
+      -0.08216814310402754,
+      -1.0
      ],
      "nicolas-dupont-aignan": [
       -0.024841695067858494,
       0.5
      ],
-     "benoit-hamon": [
-      -0.10613385150937305,
-      -2.5
-     ],
-     "jean-luc-melenchon": [
-      -0.08216814310402754,
-      -1.0
-     ],
      "marine-le-pen": [
       0.6427008172078672,
+      0.5
+     ],
+     "nathalie-arthaud": [
+      -0.003423672629334462,
+      0.0
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.5
+     ],
+     "francois-fillon": [
+      -0.24841695067858538,
       0.5
      ],
      "emmanuel-macron": [
       -0.1742928315893657,
       1.5
+     ],
+     "philippe-poutou": [
+      -0.003423672629334462,
+      0.0
+     ],
+     "benoit-hamon": [
+      -0.10613385150937305,
+      -2.5
      ]
     }
    },
@@ -522,41 +581,41 @@
      "emmanuel-macron"
     ],
     "cells": {
+     "jean-luc-melenchon": [
+      -0.07184854345153191,
+      0.25
+     ],
+     "nicolas-dupont-aignan": [
+      -0.0168156165524862,
+      0.0
+     ],
+     "marine-le-pen": [
+      -0.16968485793871935,
+      -1.25
+     ],
      "nathalie-arthaud": [
       -0.0021838100270231697,
+      0.0
+     ],
+     "jacques-cheminade": [
+      0.0,
       0.0
      ],
      "francois-fillon": [
       -0.12229539310898829,
       -1.0
      ],
+     "emmanuel-macron": [
+      0.4767335759375122,
+      4.25
+     ],
      "philippe-poutou": [
       -0.0021838100270231697,
       0.25
      ],
-     "jacques-cheminade": [
-      0.0,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.0168156165524862,
-      0.0
-     ],
      "benoit-hamon": [
       -0.09172154483173856,
       -1.0
-     ],
-     "jean-luc-melenchon": [
-      -0.07184854345153191,
-      0.25
-     ],
-     "marine-le-pen": [
-      -0.16968485793871935,
-      -1.25
-     ],
-     "emmanuel-macron": [
-      0.4767335759375122,
-      4.25
      ]
     }
    },
@@ -567,41 +626,41 @@
      "emmanuel-macron"
     ],
     "cells": {
+     "jean-luc-melenchon": [
+      -0.07184854345153191,
+      0.25
+     ],
+     "nicolas-dupont-aignan": [
+      -0.0168156165524862,
+      0.0
+     ],
+     "marine-le-pen": [
+      -0.16968485793871935,
+      -1.25
+     ],
      "nathalie-arthaud": [
       -0.0021838100270231697,
+      0.0
+     ],
+     "jacques-cheminade": [
+      0.0,
       0.0
      ],
      "francois-fillon": [
       -0.12229539310898829,
       -1.0
      ],
+     "emmanuel-macron": [
+      0.4767335759375122,
+      4.25
+     ],
      "philippe-poutou": [
       -0.0021838100270231697,
       0.25
      ],
-     "jacques-cheminade": [
-      0.0,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.0168156165524862,
-      0.0
-     ],
      "benoit-hamon": [
       -0.09172154483173856,
       -1.0
-     ],
-     "jean-luc-melenchon": [
-      -0.07184854345153191,
-      0.25
-     ],
-     "marine-le-pen": [
-      -0.16968485793871935,
-      -1.25
-     ],
-     "emmanuel-macron": [
-      0.4767335759375122,
-      4.25
      ]
     }
    },
@@ -612,41 +671,41 @@
      "francois-fillon"
     ],
     "cells": {
+     "jean-luc-melenchon": [
+      0.34680522595228425,
+      -0.375
+     ],
+     "nicolas-dupont-aignan": [
+      0.12778645696270274,
+      0.0
+     ],
+     "marine-le-pen": [
+      1.205637441778542,
+      -0.75
+     ],
      "nathalie-arthaud": [
       0.011187265353299503,
-      0.125
-     ],
-     "francois-fillon": [
-      -2.822724313999263,
-      -1.0
-     ],
-     "philippe-poutou": [
-      0.026103619157698654,
       0.125
      ],
      "jacques-cheminade": [
       0.0,
       0.0
      ],
-     "nicolas-dupont-aignan": [
-      0.12778645696270274,
-      0.0
-     ],
-     "benoit-hamon": [
-      0.41765790652317847,
-      0.25
-     ],
-     "jean-luc-melenchon": [
-      0.34680522595228425,
-      -0.375
-     ],
-     "marine-le-pen": [
-      1.205637441778542,
-      -0.75
+     "francois-fillon": [
+      -2.822724313999263,
+      -1.0
      ],
      "emmanuel-macron": [
       0.6875463982715502,
       3.125
+     ],
+     "philippe-poutou": [
+      0.026103619157698654,
+      0.125
+     ],
+     "benoit-hamon": [
+      0.41765790652317847,
+      0.25
      ]
     }
    },
@@ -655,41 +714,41 @@
     "type": "context:institutional",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.00029450702889122216,
+     "jean-luc-melenchon": [
+      0.004860773358831949,
       0.16666666666666666
      ],
-     "francois-fillon": [
-      -0.10428299248385642,
-      -1.1666666666666667
+     "nicolas-dupont-aignan": [
+      0.0016197886589015553,
+      0.0
      ],
-     "philippe-poutou": [
-      0.0004417605433367777,
+     "marine-le-pen": [
+      0.23710788374011926,
+      -0.75
+     ],
+     "nathalie-arthaud": [
+      0.00029450702889122216,
       0.16666666666666666
      ],
      "jacques-cheminade": [
       -0.0027614014477209126,
       -0.08333333333333333
      ],
-     "nicolas-dupont-aignan": [
-      0.0016197886589015553,
-      0.0
-     ],
-     "benoit-hamon": [
-      0.008148027799325774,
-      0.6666666666666666
-     ],
-     "jean-luc-melenchon": [
-      0.004860773358831949,
-      0.16666666666666666
-     ],
-     "marine-le-pen": [
-      0.23710788374011926,
-      -0.75
+     "francois-fillon": [
+      -0.10428299248385642,
+      -1.1666666666666667
      ],
      "emmanuel-macron": [
       -0.14542834719781794,
       2.1666666666666665
+     ],
+     "philippe-poutou": [
+      0.0004417605433367777,
+      0.16666666666666666
+     ],
+     "benoit-hamon": [
+      0.008148027799325774,
+      0.6666666666666666
      ]
     }
    },
@@ -700,41 +759,41 @@
      "benoit-hamon"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0035176294404732356,
+     "jean-luc-melenchon": [
+      -0.15795798107380676,
       0.16666666666666666
      ],
-     "francois-fillon": [
-      -0.10088179514027118,
-      -1.1666666666666667
+     "nicolas-dupont-aignan": [
+      -0.013813689790991734,
+      0.0
      ],
-     "philippe-poutou": [
-      -0.005276444160710048,
+     "marine-le-pen": [
+      -0.13520672128758449,
+      -0.75
+     ],
+     "nathalie-arthaud": [
+      -0.0035176294404732356,
       0.16666666666666666
      ],
      "jacques-cheminade": [
       -0.0005862715734122198,
       -0.08333333333333333
      ],
-     "nicolas-dupont-aignan": [
-      -0.013813689790991734,
-      0.0
-     ],
-     "benoit-hamon": [
-      0.575533857288546,
-      0.6666666666666666
-     ],
-     "jean-luc-melenchon": [
-      -0.15795798107380676,
-      0.16666666666666666
-     ],
-     "marine-le-pen": [
-      -0.13520672128758449,
-      -0.75
+     "francois-fillon": [
+      -0.10088179514027118,
+      -1.1666666666666667
      ],
      "emmanuel-macron": [
       -0.15829332482130098,
       2.1666666666666665
+     ],
+     "philippe-poutou": [
+      -0.005276444160710048,
+      0.16666666666666666
+     ],
+     "benoit-hamon": [
+      0.575533857288546,
+      0.6666666666666666
      ]
     }
    },
@@ -745,41 +804,41 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0014558733513488908,
-      0.08333333333333333
-     ],
-     "francois-fillon": [
-      -0.12280495724693807,
-      -1.5
-     ],
-     "philippe-poutou": [
-      -0.0021838100270233918,
-      0.16666666666666666
-     ],
-     "jacques-cheminade": [
-      -0.001514638518543318,
-      -0.08333333333333333
+     "jean-luc-melenchon": [
+      -0.06879115862380658,
+      0.25
      ],
      "nicolas-dupont-aignan": [
       -0.0168156165524862,
       -0.08333333333333333
      ],
-     "benoit-hamon": [
-      -0.084587646900383,
-      0.6666666666666666
-     ],
-     "jean-luc-melenchon": [
-      -0.06879115862380658,
-      0.25
-     ],
      "marine-le-pen": [
       -0.1645892165591789,
       -0.5833333333333334
      ],
+     "nathalie-arthaud": [
+      -0.0014558733513488908,
+      0.08333333333333333
+     ],
+     "jacques-cheminade": [
+      -0.001514638518543318,
+      -0.08333333333333333
+     ],
+     "francois-fillon": [
+      -0.12280495724693807,
+      -1.5
+     ],
      "emmanuel-macron": [
       0.46274291777971044,
       2.4166666666666665
+     ],
+     "philippe-poutou": [
+      -0.0021838100270233918,
+      0.16666666666666666
+     ],
+     "benoit-hamon": [
+      -0.084587646900383,
+      0.6666666666666666
      ]
     }
    },
@@ -788,41 +847,41 @@
     "type": "context:institutional",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.0003554023677944107,
-      0.1
-     ],
-     "francois-fillon": [
-      -0.1029499720078384,
-      -1.6
-     ],
-     "philippe-poutou": [
-      0.0005686437884711015,
-      -0.1
-     ],
-     "jacques-cheminade": [
-      -0.003301913176876753,
-      -0.1
+     "jean-luc-melenchon": [
+      0.006313779620523263,
+      0.0
      ],
      "nicolas-dupont-aignan": [
       0.0019902532596489664,
       -0.1
      ],
-     "benoit-hamon": [
-      0.009524783456896557,
-      1.0
-     ],
-     "jean-luc-melenchon": [
-      0.006313779620523263,
-      0.0
-     ],
      "marine-le-pen": [
       0.23401192405401972,
       -0.2
      ],
+     "nathalie-arthaud": [
+      0.0003554023677944107,
+      0.1
+     ],
+     "jacques-cheminade": [
+      -0.003301913176876753,
+      -0.1
+     ],
+     "francois-fillon": [
+      -0.1029499720078384,
+      -1.6
+     ],
      "emmanuel-macron": [
       -0.1465129013626303,
       2.4
+     ],
+     "philippe-poutou": [
+      0.0005686437884711015,
+      -0.1
+     ],
+     "benoit-hamon": [
+      0.009524783456896557,
+      1.0
      ]
     }
    },
@@ -831,41 +890,41 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.003417865277847043,
-      0.1
-     ],
-     "francois-fillon": [
-      -0.45415521812234516,
-      -1.6
-     ],
-     "philippe-poutou": [
-      -0.0054685844445553355,
-      -0.1
-     ],
-     "jacques-cheminade": [
-      -0.0016856189377117553,
-      -0.1
+     "jean-luc-melenchon": [
+      -0.11972288312725787,
+      0.0
      ],
      "nicolas-dupont-aignan": [
       -0.019140045555943175,
       -0.1
      ],
-     "benoit-hamon": [
-      -0.09159878944629973,
-      1.0
-     ],
-     "jean-luc-melenchon": [
-      -0.11972288312725787,
-      0.0
-     ],
      "marine-le-pen": [
       0.8961218873141163,
       -0.2
      ],
+     "nathalie-arthaud": [
+      -0.003417865277847043,
+      0.1
+     ],
+     "jacques-cheminade": [
+      -0.0016856189377117553,
+      -0.1
+     ],
+     "francois-fillon": [
+      -0.45415521812234516,
+      -1.6
+     ],
      "emmanuel-macron": [
       -0.20093288240216012,
       2.4
+     ],
+     "philippe-poutou": [
+      -0.0054685844445553355,
+      -0.1
+     ],
+     "benoit-hamon": [
+      -0.09159878944629973,
+      1.0
      ]
     }
    },
@@ -874,33 +933,17 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.003551272309264053,
-      0.5
-     ],
-     "francois-fillon": [
-      -0.41874414079322975,
-      -1.0
-     ],
-     "philippe-poutou": [
-      -0.003551272309264053,
+     "jean-luc-melenchon": [
+      -0.12383011868826443,
       0.0
      ],
-     "jacques-cheminade": [
+     "francois-asselineau": [
       0.0,
-      0.0
+      0.5
      ],
      "nicolas-dupont-aignan": [
       -0.024858906164848538,
       1.5
-     ],
-     "benoit-hamon": [
-      -0.0958843523501276,
-      -2.0
-     ],
-     "jean-luc-melenchon": [
-      -0.12383011868826443,
-      0.0
      ],
      "marine-le-pen": [
       0.8990200869125999,
@@ -910,13 +953,29 @@
       -0.22860002429759163,
       0.0
      ],
+     "nathalie-arthaud": [
+      -0.003551272309264053,
+      0.5
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.0
+     ],
+     "francois-fillon": [
+      -0.41874414079322975,
+      -1.0
+     ],
      "jean-lassalle": [
       0.0,
       1.0
      ],
-     "francois-asselineau": [
-      0.0,
-      0.5
+     "philippe-poutou": [
+      -0.003551272309264053,
+      0.0
+     ],
+     "benoit-hamon": [
+      -0.0958843523501276,
+      -2.0
      ]
     }
    },
@@ -925,33 +984,17 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.005929982800636169,
-      0.0
+     "jean-luc-melenchon": [
+      -0.12398404788724626,
+      1.6666666666666667
      ],
-     "francois-fillon": [
-      -0.4378621646413663,
-      -1.5
-     ],
-     "philippe-poutou": [
-      -0.0011859965601272449,
-      0.5
-     ],
-     "jacques-cheminade": [
-      0.0,
+     "francois-asselineau": [
+      -0.0023719931202544897,
       0.0
      ],
      "nicolas-dupont-aignan": [
       -0.022533934642417375,
       1.1666666666666667
-     ],
-     "benoit-hamon": [
-      -0.09013573856966595,
-      -1.3333333333333333
-     ],
-     "jean-luc-melenchon": [
-      -0.12398404788724626,
-      1.6666666666666667
      ],
      "marine-le-pen": [
       0.9099531204719895,
@@ -961,13 +1004,29 @@
       -0.22594926225026413,
       0.0
      ],
+     "nathalie-arthaud": [
+      -0.005929982800636169,
+      0.0
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.0
+     ],
+     "francois-fillon": [
+      -0.4378621646413663,
+      -1.5
+     ],
      "jean-lassalle": [
       0.0,
       1.0
      ],
-     "francois-asselineau": [
-      -0.0023719931202544897,
-      0.0
+     "philippe-poutou": [
+      -0.0011859965601272449,
+      0.5
+     ],
+     "benoit-hamon": [
+      -0.09013573856966595,
+      -1.3333333333333333
      ]
     }
    },
@@ -976,33 +1035,17 @@
     "type": "context:institutional",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.0006196215584698406,
+     "jean-luc-melenchon": [
+      0.0072871199138564435,
+      2.1
+     ],
+     "francois-asselineau": [
+      0.0003098107792349203,
       -0.1
-     ],
-     "francois-fillon": [
-      -0.09315016105319174,
-      -0.6
-     ],
-     "philippe-poutou": [
-      0.00023235808442617634,
-      0.4
-     ],
-     "jacques-cheminade": [
-      0.0,
-      0.1
      ],
      "nicolas-dupont-aignan": [
       0.0024784862338793623,
       1.1
-     ],
-     "benoit-hamon": [
-      0.009913944935522778,
-      -1.7
-     ],
-     "jean-luc-melenchon": [
-      0.0072871199138564435,
-      2.1
      ],
      "marine-le-pen": [
       0.23839396088317955,
@@ -1012,13 +1055,29 @@
       -0.1594936298602363,
       -0.3
      ],
+     "nathalie-arthaud": [
+      0.0006196215584698406,
+      -0.1
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.1
+     ],
+     "francois-fillon": [
+      -0.09315016105319174,
+      -0.6
+     ],
      "jean-lassalle": [
       -0.006591511475154077,
       0.8
      ],
-     "francois-asselineau": [
-      0.0003098107792349203,
-      -0.1
+     "philippe-poutou": [
+      0.00023235808442617634,
+      0.4
+     ],
+     "benoit-hamon": [
+      0.009913944935522778,
+      -1.7
      ]
     }
    },
@@ -1027,33 +1086,17 @@
     "type": "context:justice",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0003950947229170998,
+     "jean-luc-melenchon": [
+      0.03181232535048295,
+      2.1
+     ],
+     "francois-asselineau": [
+      -0.0001975473614585499,
       -0.1
-     ],
-     "francois-fillon": [
-      -0.00283346492265224,
-      -0.6
-     ],
-     "philippe-poutou": [
-      -0.00014816052109389855,
-      0.4
-     ],
-     "jacques-cheminade": [
-      0.0,
-      0.1
      ],
      "nicolas-dupont-aignan": [
       -0.0015803788916683992,
       1.1
-     ],
-     "benoit-hamon": [
-      -0.006321515566673597,
-      -1.7
-     ],
-     "jean-luc-melenchon": [
-      0.03181232535048295,
-      2.1
      ],
      "marine-le-pen": [
       0.010245698074850651,
@@ -1063,13 +1106,29 @@
       -0.03020269035863521,
       -0.3
      ],
+     "nathalie-arthaud": [
+      -0.0003950947229170998,
+      -0.1
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.1
+     ],
+     "francois-fillon": [
+      -0.00283346492265224,
+      -0.6
+     ],
      "jean-lassalle": [
       -0.00037917108022933466,
       0.8
      ],
-     "francois-asselineau": [
-      -0.0001975473614585499,
-      -0.1
+     "philippe-poutou": [
+      -0.00014816052109389855,
+      0.4
+     ],
+     "benoit-hamon": [
+      -0.006321515566673597,
+      -1.7
      ]
     }
    },
@@ -1080,33 +1139,17 @@
      "marine-le-pen"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.005135508944001721,
-      -0.25
+     "jean-luc-melenchon": [
+      -0.0890154883626959,
+      1.75
      ],
-     "francois-fillon": [
-      -0.2282330734359519,
-      0.0
-     ],
-     "philippe-poutou": [
-      -0.003423672629334462,
-      0.125
-     ],
-     "jacques-cheminade": [
-      0.0,
-      0.125
+     "francois-asselineau": [
+      -0.004657817825223454,
+      0.25
      ],
      "nicolas-dupont-aignan": [
       -0.05434120796094,
       -0.375
-     ],
-     "benoit-hamon": [
-      -0.07874447047469424,
-      -0.875
-     ],
-     "jean-luc-melenchon": [
-      -0.0890154883626959,
-      1.75
      ],
      "marine-le-pen": [
       0.6695336769657168,
@@ -1116,13 +1159,29 @@
       -0.20004063625597013,
       -0.125
      ],
+     "nathalie-arthaud": [
+      -0.005135508944001721,
+      -0.25
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.125
+     ],
+     "francois-fillon": [
+      -0.2282330734359519,
+      0.0
+     ],
      "jean-lassalle": [
       -0.005941801076910003,
       0.125
      ],
-     "francois-asselineau": [
-      -0.004657817825223454,
-      0.25
+     "philippe-poutou": [
+      -0.003423672629334462,
+      0.125
+     ],
+     "benoit-hamon": [
+      -0.07874447047469424,
+      -0.875
      ]
     }
    },
@@ -1133,49 +1192,49 @@
      "marine-le-pen"
     ],
     "cells": {
+     "jean-luc-melenchon": [
+      0.2287481044741959,
+      1.75
+     ],
+     "francois-asselineau": [
+      0.006824227619276146,
+      0.25
+     ],
+     "nicolas-dupont-aignan": [
+      0.07961598889155574,
+      -0.375
+     ],
+     "marine-le-pen": [
+      -1.3139325858129496,
+      -0.75
+     ],
+     "emmanuel-macron": [
+      0.42731547029662664,
+      -0.125
+     ],
      "nathalie-arthaud": [
-      -0.0033886935831715093,
+      0.013197006027357294,
       -0.25
-     ],
-     "francois-fillon": [
-      -0.25518698883651325,
-      0.0
-     ],
-     "philippe-poutou": [
-      -0.002259129055447784,
-      0.125
      ],
      "jacques-cheminade": [
       0.0,
       0.125
      ],
-     "nicolas-dupont-aignan": [
-      -0.060758806865835346,
-      -0.375
-     ],
-     "benoit-hamon": [
-      -0.051959968275296475,
-      -0.875
-     ],
-     "jean-luc-melenchon": [
-      -0.05873735544164127,
-      1.75
-     ],
-     "marine-le-pen": [
-      0.6228556123585278,
-      -0.75
-     ],
-     "emmanuel-macron": [
-      -0.18000994259131886,
-      -0.125
+     "francois-fillon": [
+      0.33438715334452596,
+      0.0
      ],
      "jean-lassalle": [
-      -0.005346829977959877,
+      0.012692538721681856,
       0.125
      ],
-     "francois-asselineau": [
-      -0.005207897731357269,
-      0.25
+     "philippe-poutou": [
+      0.00879800401823816,
+      0.125
+     ],
+     "benoit-hamon": [
+      0.202354092419478,
+      -0.875
      ]
     }
    },
@@ -1186,33 +1245,17 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0018198416891862523,
-      0.0
+     "jean-luc-melenchon": [
+      -0.08331373655549612,
+      2.125
      ],
-     "francois-fillon": [
-      -0.11159454621194698,
-      -0.125
-     ],
-     "philippe-poutou": [
-      -0.0018198416891862523,
-      0.5
-     ],
-     "jacques-cheminade": [
-      0.0,
-      0.0
+     "francois-asselineau": [
+      -0.0015286924138623315,
+      0.25
      ],
      "nicolas-dupont-aignan": [
       -0.02522342482872908,
       -0.625
-     ],
-     "benoit-hamon": [
-      -0.07031985103766836,
-      -1.75
-     ],
-     "jean-luc-melenchon": [
-      -0.08331373655549612,
-      2.125
      ],
      "marine-le-pen": [
       -0.15286924138623093,
@@ -1222,13 +1265,29 @@
       0.46666483803483416,
       0.0
      ],
+     "nathalie-arthaud": [
+      -0.0018198416891862523,
+      0.0
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.0
+     ],
+     "francois-fillon": [
+      -0.11159454621194698,
+      -0.125
+     ],
      "jean-lassalle": [
       -0.01817566222251965,
       -0.25
      ],
-     "francois-asselineau": [
-      -0.0015286924138623315,
-      0.25
+     "philippe-poutou": [
+      -0.0018198416891862523,
+      0.5
+     ],
+     "benoit-hamon": [
+      -0.07031985103766836,
+      -1.75
      ]
     }
    },
@@ -1237,33 +1296,17 @@
     "type": "context:institutional",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.0004713378830247805,
-      0.2
+     "jean-luc-melenchon": [
+      0.015319604318248636,
+      2.0
      ],
-     "francois-fillon": [
-      -0.083379255919656,
-      0.6
-     ],
-     "philippe-poutou": [
-      0.000942675766049561,
-      0.7
-     ],
-     "jacques-cheminade": [
-      -0.0032567350688867264,
-      -0.1
+     "francois-asselineau": [
+      0.0007070068245371708,
+      -0.2
      ],
      "nicolas-dupont-aignan": [
       0.004949047771759751,
       -0.4
-     ],
-     "benoit-hamon": [
-      0.011901281546377263,
-      -0.8
-     ],
-     "jean-luc-melenchon": [
-      0.015319604318248636,
-      2.0
      ],
      "marine-le-pen": [
       0.23037677540937196,
@@ -1273,13 +1316,29 @@
       -0.1487211229108425,
       -1.3
      ],
+     "nathalie-arthaud": [
+      0.0004713378830247805,
+      0.2
+     ],
+     "jacques-cheminade": [
+      -0.0032567350688867264,
+      -0.1
+     ],
+     "francois-fillon": [
+      -0.083379255919656,
+      0.6
+     ],
      "jean-lassalle": [
       -0.029310615619980607,
       -0.2
      ],
-     "francois-asselineau": [
-      0.0007070068245371708,
-      -0.2
+     "philippe-poutou": [
+      0.000942675766049561,
+      0.7
+     ],
+     "benoit-hamon": [
+      0.011901281546377263,
+      -0.8
      ]
     }
    },
@@ -1288,33 +1347,17 @@
     "type": "context:social",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      0.04294574974209736,
-      0.2
+     "jean-luc-melenchon": [
+      0.3921511993769933,
+      2.0
      ],
-     "francois-fillon": [
-      -0.18083555704626875,
-      0.6
-     ],
-     "philippe-poutou": [
-      0.08589149948419472,
-      0.7
-     ],
-     "jacques-cheminade": [
-      -0.0015128646010708069,
-      -0.1
+     "francois-asselineau": [
+      -0.002103452234433534,
+      -0.2
      ],
      "nicolas-dupont-aignan": [
       -0.014724165641035292,
       -0.4
-     ],
-     "benoit-hamon": [
-      -0.03540811261296284,
-      -0.8
-     ],
-     "jean-luc-melenchon": [
-      0.3921511993769933,
-      2.0
      ],
      "marine-le-pen": [
       -0.15899304821032345,
@@ -1324,13 +1367,29 @@
       -0.11379546684756292,
       -1.3
      ],
+     "nathalie-arthaud": [
+      0.04294574974209736,
+      0.2
+     ],
+     "jacques-cheminade": [
+      -0.0015128646010708069,
+      -0.1
+     ],
+     "francois-fillon": [
+      -0.18083555704626875,
+      0.6
+     ],
      "jean-lassalle": [
       -0.013615781409637373,
       -0.2
      ],
-     "francois-asselineau": [
-      -0.002103452234433534,
-      -0.2
+     "philippe-poutou": [
+      0.08589149948419472,
+      0.7
+     ],
+     "benoit-hamon": [
+      -0.03540811261296284,
+      -0.8
      ]
     }
    },
@@ -1339,33 +1398,17 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.004151750539692967,
-      -0.21428571428571427
+     "jean-luc-melenchon": [
+      -0.1605252622034321,
+      1.8571428571428572
      ],
-     "francois-fillon": [
-      -0.3983028902220056,
-      0.8571428571428571
-     ],
-     "philippe-poutou": [
-      -0.008303501079385933,
-      0.2857142857142857
-     ],
-     "jacques-cheminade": [
-      0.0,
-      0.07142857142857142
+     "francois-asselineau": [
+      -0.002491050323815802,
+      0.42857142857142855
      ],
      "nicolas-dupont-aignan": [
       -0.022004277860372845,
       -0.2857142857142857
-     ],
-     "benoit-hamon": [
-      -0.053972757016005346,
-      -1.0714285714285714
-     ],
-     "jean-luc-melenchon": [
-      -0.1605252622034321,
-      1.8571428571428572
      ],
      "marine-le-pen": [
       0.8464485249493627,
@@ -1375,13 +1418,29 @@
       -0.18424878050985072,
       -0.9285714285714286
      ],
+     "nathalie-arthaud": [
+      -0.004151750539692967,
+      -0.21428571428571427
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.07142857142857142
+     ],
+     "francois-fillon": [
+      -0.3983028902220056,
+      0.8571428571428571
+     ],
      "jean-lassalle": [
       -0.012448255194788427,
       0.42857142857142855
      ],
-     "francois-asselineau": [
-      -0.002491050323815802,
-      0.42857142857142855
+     "philippe-poutou": [
+      -0.008303501079385933,
+      0.2857142857142857
+     ],
+     "benoit-hamon": [
+      -0.053972757016005346,
+      -1.0714285714285714
      ]
     }
    },
@@ -1390,33 +1449,17 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.002884074818775173,
-      -0.25
-     ],
-     "francois-fillon": [
-      -0.4033666175538144,
-      -0.08333333333333333
-     ],
-     "philippe-poutou": [
-      -0.008240213767929605,
-      -0.16666666666666666
-     ],
-     "jacques-cheminade": [
-      0.0,
+     "jean-luc-melenchon": [
+      -0.1630122538256913,
       0.0
+     ],
+     "francois-asselineau": [
+      -0.0041201068839648025,
+      0.08333333333333333
      ],
      "nicolas-dupont-aignan": [
       -0.01771645960104795,
       0.5
-     ],
-     "benoit-hamon": [
-      -0.03872900470926588,
-      -0.3333333333333333
-     ],
-     "jean-luc-melenchon": [
-      -0.1630122538256913,
-      0.0
      ],
      "marine-le-pen": [
       0.8138900534354576,
@@ -1426,13 +1469,29 @@
       -0.15834037129766898,
       0.5833333333333334
      ],
+     "nathalie-arthaud": [
+      -0.002884074818775173,
+      -0.25
+     ],
+     "jacques-cheminade": [
+      0.0,
+      0.0
+     ],
+     "francois-fillon": [
+      -0.4033666175538144,
+      -0.08333333333333333
+     ],
      "jean-lassalle": [
       -0.017480950977302845,
       -0.16666666666666666
      ],
-     "francois-asselineau": [
-      -0.0041201068839648025,
-      0.08333333333333333
+     "philippe-poutou": [
+      -0.008240213767929605,
+      -0.16666666666666666
+     ],
+     "benoit-hamon": [
+      -0.03872900470926588,
+      -0.3333333333333333
      ]
     }
    },
@@ -1443,49 +1502,49 @@
      "marine-le-pen"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0037665392103528594,
-      -0.25
+     "jean-luc-melenchon": [
+      0.3211369199810754,
+      0.0
      ],
-     "francois-fillon": [
-      -0.3124125449610915,
-      -0.08333333333333333
+     "francois-asselineau": [
+      0.01259213583479002,
+      0.08333333333333333
      ],
-     "philippe-poutou": [
-      -0.010761540601008646,
+     "nicolas-dupont-aignan": [
+      0.054146184089596705,
+      0.5
+     ],
+     "marine-le-pen": [
+      -1.2650469768902362,
       -0.16666666666666666
+     ],
+     "emmanuel-macron": [
+      0.38928462510790496,
+      0.5833333333333334
+     ],
+     "nathalie-arthaud": [
+      0.009902900616156618,
+      -0.25
      ],
      "jacques-cheminade": [
       0.0,
       0.0
      ],
-     "nicolas-dupont-aignan": [
-      -0.05692262471748766,
-      0.5
-     ],
-     "benoit-hamon": [
-      -0.05057924082473875,
-      -0.3333333333333333
-     ],
-     "jean-luc-melenchon": [
-      -0.12214348582144297,
-      0.0
-     ],
-     "marine-le-pen": [
-      0.7763617203134281,
-      -0.16666666666666666
-     ],
-     "emmanuel-macron": [
-      -0.1966692181866243,
-      0.5833333333333334
+     "francois-fillon": [
+      0.2971744057010426,
+      -0.08333333333333333
      ],
      "jean-lassalle": [
-      -0.009868706288934437,
+      0.019533995525127912,
       -0.16666666666666666
      ],
-     "francois-asselineau": [
-      -0.013237819701741316,
-      0.08333333333333333
+     "philippe-poutou": [
+      0.02829400176044694,
+      -0.16666666666666666
+     ],
+     "benoit-hamon": [
+      0.132981808274101,
+      -0.3333333333333333
      ]
     }
    }
@@ -1498,52 +1557,52 @@
      "anne-hidalgo"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.005346829977959877,
-      -0.75
-     ],
-     "eric-zemmour": [
-      -0.06099648449708894,
-      2.0500000000000007
-     ],
-     "valerie-pecresse": [
-      -0.11050115287783946,
-      2.0500000000000007
-     ],
-     "philippe-poutou": [
-      -0.005346829977959877,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.010166080749514528,
-      -0.25
-     ],
-     "fabien-roussel": [
-      -0.03124738638814417,
-      0.25
-     ],
      "yannick-jadot": [
-      -0.09027022734352741,
+      -0.014828864441756018,
       0.75
      ],
      "jean-luc-melenchon": [
-      -0.07129106637279747,
+      0.005045852771639048,
       0.25
      ],
-     "marine-le-pen": [
-      -0.07906951694067388,
-      -3.45
-     ],
      "anne-hidalgo": [
-      0.7993233065916856,
+      0.004823723660530632,
       -0.75
      ],
+     "nicolas-dupont-aignan": [
+      0.003799014407296575,
+      -0.25
+     ],
+     "eric-zemmour": [
+      0.02279408644377945,
+      2.0500000000000007
+     ],
+     "marine-le-pen": [
+      0.029547889834528718,
+      -3.45
+     ],
      "emmanuel-macron": [
-      -0.33330545480687235,
+      -0.05475273024648786,
       0.5500000000000007
      ],
+     "nathalie-arthaud": [
+      0.00037843895787270654,
+      -0.75
+     ],
+     "valerie-pecresse": [
+      0.007821071796037415,
+      2.0500000000000007
+     ],
+     "fabien-roussel": [
+      -0.0051330684606076815,
+      0.25
+     ],
      "jean-lassalle": [
-      -0.001782276659319959,
+      0.0001261463192909762,
+      0.0
+     ],
+     "philippe-poutou": [
+      0.00037843895787270654,
       0.0
      ]
     }
@@ -1555,30 +1614,6 @@
      "valerie-pecresse"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.004279590786668175,
-      -0.375
-     ],
-     "eric-zemmour": [
-      -0.11091362010232153,
-      1.1500000000000004
-     ],
-     "valerie-pecresse": [
-      0.6473848524480665,
-      1.7750000000000004
-     ],
-     "philippe-poutou": [
-      -0.006847345258668924,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.024841695067858494,
-      -0.125
-     ],
-     "fabien-roussel": [
-      -0.014550608674671839,
-      0.125
-     ],
      "yannick-jadot": [
       -0.04951500897425021,
       0.75
@@ -1587,20 +1622,44 @@
       -0.07018528890135833,
       0.25
      ],
-     "marine-le-pen": [
-      -0.13270022405098914,
-      -2.35
-     ],
      "anne-hidalgo": [
       -0.035650806461459794,
       -0.5
+     ],
+     "nicolas-dupont-aignan": [
+      -0.024841695067858494,
+      -0.125
+     ],
+     "eric-zemmour": [
+      -0.11091362010232153,
+      1.1500000000000004
+     ],
+     "marine-le-pen": [
+      -0.13270022405098914,
+      -2.35
      ],
      "emmanuel-macron": [
       -0.1901376344611201,
       -0.22499999999999964
      ],
+     "nathalie-arthaud": [
+      -0.004279590786668175,
+      -0.375
+     ],
+     "valerie-pecresse": [
+      0.6473848524480665,
+      1.7750000000000004
+     ],
+     "fabien-roussel": [
+      -0.014550608674671839,
+      0.125
+     ],
      "jean-lassalle": [
       -0.007763029708705682,
+      0.0
+     ],
+     "philippe-poutou": [
+      -0.006847345258668924,
       0.0
      ]
     }
@@ -1612,53 +1671,53 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.002259129055447784,
-      0.0
-     ],
-     "eric-zemmour": [
-      -0.06626778562646862,
-      -1.1666666666666667
-     ],
-     "valerie-pecresse": [
-      -0.11168933731738306,
-      0.0
-     ],
-     "philippe-poutou": [
-      -0.004518258110895568,
-      0.16666666666666666
-     ],
-     "nicolas-dupont-aignan": [
-      -0.013070028835012959,
-      0.16666666666666666
-     ],
-     "fabien-roussel": [
-      -0.01782276659319937,
-      -0.16666666666666666
-     ],
      "yannick-jadot": [
-      -0.04277463982367902,
+      0.0991997337616386,
       0.16666666666666666
      ],
      "jean-luc-melenchon": [
-      -0.0760438041309861,
+      0.1763550822429103,
       0.16666666666666666
      ],
+     "anne-hidalgo": [
+      0.14595185766604946,
+      0.0
+     ],
+     "nicolas-dupont-aignan": [
+      0.030311029760500485,
+      0.16666666666666666
+     ],
+     "eric-zemmour": [
+      0.259951053458769,
+      -1.1666666666666667
+     ],
      "marine-le-pen": [
-      -0.1105011528778359,
+      0.25626597888422964,
       0.5
      ],
-     "anne-hidalgo": [
-      -0.04629242427873148,
+     "emmanuel-macron": [
+      -1.324165759946922,
       0.0
      ],
-     "emmanuel-macron": [
-      0.5004978115053724,
+     "nathalie-arthaud": [
+      0.008861967731549014,
       0.0
+     ],
+     "valerie-pecresse": [
+      0.2590215270442773,
+      0.0
+     ],
+     "fabien-roussel": [
+      0.0413332224006826,
+      -0.16666666666666666
      ],
      "jean-lassalle": [
-      -0.00925848485574643,
+      0.029190371533209802,
       0.0
+     ],
+     "philippe-poutou": [
+      0.01772393546309803,
+      0.16666666666666666
      ]
     }
    },
@@ -1669,53 +1728,53 @@
      "valerie-pecresse"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.002259129055447673,
-      0.0
-     ],
-     "eric-zemmour": [
-      -0.10456023068010367,
-      -1.1666666666666667
-     ],
-     "valerie-pecresse": [
-      0.5536853753027806,
-      -0.6666666666666666
-     ],
-     "philippe-poutou": [
-      -0.004518258110895346,
-      0.16666666666666666
-     ],
-     "nicolas-dupont-aignan": [
-      -0.025460833353302847,
-      0.16666666666666666
-     ],
-     "fabien-roussel": [
-      -0.011295645277238808,
-      -0.5
-     ],
      "yannick-jadot": [
-      -0.04277463982367902,
+      0.05707434894010621,
       0.5
      ],
      "jean-luc-melenchon": [
-      -0.04819475318288369,
+      0.1152795645229805,
       0.16666666666666666
      ],
-     "marine-le-pen": [
-      -0.11050115287783946,
-      0.5
-     ],
      "anne-hidalgo": [
-      -0.023763688790932935,
+      0.031707971633391896,
       0.0
      ],
+     "nicolas-dupont-aignan": [
+      0.07034865796631307,
+      0.16666666666666666
+     ],
+     "eric-zemmour": [
+      0.1395150751869263,
+      -1.1666666666666667
+     ],
+     "marine-le-pen": [
+      0.14744206809527327,
+      0.5
+     ],
      "emmanuel-macron": [
-      -0.17109855929471607,
+      0.22829739576042485,
       0.3333333333333333
      ],
+     "nathalie-arthaud": [
+      0.005403729587014849,
+      0.0
+     ],
+     "valerie-pecresse": [
+      -0.8584762489711064,
+      -0.6666666666666666
+     ],
+     "fabien-roussel": [
+      0.027018647935074025,
+      -0.5
+     ],
      "jean-lassalle": [
-      -0.009258484855746318,
+      0.02558133016956854,
       0.3333333333333333
+     ],
+     "philippe-poutou": [
+      0.010807459174029699,
+      0.16666666666666666
      ]
     }
    },
@@ -1726,30 +1785,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0021838100270231697,
-      0.0
-     ],
-     "eric-zemmour": [
-      0.5678194610497656,
-      0.25
-     ],
-     "valerie-pecresse": [
-      -0.09477892965946566,
-      -1.0
-     ],
-     "philippe-poutou": [
-      -0.0036396833783722826,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.03635132444503952,
-      0.25
-     ],
-     "fabien-roussel": [
-      -0.007279366756744565,
-      -0.5
-     ],
      "yannick-jadot": [
       -0.016742543540512855,
       0.5
@@ -1758,21 +1793,45 @@
       -0.031301277054001986,
       0.0
      ],
-     "marine-le-pen": [
-      -0.2908105955603162,
-      -0.25
-     ],
      "anne-hidalgo": [
       -0.008735240108092679,
       0.0
+     ],
+     "nicolas-dupont-aignan": [
+      -0.03635132444503952,
+      0.25
+     ],
+     "eric-zemmour": [
+      0.5678194610497656,
+      0.25
+     ],
+     "marine-le-pen": [
+      -0.2908105955603162,
+      -0.25
      ],
      "emmanuel-macron": [
       -0.06988192086474143,
       -0.25
      ],
+     "nathalie-arthaud": [
+      -0.0021838100270231697,
+      0.0
+     ],
+     "valerie-pecresse": [
+      -0.09477892965946566,
+      -1.0
+     ],
+     "fabien-roussel": [
+      -0.007279366756744565,
+      -0.5
+     ],
      "jean-lassalle": [
       -0.006114769655449326,
       0.5
+     ],
+     "philippe-poutou": [
+      -0.0036396833783722826,
+      0.0
      ]
     }
    },
@@ -1783,53 +1842,53 @@
      "anne-hidalgo"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0042294455524005126,
-      0.0
-     ],
-     "eric-zemmour": [
-      -0.0887827099583216,
-      -0.5
-     ],
-     "valerie-pecresse": [
-      -0.12688336657201482,
-      -0.25
-     ],
-     "philippe-poutou": [
-      -0.006344168328600741,
-      0.5
-     ],
-     "nicolas-dupont-aignan": [
-      -0.012913848721210153,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.031770767284178936,
-      0.0
-     ],
      "yannick-jadot": [
-      -0.079426918210447,
+      -0.025671558345421452,
       0.0
      ],
      "jean-luc-melenchon": [
-      -0.09093307937660988,
-      0.0
-     ],
-     "marine-le-pen": [
-      -0.10169655867953153,
+      -0.01700456549320961,
       0.0
      ],
      "anne-hidalgo": [
-      0.9366603071087849,
+      0.2253283614492494,
       -0.25
      ],
+     "nicolas-dupont-aignan": [
+      -0.0013073117781408072,
+      0.0
+     ],
+     "eric-zemmour": [
+      -0.008987768474719715,
+      -0.5
+     ],
+     "marine-le-pen": [
+      -0.010295080252859634,
+      0.0
+     ],
      "emmanuel-macron": [
-      -0.3852205533206714,
+      -0.12450705797529338,
       -0.75
      ],
+     "nathalie-arthaud": [
+      -0.0007909100229400168,
+      0.0
+     ],
+     "valerie-pecresse": [
+      -0.023727300688204167,
+      -0.25
+     ],
+     "fabien-roussel": [
+      -0.010268623338168137,
+      0.0
+     ],
      "jean-lassalle": [
-      -0.008458891104801025,
+      -0.0015818200458800336,
       0.25
+     ],
+     "philippe-poutou": [
+      -0.001186365034410053,
+      0.5
      ]
     }
    },
@@ -1840,30 +1899,6 @@
      "jean-luc-melenchon"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.006210423766964623,
-      0.0
-     ],
-     "eric-zemmour": [
-      -0.0958628336213696,
-      -1.2999999999999998
-     ],
-     "valerie-pecresse": [
-      -0.10099834256536688,
-      0.4500000000000002
-     ],
-     "philippe-poutou": [
-      -0.012420847533929247,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.013694690517338293,
-      -0.25
-     ],
-     "fabien-roussel": [
-      -0.024841695067858494,
-      0.0
-     ],
      "yannick-jadot": [
       -0.06520944955312835,
       0.0
@@ -1872,21 +1907,45 @@
       0.6404512811301402,
       0.9500000000000002
      ],
-     "marine-le-pen": [
-      -0.10442201519470196,
-      0.7000000000000002
-     ],
      "anne-hidalgo": [
       -0.021786603948670713,
       -0.25
+     ],
+     "nicolas-dupont-aignan": [
+      -0.013694690517338293,
+      -0.25
+     ],
+     "eric-zemmour": [
+      -0.0958628336213696,
+      -1.2999999999999998
+     ],
+     "marine-le-pen": [
+      -0.10442201519470196,
+      0.7000000000000002
      ],
      "emmanuel-macron": [
       -0.18815703410214724,
       -0.5500000000000007
      ],
+     "nathalie-arthaud": [
+      -0.006210423766964623,
+      0.0
+     ],
+     "valerie-pecresse": [
+      -0.10099834256536688,
+      0.4500000000000002
+     ],
+     "fabien-roussel": [
+      -0.024841695067858494,
+      0.0
+     ],
      "jean-lassalle": [
       -0.006847345258669146,
       0.5
+     ],
+     "philippe-poutou": [
+      -0.012420847533929247,
+      0.0
      ]
     }
    },
@@ -1897,30 +1956,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      0.009120051996034495,
-      0.0
-     ],
-     "eric-zemmour": [
-      -1.7209625624696319,
-      -1.2999999999999998
-     ],
-     "valerie-pecresse": [
-      0.29682160599161733,
-      0.20000000000000018
-     ],
-     "philippe-poutou": [
-      0.01824010399206899,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      0.06603277682661535,
-      -0.5
-     ],
-     "fabien-roussel": [
-      0.03648020798413798,
-      0.0
-     ],
      "yannick-jadot": [
       0.09576054595836236,
       0.0
@@ -1929,21 +1964,45 @@
       0.19152109191672473,
       0.9500000000000002
      ],
-     "marine-le-pen": [
-      0.5034999233029431,
-      1.2000000000000002
-     ],
      "anne-hidalgo": [
       0.050160285978189556,
       -0.25
+     ],
+     "nicolas-dupont-aignan": [
+      0.06603277682661535,
+      -0.5
+     ],
+     "eric-zemmour": [
+      -1.7209625624696319,
+      -1.2999999999999998
+     ],
+     "marine-le-pen": [
+      0.5034999233029431,
+      1.2000000000000002
      ],
      "emmanuel-macron": [
       0.4332024698116399,
       -0.3000000000000007
      ],
+     "nathalie-arthaud": [
+      0.009120051996034495,
+      0.0
+     ],
+     "valerie-pecresse": [
+      0.29682160599161733,
+      0.20000000000000018
+     ],
+     "fabien-roussel": [
+      0.03648020798413798,
+      0.0
+     ],
      "jean-lassalle": [
       0.02012349871129593,
       0.5
+     ],
+     "philippe-poutou": [
+      0.01824010399206899,
+      0.0
      ]
     }
    },
@@ -1954,30 +2013,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0009705822342325754,
-      -0.16666666666666666
-     ],
-     "eric-zemmour": [
-      0.5635489330790708,
-      0.19999999999999987
-     ],
-     "valerie-pecresse": [
-      -0.09681718621128432,
-      0.36666666666666653
-     ],
-     "philippe-poutou": [
-      -0.0029117467026977817,
-      -0.16666666666666666
-     ],
-     "nicolas-dupont-aignan": [
-      -0.030292770370866196,
-      -0.16666666666666666
-     ],
-     "fabien-roussel": [
-      -0.006308784522512045,
-      0.5
-     ],
      "yannick-jadot": [
       -0.015044024630605612,
       -0.16666666666666666
@@ -1986,21 +2021,45 @@
       -0.03057334037832682,
       0.36666666666666653
      ],
-     "marine-le-pen": [
-      -0.29686914963448885,
-      -0.13333333333333344
-     ],
      "anne-hidalgo": [
       -0.006794075639628083,
       0.5
+     ],
+     "nicolas-dupont-aignan": [
+      -0.030292770370866196,
+      -0.16666666666666666
+     ],
+     "eric-zemmour": [
+      0.5635489330790708,
+      0.19999999999999987
+     ],
+     "marine-le-pen": [
+      -0.29686914963448885,
+      -0.13333333333333344
      ],
      "emmanuel-macron": [
       -0.07085250309897972,
       -0.29999999999999954
      ],
+     "nathalie-arthaud": [
+      -0.0009705822342325754,
+      -0.16666666666666666
+     ],
+     "valerie-pecresse": [
+      -0.09681718621128432,
+      0.36666666666666653
+     ],
+     "fabien-roussel": [
+      -0.006308784522512045,
+      0.5
+     ],
      "jean-lassalle": [
       -0.006114769655449437,
       0.0
+     ],
+     "philippe-poutou": [
+      -0.0029117467026977817,
+      -0.16666666666666666
      ]
     }
    },
@@ -2011,53 +2070,53 @@
      "yannick-jadot"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0010573613881001281,
-      0.0
-     ],
-     "eric-zemmour": [
-      -0.08377859357884887,
-      0.6499999999999999
-     ],
-     "valerie-pecresse": [
-      -0.13618814678729407,
-      -0.3500000000000001
-     ],
-     "philippe-poutou": [
-      -0.007401529716700828,
-      -0.375
-     ],
-     "nicolas-dupont-aignan": [
-      -0.010492502085982958,
-      0.25
-     ],
-     "fabien-roussel": [
-      -0.041699132060485145,
-      0.5
-     ],
      "yannick-jadot": [
-      0.8021328337586153,
+      -0.0538661695392042,
       -0.375
      ],
      "jean-luc-melenchon": [
-      -0.16044237478510404,
+      -0.01913970512002372,
       0.3999999999999999
      ],
+     "anne-hidalgo": [
+      -0.0052113058495111275,
+      -0.25
+     ],
+     "nicolas-dupont-aignan": [
+      0.002745945476624989,
+      0.25
+     ],
+     "eric-zemmour": [
+      0.021925318497972413,
+      0.6499999999999999
+     ],
      "marine-le-pen": [
-      -0.10718494438604154,
+      0.028050889176597593,
       0.02499999999999991
      ],
-     "anne-hidalgo": [
-      -0.04368480501574634,
-      -0.25
-     ],
      "emmanuel-macron": [
-      -0.1985724686851995,
+      0.01705054759992919,
       0.5250000000000004
      ],
+     "nathalie-arthaud": [
+      9.079098828498888e-05,
+      0.0
+     ],
+     "valerie-pecresse": [
+      0.011693879291104992,
+      -0.3500000000000001
+     ],
+     "fabien-roussel": [
+      -0.0049744283108967835,
+      0.5
+     ],
      "jean-lassalle": [
-      -0.011630975269101507,
+      0.000998700871134961,
       -0.25
+     ],
+     "philippe-poutou": [
+      0.0006355369179948944,
+      -0.375
      ]
     }
    },
@@ -2069,30 +2128,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0011338070763782515,
-      0.16666666666666666
-     ],
-     "eric-zemmour": [
-      0.494770377093376,
-      0.4000000000000001
-     ],
-     "valerie-pecresse": [
-      -0.2455724402513937,
-      -0.09999999999999994
-     ],
-     "philippe-poutou": [
-      -0.01133807076378246,
-      -0.16666666666666666
-     ],
-     "nicolas-dupont-aignan": [
-      -0.047303797139096826,
-      -0.5833333333333334
-     ],
-     "fabien-roussel": [
-      -0.038549440596860496,
-      0.8333333333333334
-     ],
      "yannick-jadot": [
       -0.07369745996458388,
       -0.25
@@ -2101,21 +2136,45 @@
       -0.14081883888617774,
       -0.18333333333333326
      ],
-     "marine-le-pen": [
-      0.46703698448468955,
-      0.4000000000000001
-     ],
      "anne-hidalgo": [
       -0.03401421229134671,
       -0.08333333333333333
+     ],
+     "nicolas-dupont-aignan": [
+      -0.047303797139096826,
+      -0.5833333333333334
+     ],
+     "eric-zemmour": [
+      0.494770377093376,
+      0.4000000000000001
+     ],
+     "marine-le-pen": [
+      0.46703698448468955,
+      0.4000000000000001
      ],
      "emmanuel-macron": [
       -0.35363747151540537,
       0.2333333333333331
      ],
+     "nathalie-arthaud": [
+      -0.0011338070763782515,
+      0.16666666666666666
+     ],
+     "valerie-pecresse": [
+      -0.2455724402513937,
+      -0.09999999999999994
+     ],
+     "fabien-roussel": [
+      -0.038549440596860496,
+      0.8333333333333334
+     ],
      "jean-lassalle": [
       -0.015741823093037954,
       0.08333333333333333
+     ],
+     "philippe-poutou": [
+      -0.01133807076378246,
+      -0.16666666666666666
      ]
     }
    },
@@ -2126,30 +2185,6 @@
      "fabien-roussel"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0007922401435880022,
-      0.2
-     ],
-     "eric-zemmour": [
-      -0.09586283362136605,
-      0.3
-     ],
-     "valerie-pecresse": [
-      -0.10476438245763653,
-      0.0
-     ],
-     "philippe-poutou": [
-      -0.006337921148704018,
-      -0.1
-     ],
-     "nicolas-dupont-aignan": [
-      -0.013009955991471367,
-      -0.5
-     ],
-     "fabien-roussel": [
-      0.7559611070883716,
-      0.7
-     ],
      "yannick-jadot": [
       -0.06086215291625319,
       -0.2
@@ -2158,20 +2193,44 @@
       -0.13166098385964986,
       -0.1
      ],
-     "marine-le-pen": [
-      -0.11366593129390523,
-      0.1
-     ],
      "anne-hidalgo": [
       -0.028567949328036857,
       0.0
+     ],
+     "nicolas-dupont-aignan": [
+      -0.013009955991471367,
+      -0.5
+     ],
+     "eric-zemmour": [
+      -0.09586283362136605,
+      0.3
+     ],
+     "marine-le-pen": [
+      -0.11366593129390523,
+      0.1
      ],
      "emmanuel-macron": [
       -0.19172211474829481,
       0.4
      ],
+     "nathalie-arthaud": [
+      -0.0007922401435880022,
+      0.2
+     ],
+     "valerie-pecresse": [
+      -0.10476438245763653,
+      0.0
+     ],
+     "fabien-roussel": [
+      0.7559611070883716,
+      0.7
+     ],
      "jean-lassalle": [
       -0.008714641579467886,
+      -0.1
+     ],
+     "philippe-poutou": [
+      -0.006337921148704018,
       -0.1
      ]
     }
@@ -2183,30 +2242,6 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.000582349340539523,
-      0.2
-     ],
-     "eric-zemmour": [
-      -0.04192915251884877,
-      0.0
-     ],
-     "valerie-pecresse": [
-      -0.0929444987628294,
-      -0.4
-     ],
-     "philippe-poutou": [
-      -0.0020382226918884694,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.009172154483173989,
-      -0.1
-     ],
-     "fabien-roussel": [
-      -0.02201317075961784,
-      0.4
-     ],
      "yannick-jadot": [
       -0.02935089434615712,
       0.4
@@ -2215,21 +2250,45 @@
       -0.06359360441667405,
       0.3
      ],
-     "marine-le-pen": [
-      -0.1002822223493709,
-      0.2
-     ],
      "anne-hidalgo": [
       -0.04180402311179554,
       0.0
+     ],
+     "nicolas-dupont-aignan": [
+      -0.009172154483173989,
+      -0.1
+     ],
+     "eric-zemmour": [
+      -0.04192915251884877,
+      0.0
+     ],
+     "marine-le-pen": [
+      -0.1002822223493709,
+      0.2
      ],
      "emmanuel-macron": [
       0.4273386536701693,
       -0.1
      ],
+     "nathalie-arthaud": [
+      -0.000582349340539523,
+      0.2
+     ],
+     "valerie-pecresse": [
+      -0.0929444987628294,
+      -0.4
+     ],
+     "fabien-roussel": [
+      -0.02201317075961784,
+      0.4
+     ],
      "jean-lassalle": [
       -0.02362836088927578,
       -0.3
+     ],
+     "philippe-poutou": [
+      -0.0020382226918884694,
+      0.0
      ]
     }
    },
@@ -2240,53 +2299,53 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.001291384872120993,
-      0.2
-     ],
-     "eric-zemmour": [
-      -0.0916883259205914,
-      0.1
-     ],
-     "valerie-pecresse": [
-      -0.1277292556824925,
-      -0.6
-     ],
-     "philippe-poutou": [
-      -0.005165539488483972,
-      0.1
-     ],
-     "nicolas-dupont-aignan": [
-      -0.013534225767681596,
-      0.1
-     ],
-     "fabien-roussel": [
-      -0.03129789708776398,
-      0.4
-     ],
      "yannick-jadot": [
-      -0.03975678819256423,
+      0.08929104168517288,
       0.1
      ],
      "jean-luc-melenchon": [
-      -0.08205124371657035,
+      0.18428151156301453,
       0.8
      ],
-     "marine-le-pen": [
-      -0.1421093705606573,
-      -0.2
-     ],
      "anne-hidalgo": [
-      -0.03812492074101437,
+      0.09508486702311014,
       -0.1
      ],
-     "emmanuel-macron": [
-      0.5965770274930762,
+     "nicolas-dupont-aignan": [
+      0.030396950360910058,
+      0.1
+     ],
+     "eric-zemmour": [
+      0.29546555495851123,
+      0.1
+     ],
+     "marine-le-pen": [
+      0.31916797878955805,
       -0.2
      ],
+     "emmanuel-macron": [
+      -1.4510875464581972,
+      -0.2
+     ],
+     "nathalie-arthaud": [
+      0.0041614866895564595,
+      0.2
+     ],
+     "valerie-pecresse": [
+      0.28687121903108803,
+      -0.6
+     ],
+     "fabien-roussel": [
+      0.07029294770960348,
+      0.4
+     ],
      "jean-lassalle": [
-      -0.023828075463134146,
+      0.05942804188944373,
       -0.4
+     ],
+     "philippe-poutou": [
+      0.016645946758225838,
+      0.1
      ]
     }
    },
@@ -2297,30 +2356,6 @@
      "valerie-pecresse"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0020542035776007217,
-      0.1
-     ],
-     "eric-zemmour": [
-      -0.1117058602459089,
-      0.4
-     ],
-     "valerie-pecresse": [
-      0.6358952292289892,
-      -0.8
-     ],
-     "philippe-poutou": [
-      -0.005477876206935184,
-      -0.2
-     ],
-     "nicolas-dupont-aignan": [
-      -0.018631271300893593,
-      0.2
-     ],
-     "fabien-roussel": [
-      -0.026019911982942734,
-      0.4
-     ],
      "yannick-jadot": [
       -0.039612007179400166,
       -0.1
@@ -2329,20 +2364,44 @@
       -0.06641924900909046,
       1.2
      ],
-     "marine-le-pen": [
-      -0.13230410397919812,
-      -0.3
-     ],
      "anne-hidalgo": [
       -0.019013763446112275,
       -0.1
+     ],
+     "nicolas-dupont-aignan": [
+      -0.018631271300893593,
+      0.2
+     ],
+     "eric-zemmour": [
+      -0.1117058602459089,
+      0.4
+     ],
+     "marine-le-pen": [
+      -0.13230410397919812,
+      -0.3
      ],
      "emmanuel-macron": [
       -0.1972677957534117,
       -0.4
      ],
+     "nathalie-arthaud": [
+      -0.0020542035776007217,
+      0.1
+     ],
+     "valerie-pecresse": [
+      0.6358952292289892,
+      -0.8
+     ],
+     "fabien-roussel": [
+      -0.026019911982942734,
+      0.4
+     ],
      "jean-lassalle": [
       -0.01738918654750088,
+      -0.2
+     ],
+     "philippe-poutou": [
+      -0.005477876206935184,
       -0.2
      ]
     }
@@ -2354,30 +2413,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0010919050135116959,
-      0.125
-     ],
-     "eric-zemmour": [
-      0.5643616983529469,
-      1.125
-     ],
-     "valerie-pecresse": [
-      -0.09095719862480856,
-      -0.75
-     ],
-     "philippe-poutou": [
-      -0.0010919050135116959,
-      -0.125
-     ],
-     "nicolas-dupont-aignan": [
-      -0.024991535555964672,
-      0.375
-     ],
-     "fabien-roussel": [
-      -0.011283018472954431,
-      0.375
-     ],
      "yannick-jadot": [
       -0.01455873351348913,
       0.0
@@ -2386,20 +2421,44 @@
       -0.032757150405350544,
       0.5
      ],
-     "marine-le-pen": [
-      -0.3021703844493935,
-      -0.625
-     ],
      "anne-hidalgo": [
       -0.007643335094581705,
       -0.375
+     ],
+     "nicolas-dupont-aignan": [
+      -0.024991535555964672,
+      0.375
+     ],
+     "eric-zemmour": [
+      0.5643616983529469,
+      1.125
+     ],
+     "marine-le-pen": [
+      -0.3021703844493935,
+      -0.625
      ],
      "emmanuel-macron": [
       -0.07170176255393557,
       -0.375
      ],
+     "nathalie-arthaud": [
+      -0.0010919050135116959,
+      0.125
+     ],
+     "valerie-pecresse": [
+      -0.09095719862480856,
+      -0.75
+     ],
+     "fabien-roussel": [
+      -0.011283018472954431,
+      0.375
+     ],
      "jean-lassalle": [
       -0.006114769655449326,
+      -0.125
+     ],
+     "philippe-poutou": [
+      -0.0010919050135116959,
       -0.125
      ]
     }
@@ -2409,30 +2468,6 @@
     "type": "context:security",
     "subjects": [],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0026501198160544526,
-      -0.1
-     ],
-     "eric-zemmour": [
-      -0.05678828177259554,
-      -0.6
-     ],
-     "valerie-pecresse": [
-      -0.2576215721564612,
-      -0.6
-     ],
-     "philippe-poutou": [
-      -0.0026501198160544526,
-      0.1
-     ],
-     "nicolas-dupont-aignan": [
-      -0.007193182357862371,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.016279307441476654,
-      -0.5
-     ],
      "yannick-jadot": [
       -0.01930801580268149,
       0.3
@@ -2441,21 +2476,45 @@
       -0.08806836454501088,
       0.0
      ],
-     "marine-le-pen": [
-      0.6167534041649887,
-      0.5
-     ],
      "anne-hidalgo": [
       -0.012444047304791983,
       -0.2
+     ],
+     "nicolas-dupont-aignan": [
+      -0.007193182357862371,
+      0.0
+     ],
+     "eric-zemmour": [
+      -0.05678828177259554,
+      -0.6
+     ],
+     "marine-le-pen": [
+      0.6167534041649887,
+      0.5
      ],
      "emmanuel-macron": [
       -0.13852956614185175,
       1.4
      ],
+     "nathalie-arthaud": [
+      -0.0026501198160544526,
+      -0.1
+     ],
+     "valerie-pecresse": [
+      -0.2576215721564612,
+      -0.6
+     ],
+     "fabien-roussel": [
+      -0.016279307441476654,
+      -0.5
+     ],
      "jean-lassalle": [
       -0.015220827010155258,
       0.6
+     ],
+     "philippe-poutou": [
+      -0.0026501198160544526,
+      0.1
      ]
     }
    },
@@ -2466,30 +2525,6 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.004108407155201443,
-      0.0
-     ],
-     "eric-zemmour": [
-      -0.10202544435416705,
-      -0.5
-     ],
-     "valerie-pecresse": [
-      -0.10457569895361729,
-      -0.5
-     ],
-     "philippe-poutou": [
-      -0.00479314168106848,
-      0.1
-     ],
-     "nicolas-dupont-aignan": [
-      -0.014260322584583873,
-      0.1
-     ],
-     "fabien-roussel": [
-      -0.031689605743519866,
-      -0.2
-     ],
      "yannick-jadot": [
       -0.03961200717939928,
       0.2
@@ -2498,21 +2533,45 @@
       -0.09427657708697268,
       -0.1
      ],
-     "marine-le-pen": [
-      -0.13388858426637285,
-      0.3
-     ],
      "anne-hidalgo": [
       -0.027325864574644143,
       -0.3
+     ],
+     "nicolas-dupont-aignan": [
+      -0.014260322584583873,
+      0.1
+     ],
+     "eric-zemmour": [
+      -0.10202544435416705,
+      -0.5
+     ],
+     "marine-le-pen": [
+      -0.13388858426637285,
+      0.3
      ],
      "emmanuel-macron": [
       0.570218585866872,
       1.6
      ],
+     "nathalie-arthaud": [
+      -0.004108407155201443,
+      0.0
+     ],
+     "valerie-pecresse": [
+      -0.10457569895361729,
+      -0.5
+     ],
+     "fabien-roussel": [
+      -0.031689605743519866,
+      -0.2
+     ],
      "jean-lassalle": [
       -0.013662932287322072,
       0.4
+     ],
+     "philippe-poutou": [
+      -0.00479314168106848,
+      0.1
      ]
     }
    },
@@ -2523,53 +2582,53 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.002259129055447673,
-      0.16666666666666666
-     ],
-     "eric-zemmour": [
-      0.5940900561880511,
-      -2.0
-     ],
-     "valerie-pecresse": [
-      -0.09861930848236966,
-      -0.5
-     ],
-     "philippe-poutou": [
-      -0.003765215092412899,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.025460833353302847,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.018073032443581383,
-      0.16666666666666666
-     ],
      "yannick-jadot": [
-      -0.027862591683856408,
+      0.05679813097887276,
       -0.8333333333333334
      ],
      "jean-luc-melenchon": [
-      -0.048947796201366245,
-      0.16666666666666666
-     ],
-     "marine-le-pen": [
-      -0.2314621213936583,
+      0.09978050036828989,
       0.16666666666666666
      ],
      "anne-hidalgo": [
-      -0.01054260225875625,
+      0.021491184694708565,
       0.3333333333333333
      ],
+     "nicolas-dupont-aignan": [
+      0.015378411549225035,
+      0.0
+     ],
+     "eric-zemmour": [
+      -0.7510533948619997,
+      -2.0
+     ],
+     "marine-le-pen": [
+      0.1398037413565909,
+      0.16666666666666666
+     ],
      "emmanuel-macron": [
-      -0.11521558182783309,
+      0.23486794702074576,
       2.6666666666666665
      ],
+     "nathalie-arthaud": [
+      0.004605253863151915,
+      0.16666666666666666
+     ],
+     "valerie-pecresse": [
+      0.11942251607156784,
+      -0.5
+     ],
+     "fabien-roussel": [
+      0.03684203090521532,
+      0.16666666666666666
+     ],
      "jean-lassalle": [
-      -0.011881844395466246,
+      0.01438825494838225,
       -0.3333333333333333
+     ],
+     "philippe-poutou": [
+      0.007675423105253154,
+      0.0
      ]
     }
    },
@@ -2580,30 +2639,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0014558733513488908,
-      0.0
-     ],
-     "eric-zemmour": [
-      0.5391839098376305,
-      0.5
-     ],
-     "valerie-pecresse": [
-      -0.07031985103766836,
-      -0.5
-     ],
-     "philippe-poutou": [
-      -0.0029117467026977817,
-      0.5
-     ],
-     "nicolas-dupont-aignan": [
-      -0.027263493333779643,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.011646986810791127,
-      -1.0
-     ],
      "yannick-jadot": [
       -0.021838100270233696,
       -1.0
@@ -2612,21 +2647,45 @@
       -0.03494096043237427,
       0.0
      ],
-     "marine-le-pen": [
-      -0.26354710222653566,
-      1.5
-     ],
      "anne-hidalgo": [
       -0.007279366756745009,
       0.0
+     ],
+     "nicolas-dupont-aignan": [
+      -0.027263493333779643,
+      0.0
+     ],
+     "eric-zemmour": [
+      0.5391839098376305,
+      0.5
+     ],
+     "marine-le-pen": [
+      -0.26354710222653566,
+      1.5
      ],
      "emmanuel-macron": [
       -0.08880827443228156,
       0.0
      ],
+     "nathalie-arthaud": [
+      -0.0014558733513488908,
+      0.0
+     ],
+     "valerie-pecresse": [
+      -0.07031985103766836,
+      -0.5
+     ],
+     "fabien-roussel": [
+      -0.011646986810791127,
+      -1.0
+     ],
      "jean-lassalle": [
       -0.00917215448317421,
       0.0
+     ],
+     "philippe-poutou": [
+      -0.0029117467026977817,
+      0.5
      ]
     }
    },
@@ -2637,53 +2696,53 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.004150879946103303,
-      -0.14285714285714285
-     ],
-     "eric-zemmour": [
-      -0.0802503456246626,
-      -0.42857142857142855
-     ],
-     "valerie-pecresse": [
-      -0.0984856607201845,
-      -1.0
-     ],
-     "philippe-poutou": [
-      -0.005995715477704611,
-      0.14285714285714285
-     ],
-     "nicolas-dupont-aignan": [
-      -0.014500956179658964,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.030814531881774965,
-      -0.07142857142857142
-     ],
      "yannick-jadot": [
-      -0.047128107583890966,
+      0.1301623169367323,
       -0.14285714285714285
      ],
      "jean-luc-melenchon": [
-      -0.10331931278006934,
+      0.2853558486689902,
       0.5
      ],
-     "marine-le-pen": [
-      -0.1401759097367048,
-      1.0714285714285714
-     ],
      "anne-hidalgo": [
-      -0.03404010780447786,
+      0.10408500404631571,
       0.14285714285714285
      ],
+     "nicolas-dupont-aignan": [
+      0.04004994367284054,
+      0.0
+     ],
+     "eric-zemmour": [
+      0.31730748309459855,
+      -0.42857142857142855
+     ],
+     "marine-le-pen": [
+      0.38714945550412594,
+      1.0714285714285714
+     ],
      "emmanuel-macron": [
-      0.5894976247592574,
+      -1.7550178902577827,
       -0.2857142857142857
      ],
+     "nathalie-arthaud": [
+      0.01641245602213437,
+      -0.14285714285714285
+     ],
+     "valerie-pecresse": [
+      0.2720058674447099,
+      -1.0
+     ],
+     "fabien-roussel": [
+      0.08510613030478664,
+      -0.07142857142857142
+     ],
      "jean-lassalle": [
-      -0.030636097024029585,
+      0.09367650364168467,
       0.21428571428571427
+     ],
+     "philippe-poutou": [
+      0.02370688092086093,
+      0.14285714285714285
      ]
     }
    },
@@ -2694,53 +2753,53 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.0023060444145017733,
-      0.14285714285714285
-     ],
-     "eric-zemmour": [
-      -0.07702188344435967,
-      -0.7857142857142857
-     ],
-     "valerie-pecresse": [
-      -0.09063097612286697,
-      -0.07142857142857142
-     ],
-     "philippe-poutou": [
-      -0.006456924360604854,
-      0.14285714285714285
-     ],
-     "nicolas-dupont-aignan": [
-      -0.01510516268714479,
-      0.14285714285714285
-     ],
-     "fabien-roussel": [
-      -0.03141873838926079,
-      -0.21428571428571427
-     ],
      "yannick-jadot": [
-      -0.04652390107640603,
+      0.1258779085205184,
       -0.14285714285714285
      ],
      "jean-luc-melenchon": [
-      -0.10815296483995418,
+      0.29262526785938725,
       1.2142857142857142
      ],
-     "marine-le-pen": [
-      -0.14803059433401344,
-      0.6428571428571429
-     ],
      "anne-hidalgo": [
-      -0.03630944832477567,
+      0.10054553817778888,
       -0.07142857142857142
      ],
+     "nicolas-dupont-aignan": [
+      0.04086945081835047,
+      0.14285714285714285
+     ],
+     "eric-zemmour": [
+      0.30013375941175724,
+      -0.7857142857142857
+     ],
+     "marine-le-pen": [
+      0.4005206180198364,
+      0.6428571428571429
+     ],
      "emmanuel-macron": [
-      0.5994007565788202,
+      -1.728632246329365,
       -1.4285714285714286
      ],
+     "nathalie-arthaud": [
+      0.00898604070095077,
+      0.14285714285714285
+     ],
+     "valerie-pecresse": [
+      0.24521670491010106,
+      -0.07142857142857142
+     ],
+     "fabien-roussel": [
+      0.08500845770216925,
+      -0.21428571428571427
+     ],
      "jean-lassalle": [
-      -0.037444118584925246,
+      0.10368758624584462,
       0.42857142857142855
+     ],
+     "philippe-poutou": [
+      0.02516091396266229,
+      0.14285714285714285
      ]
     }
    },
@@ -2751,30 +2810,6 @@
      "jean-luc-melenchon"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.004140282511309712,
-      0.4166666666666667
-     ],
-     "eric-zemmour": [
-      -0.08102691889425273,
-      -0.6666666666666666
-     ],
-     "valerie-pecresse": [
-      -0.07303834942580245,
-      -0.3333333333333333
-     ],
-     "philippe-poutou": [
-      -0.011385776906101985,
-      0.3333333333333333
-     ],
-     "nicolas-dupont-aignan": [
-      -0.013124078412448892,
-      -0.16666666666666666
-     ],
-     "fabien-roussel": [
-      -0.04554310762440794,
-      -0.3333333333333333
-     ],
      "yannick-jadot": [
       -0.06520944955312924,
       0.5833333333333334
@@ -2783,21 +2818,45 @@
       0.684681502583409,
       0.8333333333333334
      ],
-     "marine-le-pen": [
-      -0.11925792992182238,
-      1.25
-     ],
      "anne-hidalgo": [
       -0.019806003589700083,
       -0.3333333333333333
+     ],
+     "nicolas-dupont-aignan": [
+      -0.013124078412448892,
+      -0.16666666666666666
+     ],
+     "eric-zemmour": [
+      -0.08102691889425273,
+      -0.6666666666666666
+     ],
+     "marine-le-pen": [
+      -0.11925792992182238,
+      1.25
      ],
      "emmanuel-macron": [
       -0.23503124259777408,
       -1.5
      ],
+     "nathalie-arthaud": [
+      -0.004140282511309712,
+      0.4166666666666667
+     ],
+     "valerie-pecresse": [
+      -0.07303834942580245,
+      -0.3333333333333333
+     ],
+     "fabien-roussel": [
+      -0.04554310762440794,
+      -0.3333333333333333
+     ],
      "jean-lassalle": [
       -0.0171183631466727,
       -0.08333333333333333
+     ],
+     "philippe-poutou": [
+      -0.011385776906101985,
+      0.3333333333333333
      ]
     }
    },
@@ -2808,53 +2867,53 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.003228462180302427,
-      0.25
-     ],
-     "eric-zemmour": [
-      0.7780143059145832,
-      -0.8333333333333334
-     ],
-     "valerie-pecresse": [
-      -0.09163798696867786,
-      -0.5833333333333334
-     ],
-     "philippe-poutou": [
-      -0.0059188473305547,
-      0.3333333333333333
-     ],
-     "nicolas-dupont-aignan": [
-      -0.027799421373656763,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.0236753893222188,
-      -0.4166666666666667
-     ],
      "yannick-jadot": [
-      -0.03443692992322678,
+      0.03751029049699284,
       0.4166666666666667
      ],
      "jean-luc-melenchon": [
-      -0.0866304018381161,
+      0.0943618245315001,
       0.75
      ],
-     "marine-le-pen": [
-      -0.2779942137365694,
-      1.75
-     ],
      "anne-hidalgo": [
-      -0.015604233871461926,
+      0.016996850381449935,
       -0.3333333333333333
      ],
+     "nicolas-dupont-aignan": [
+      0.0077966555246060665,
+      0.0
+     ],
+     "eric-zemmour": [
+      -0.5743544815762043,
+      -0.8333333333333334
+     ],
+     "marine-le-pen": [
+      0.07796655524606422,
+      1.75
+     ],
      "emmanuel-macron": [
-      -0.18994119160780087,
+      0.20689269602247506,
       -1.25
      ],
+     "nathalie-arthaud": [
+      0.0035165897340931895,
+      0.25
+     ],
+     "valerie-pecresse": [
+      0.07887556116633476,
+      -0.5833333333333334
+     ],
+     "fabien-roussel": [
+      0.025788324716682354,
+      -0.4166666666666667
+     ],
      "jean-lassalle": [
-      -0.02114722776200262,
+      0.018202052576846484,
       -0.08333333333333333
+     ],
+     "philippe-poutou": [
+      0.006447081179170588,
+      0.3333333333333333
      ]
     }
    },
@@ -2865,30 +2924,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.003912768719239401,
-      0.07142857142857142
-     ],
-     "eric-zemmour": [
-      0.7419486859872322,
-      -0.2857142857142857
-     ],
-     "valerie-pecresse": [
-      -0.08431698671043719,
-      -0.7857142857142857
-     ],
-     "philippe-poutou": [
-      -0.007825537438478802,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.02484169506785805,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.023476612315437073,
-      -0.35714285714285715
-     ],
      "yannick-jadot": [
       -0.03619311065296493,
       -0.2857142857142857
@@ -2897,21 +2932,45 @@
       -0.09733012189108159,
       1.2857142857142858
      ],
-     "marine-le-pen": [
-      -0.23777050993521343,
-      1.3571428571428572
-     ],
      "anne-hidalgo": [
       -0.013694690517337849,
       0.0
+     ],
+     "nicolas-dupont-aignan": [
+      -0.02484169506785805,
+      0.0
+     ],
+     "eric-zemmour": [
+      0.7419486859872322,
+      -0.2857142857142857
+     ],
+     "marine-le-pen": [
+      -0.23777050993521343,
+      1.3571428571428572
      ],
      "emmanuel-macron": [
       -0.1922147633326361,
       -0.7857142857142857
      ],
+     "nathalie-arthaud": [
+      -0.003912768719239401,
+      0.07142857142857142
+     ],
+     "valerie-pecresse": [
+      -0.08431698671043719,
+      -0.7857142857142857
+     ],
+     "fabien-roussel": [
+      -0.023476612315437073,
+      -0.35714285714285715
+     ],
      "jean-lassalle": [
       -0.02037188940654877,
       -0.21428571428571427
+     ],
+     "philippe-poutou": [
+      -0.007825537438478802,
+      0.0
      ]
     }
    },
@@ -2927,30 +2986,6 @@
      "fabien-roussel"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      0.6867771026972378,
-      -0.08333333333333333
-     ],
-     "eric-zemmour": [
-      -0.5255435349710993,
-      -1.1666666666666667
-     ],
-     "valerie-pecresse": [
-      -0.48107446662739406,
-      -0.3333333333333333
-     ],
-     "philippe-poutou": [
-      -0.05659699607381108,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      0.7833168744522738,
-      0.08333333333333333
-     ],
-     "fabien-roussel": [
-      0.6410269866995142,
-      -0.3333333333333333
-     ],
      "yannick-jadot": [
       -0.2523578622334828,
       0.08333333333333333
@@ -2959,21 +2994,45 @@
       0.007225284107109431,
       0.5833333333333334
      ],
-     "marine-le-pen": [
-      -0.12534260011516096,
-      1.6666666666666667
-     ],
      "anne-hidalgo": [
       -0.09460915455590757,
       0.0
+     ],
+     "nicolas-dupont-aignan": [
+      0.7833168744522738,
+      0.08333333333333333
+     ],
+     "eric-zemmour": [
+      -0.5255435349710993,
+      -1.1666666666666667
+     ],
+     "marine-le-pen": [
+      -0.12534260011516096,
+      1.6666666666666667
      ],
      "emmanuel-macron": [
       -1.3670881768176777,
       -0.75
      ],
+     "nathalie-arthaud": [
+      0.6867771026972378,
+      -0.08333333333333333
+     ],
+     "valerie-pecresse": [
+      -0.48107446662739406,
+      -0.3333333333333333
+     ],
+     "fabien-roussel": [
+      0.6410269866995142,
+      -0.3333333333333333
+     ],
      "jean-lassalle": [
       0.7842665434384002,
       0.25
+     ],
+     "philippe-poutou": [
+      -0.05659699607381108,
+      0.0
      ]
     }
    },
@@ -2984,30 +3043,6 @@
      "emmanuel-macron"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.004401864809144396,
-      -0.21428571428571427
-     ],
-     "eric-zemmour": [
-      -0.0709189330362161,
-      -0.5714285714285714
-     ],
-     "valerie-pecresse": [
-      -0.07356515619031434,
-      -0.21428571428571427
-     ],
-     "philippe-poutou": [
-      -0.007336441348574141,
-      0.0
-     ],
-     "nicolas-dupont-aignan": [
-      -0.017542460322305775,
-      0.0
-     ],
-     "fabien-roussel": [
-      -0.02546486175818563,
-      -0.42857142857142855
-     ],
      "yannick-jadot": [
       -0.04074377881309754,
       -0.21428571428571427
@@ -3016,21 +3051,45 @@
       -0.12166545062244438,
       0.7142857142857143
      ],
-     "marine-le-pen": [
-      -0.16297511525239017,
-      1.4285714285714286
-     ],
      "anne-hidalgo": [
       -0.026616101858420116,
       -0.07142857142857142
+     ],
+     "nicolas-dupont-aignan": [
+      -0.017542460322305775,
+      0.0
+     ],
+     "eric-zemmour": [
+      -0.0709189330362161,
+      -0.5714285714285714
+     ],
+     "marine-le-pen": [
+      -0.16297511525239017,
+      1.4285714285714286
      ],
      "emmanuel-macron": [
       0.5822822828459095,
       -0.5714285714285714
      ],
+     "nathalie-arthaud": [
+      -0.004401864809144396,
+      -0.21428571428571427
+     ],
+     "valerie-pecresse": [
+      -0.07356515619031434,
+      -0.21428571428571427
+     ],
+     "fabien-roussel": [
+      -0.02546486175818563,
+      -0.42857142857142855
+     ],
      "jean-lassalle": [
       -0.031052118834823172,
       0.14285714285714285
+     ],
+     "philippe-poutou": [
+      -0.007336441348574141,
+      0.0
      ]
     }
    },
@@ -3045,30 +3104,6 @@
      "eric-zemmour"
     ],
     "cells": {
-     "nathalie-arthaud": [
-      -0.02541201978325236,
-      -0.21428571428571427
-     ],
-     "eric-zemmour": [
-      0.434361635624235,
-      -1.0714285714285714
-     ],
-     "valerie-pecresse": [
-      0.4245563517576407,
-      -0.6428571428571429
-     ],
-     "philippe-poutou": [
-      0.6758335478308197,
-      -0.07142857142857142
-     ],
-     "nicolas-dupont-aignan": [
-      -0.09603979308982025,
-      -0.07142857142857142
-     ],
-     "fabien-roussel": [
-      -0.1311983014741056,
-      -0.35714285714285715
-     ],
      "yannick-jadot": [
       0.5970535285272671,
       -0.2857142857142857
@@ -3077,21 +3112,45 @@
       -0.671247123821006,
       1.7142857142857142
      ],
-     "marine-le-pen": [
-      -0.8182330232885242,
-      1.3571428571428572
-     ],
      "anne-hidalgo": [
       0.7698075944612053,
       0.14285714285714285
+     ],
+     "nicolas-dupont-aignan": [
+      -0.09603979308982025,
+      -0.07142857142857142
+     ],
+     "eric-zemmour": [
+      0.434361635624235,
+      -1.0714285714285714
+     ],
+     "marine-le-pen": [
+      -0.8182330232885242,
+      1.3571428571428572
      ],
      "emmanuel-macron": [
       -1.0616577153892024,
       -0.7142857142857143
      ],
+     "nathalie-arthaud": [
+      -0.02541201978325236,
+      -0.21428571428571427
+     ],
+     "valerie-pecresse": [
+      0.4245563517576407,
+      -0.6428571428571429
+     ],
+     "fabien-roussel": [
+      -0.1311983014741056,
+      -0.35714285714285715
+     ],
      "jean-lassalle": [
       -0.09782468135525635,
       0.21428571428571427
+     ],
+     "philippe-poutou": [
+      0.6758335478308197,
+      -0.07142857142857142
      ]
     }
    }

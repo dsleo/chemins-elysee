@@ -27,10 +27,14 @@ ROOT = Path(__file__).resolve().parents[2]
 LIBRARY = ROOT / "configs/trajectories/event-cells-2027-v1.json"
 BANDS = (("18-24", 24), ("25-34", 34), ("35-49", 49), ("50-64", 64), ("65+", 200))
 LEVELS = ("ordinary", "high", "extreme")
-# Size calibration: ordinary cells against 55 events of 2017 and 2022 (backtest_events.py) fit 0.26,
-# 90% interval -0.02 to 0.55, so "no effect" is not ruled out.
-GAIN = 0.25
+# Size calibration: ordinary cells against 55 events of 2017 and 2022 (backtest_events.py) fit 0.42
+# (0.42 and 0.41 on each election alone), 90% interval 0.21 to 0.67.
+GAIN = 0.42
 PLACEBO = "placebo"
+# Announcements can land badly; which one does is not modelled.
+ANNOUNCEMENTS = ("proposal", "statement")
+# Assumption: as likely to land badly as well. Past campaigns lean higher (backtest_events.py).
+UNPOPULAR_SHARE = 0.5
 # Directed support (actor -> target): the event is about whoever receives it.
 BENEFICIARY_EVENTS = ("endorsement", "agreement_ratified")
 
@@ -164,6 +168,12 @@ class Responder:
     def __init__(self, cells: EventCells, seed: int, replacements: dict[str, tuple[str, int]]) -> None:
         self.cells, self.seed, self.replacements = cells, seed, replacements
 
+    def lands_badly(self, occurrence_id: str) -> bool:
+        """Whether an announcement is badly received (a seeded draw, not a model)."""
+        # ponytail: open issue, like the debate draw. No content is generated, so nothing says which lands badly.
+        draw = int.from_bytes(sha256(f"{self.seed}:{occurrence_id}:reception".encode()).digest()[:8], "big")
+        return draw / 2**64 < UNPOPULAR_SHARE
+
     def performers(self, actors, occurrence_id: str) -> tuple[str, str]:
         """Who is judged to have done best and worst in a debate (a seeded draw, not a model)."""
         # ponytail: open issue. Every participant is equally likely to win or flop, whatever their
@@ -183,6 +193,8 @@ class Responder:
         kind = event.event_type
         if kind.startswith("context:"):
             return [f"{kind}|"]
+        if kind in ANNOUNCEMENTS and self.lands_badly(event.occurrence_id):
+            kind += "_unpopular"
         if kind == "debate":
             best, worst = self.performers(event.actors, event.occurrence_id)
             return [f"debate_strong|{named(best)}", f"debate_weak|{named(worst)}"]

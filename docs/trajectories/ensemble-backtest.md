@@ -26,14 +26,26 @@ The table above excludes events: their cells name 2027 candidates. They are scor
 | | Both | 2017 | 2022 |
 | --- | ---: | ---: | ---: |
 | Events | 55 | 27 | 28 |
-| Correlation, predicted and observed | 0.09 | 0.15 | 0.02 |
-| Fitted gain | 0.26 | 0.48 | 0.06 |
+| Correlation, predicted and observed | 0.16 | 0.14 | 0.21 |
+| Fitted gain | 0.42 | 0.42 | 0.41 |
 | Mean squared error, no event effect | 0.632 | 0.930 | 0.387 |
-| Mean squared error, fitted gain, leave one event out | 0.630 | 0.919 | 0.394 |
+| Mean squared error, fitted gain, leave one event out | 0.618 | 0.921 | 0.376 |
+| Mean squared error, gain fitted on the other election | | 0.913 | 0.370 |
 
-**The events barely beat assuming no effect.** The 90% interval of the pooled gain, −0.02 to 0.55, includes zero, and a gain fitted on one election does not help on the other in 2022.
+**The events do slightly better than assuming no effect**, by 2% over both elections. The 90% interval of the pooled gain is 0.21 to 0.67, and the ensemble uses 0.42.
 
-By type, on the candidate the event is about: visits (8 of 12 right sign), endorsements (7 of 9), the two legal events (2 of 2) have the sign the polls showed. Proposals (0 of 7) and statements (1 of 6) do not: the cells treat every announcement as favourable, while several real ones were not. Interviews showed no average movement.
+By type, on the candidate the event is about: visits (8 of 12 right sign), endorsements (7 of 9), proposals (6 of 7), statements (4 of 6) and the two legal events (2 of 2) have the sign the polls showed. Interviews showed no average movement.
+
+### This is not an independent test
+
+The first version treated every proposal and statement as good news, got 1 of 13 right, and barely beat no effect (0.630 against 0.632). Badly received versions were added **after** seeing that, so the improvement is partly fitted to these events. The share of announcements received badly is an assumption:
+
+| Share received badly | 0 | 0.25 | 0.5 | 0.75 | 1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fitted gain | 0.26 | 0.44 | 0.42 | 0.31 | 0.23 |
+| Error, leave one event out | 0.630 | 0.623 | 0.618 | 0.619 | 0.621 |
+
+The data rule out "never" more than they choose among the other values.
 
 With an earlier generator, adding events or the [offline effect table](event-effect-table.md) changed CRPS by less than 0.03 points.
 
