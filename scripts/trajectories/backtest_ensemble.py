@@ -40,10 +40,10 @@ def slug(name: str) -> str:
     return plain.lower().replace(" ", "-")
 
 
-def setup(year: str) -> dict:
+def setup(year: str, horizon: int = 17) -> dict:
     """Starting shares, calendar, runoff config and scoring truth for one election."""
     polls, actual = weekly_polls(year)
-    weeks = min(polls, key=lambda w: (abs(w - 17), -w))
+    weeks = min(polls, key=lambda w: (abs(w - horizon), -w))
     start = polls[weeks]
     first_round = date.fromisoformat(json.loads(RESULTS.read_text())[year]["results"]["date_premier_tour"])
     start_date = first_round - timedelta(weeks=weeks)
@@ -61,14 +61,17 @@ def setup(year: str) -> dict:
             "finalists": sorted(second), "winner": max(second, key=second.get)}
 
 
-def withdrawals_path(seed: int, shares: dict, active: list, calendar: CampaignCalendar) -> list[dict]:
+def withdrawals_path(seed: int, shares: dict, active: list, calendar: CampaignCalendar, positions: dict) -> list[dict]:
     """Weekly shares with withdrawals only: the event cells name 2027 candidates, so they cannot be replayed."""
+    from scripts.trajectories.withdrawal_transfer import row  # it reads POSITIONS from here
+
     withdrawals, _ = draw_exits(seed, shares, active, calendar)
     current, standing, weekly = dict(shares), set(active) | {"abstention", "other"}, []
     for week in range(calendar.weeks):
         for candidate, when in sorted(withdrawals.items()):
             if when == week:
-                outcome = apply_withdrawal(current, candidate, standing, row=None, choices=tuple(shares))
+                outcome = apply_withdrawal(current, candidate, standing,
+                                           row=row(current, candidate, standing, positions), choices=tuple(shares))
                 current, standing = dict(outcome.shares), set(outcome.active_choices)
         weekly.append(dict(current))
     return weekly
@@ -81,7 +84,7 @@ def one_draw(args: tuple) -> dict:
         start_date=election["startDate"], first_round_date=election["firstRoundDate"], weeks=election["weeks"],
         debate_weeks=frozenset(), contest_id=f"fr-presidential-{election['year']}",
         path_prefix=f"fr-{election['year']}")
-    weekly = withdrawals_path(seed, election["shares"], sorted(election["truth"]), calendar)
+    weekly = withdrawals_path(seed, election["shares"], sorted(election["truth"]), calendar, election["config"]["candidatePositions"])
     _, day = apply_noise(weekly, noise, seed)
     second = runoff(day, election["config"], seed, election["shares"], polls, weeks=election["weeks"])
     total = sum(v for k, v in day.items() if k not in ("abstention", "other"))

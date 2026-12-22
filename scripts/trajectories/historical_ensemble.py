@@ -21,18 +21,19 @@ import tempfile
 from types import SimpleNamespace
 
 from scripts.trajectories.backtest_ensemble import POSITIONS, setup, slug
+from scripts.trajectories import withdrawal_transfer
 from scripts.trajectories.backtest_events import Rule
-from scripts.trajectories.event_cells import GAIN, LEVELS, EventCells
+from scripts.trajectories.event_cells import GAIN, LEVELS, NO_EFFECT, EventCells, wording
 from scripts.trajectories.first_round_noise import CONFIG as NOISE, RESULTS
 from scripts.trajectories.persona_panel import PersonaPanel
 from scripts.trajectories.policy_2027 import CALENDAR_2027, CampaignCalendar
 from scripts.trajectories.poll_inputs_2027 import POLL_INPUTS
 from scripts.trajectories.runoff_ensemble import (
-    CONFIG, DEBATE_DATES, compute_path, event_overlap, overlap_probe, summarize,
+    CONFIG, DEBATE_DATES, compute_path, event_overlap, overlap_probe, summarize, write_draws,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL_VERSION = "two-round-name-free-rule-v1"
+MODEL_VERSION = "two-round-name-free-rule-v2"
 
 
 def output_path(year: str) -> Path:
@@ -64,6 +65,8 @@ class RuleCells:
             after = dict(state)
             for cell_id in cell_ids:
                 kind, subject, *level = cell_id.split("|") + ([] if "|" in cell_id else [""])
+                if kind in NO_EFFECT:
+                    continue
                 level = next((part for part in [subject, *level] if part in LEVELS), LEVELS[0])
                 positions = {c: p for c, p in self.positions.items() if after[c] > 0}
                 subjects = [] if kind.startswith("context:") else [subject]
@@ -97,8 +100,8 @@ def calendar_for(election: dict) -> CampaignCalendar:
                       replacements=()))
 
 
-def load_inputs(year: str) -> dict:
-    election = setup(year)
+def load_inputs(year: str, horizon: int = 17) -> dict:
+    election = setup(year, horizon)
     polls = json.loads(POLL_INPUTS.read_text())
     config = election["config"]
     config.update({k: polls["transferFit"][k] for k in ("distanceScale", "eliminatedTurnout")})
@@ -140,6 +143,28 @@ def observed(year: str) -> dict:
     return {"firstRound": first, "runoff": second, "finalists": sorted(second), "winner": max(second, key=second.get)}
 
 
+LATE = ROOT / "src/data/scenario-late.json"
+LATE_WEEKS = 7
+
+
+def late(paths: int, seed: int, overlap_paths: int, overlap_seed: int, workers: int, years: list) -> None:
+    """The same experiment started closer to the vote: only who wins and which duel, for the results page."""
+    report = {}
+    for year in years:
+        with tempfile.TemporaryDirectory() as directory, ProcessPoolExecutor(max_workers=workers) as pool:
+            inputs = prepare(load_inputs(year, LATE_WEEKS), Path(directory))
+            probes = pool.map(partial(overlap_probe, inputs=inputs), range(overlap_seed, overlap_seed + overlap_paths), chunksize=8)
+            inputs["overlap"] = event_overlap(list(probes))
+            drawn = list(pool.map(partial(draw, inputs=inputs), range(seed, seed + paths), chunksize=8))
+        for path in drawn:
+            path.pop("draw")
+        result = summarize(drawn, inputs["config"], seed)
+        report[year] = {"start": inputs["calendar"].start_date, "weeks": inputs["calendar"].weeks, "paths": paths,
+                        "winners": result["winners"], "duels": result["duels"]}
+    LATE.write_text(json.dumps(report, ensure_ascii=False, separators=(",", ":")) + "\n")
+    print(f"Wrote {LATE}", flush=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--paths", type=int, default=2000)
@@ -150,7 +175,11 @@ def main() -> None:
     parser.add_argument("--overlap-seed", type=int, default=510000)
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--years", nargs="+", default=["2017", "2022"])
+    parser.add_argument("--late", action="store_true", help="only refresh the later-start summary")
     args = parser.parse_args()
+    late(args.paths, args.seed, args.overlap_paths, args.overlap_seed, args.workers, args.years)
+    if args.late:
+        return
     for year in args.years:
         with tempfile.TemporaryDirectory() as directory, ProcessPoolExecutor(max_workers=args.workers) as pool:
             inputs = prepare(load_inputs(year), Path(directory))
@@ -159,6 +188,9 @@ def main() -> None:
             work = partial(draw, inputs=inputs)
             primary = list(pool.map(work, range(args.seed, args.seed + args.paths), chunksize=8))
             validation = list(pool.map(work, range(args.validation_seed, args.validation_seed + args.validation_paths), chunksize=8))
+        draws = [path.pop("draw") for path in primary]
+        for path in validation:
+            path.pop("draw")
         result = summarize(primary, inputs["config"], args.seed, validation)
         calendar = inputs["calendar"]
         result["provenance"] = {"policy": MODEL_VERSION, "start": calendar.start_date, "weeks": calendar.weeks,
@@ -171,8 +203,11 @@ def main() -> None:
             row.update({"openCandidates": [], "configurations": 1, "pollsters": 1})
         result["baselineShares"] = {k: round(v, 6) for k, v in inputs["lineups"][0]["shares"].items()}
         result["names"] = {slug(n): n for n in POSITIONS[year]}
+        result["wording"] = wording()
+        result["transfer"] = withdrawal_transfer.published(result["baselineShares"], inputs["config"]["candidatePositions"])
         result["observed"] = observed(year)
         output_path(year).write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
+        write_draws(output_path(year).with_name(f"scenario-draws-{year}.json"), draws, inputs)
         print(f"Wrote {output_path(year)}; validation {result['validation']}", flush=True)
 
 

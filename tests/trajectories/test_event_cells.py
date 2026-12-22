@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import unittest
 
 from scripts.trajectories.backtest_events import Rule
-from scripts.trajectories.event_cells import BANDS, EventCells, Responder, band_of, level_keys
+from scripts.trajectories.event_cells import BANDS, EventCells, Responder, band_of, base_key, level_keys
 from scripts.trajectories.persona_panel import PanelResponseUnavailable
 
 
@@ -31,6 +31,20 @@ class EventCellsTests(unittest.TestCase):
         self.assertEqual(cells.respond(["proposal|a"], {band: without_a})[band]["a"], 0)
         with self.assertRaises(PanelResponseUnavailable):
             cells.respond(["proposal|b"], {band: without_a})
+
+    def test_publics_an_event_does_not_concern_react_less(self):
+        path = library({"proposal|a": ["b", "a", 0.3], "placebo|1": ["b", "a", 0.0]})
+        targeting = path.with_name("targeting.json")
+        targeting.write_text(json.dumps({"cells": {"proposal|a": {"segments": [{"name": "Jeunes", "members": [f"p{BANDS[0][1]}"]}]}}}))
+        cells = EventCells(path, targeting, outside_reach=0.25)
+        moved = lambda age: cells.cells["proposal|a"][band_of(age)][("b", "a")]
+        everyone = EventCells(path, None).cells["proposal|a"]
+        self.assertAlmostEqual(moved(18), everyone[band_of(18)][("b", "a")])
+        self.assertAlmostEqual(moved(65), 0.25 * everyone[band_of(65)][("b", "a")])
+        self.assertEqual(cells.groups(), {"proposal|a": {"publics": ["Jeunes"], "share": 0.2}})
+        # Every intensity of an event has the publics of its ordinary wording.
+        self.assertEqual([base_key(k) for k in ("proposal|a|high", "context:x|extreme", "context:x|")],
+                         ["proposal|a", "context:x|", "context:x|"])
 
     def test_panel_matches_the_lineup_shares(self):
         cells = EventCells(library({"placebo|1": ["b", "a", 0.0]}))

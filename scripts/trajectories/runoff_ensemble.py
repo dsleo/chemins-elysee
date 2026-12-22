@@ -25,8 +25,9 @@ import random
 from statistics import fmean, pvariance
 import tempfile
 
+from scripts.trajectories import withdrawal_transfer
 from scripts.trajectories.coupled_demo import run_coupled_demo
-from scripts.trajectories.event_cells import ANNOUNCEMENTS, BENEFICIARY_EVENTS, GAIN, LIBRARY, UNPOPULAR_SHARE, EventCells, Responder
+from scripts.trajectories.event_cells import ANNOUNCEMENTS, BENEFICIARY_EVENTS, GAIN, LIBRARY, OUTSIDE_REACH, UNPOPULAR_SHARE, EventCells, Responder, wording
 from scripts.trajectories.first_round_noise import apply_noise
 from scripts.trajectories.poll_inputs_2027 import BASELINE_V2 as BASELINE, POLL_INPUTS, anchored_share
 from scripts.trajectories.policy_2027 import (
@@ -38,7 +39,9 @@ NOISE = ROOT / "configs/trajectories/first-round-noise.json"
 CONFIG = ROOT / "configs/trajectories/runoff-2027-illustrative.json"
 OUTPUT = ROOT / "src/data/scenario-ensemble-2027.json"
 SNAPSHOTS = ROOT / "data/trajectories/snapshots"
-MODEL_VERSION = "fr-2027-event-cells-v3"
+MODEL_VERSION = "fr-2027-event-cells-v4"
+# Real withdrawals declared since the polls were taken: their voters follow the dropout rule.
+WITHDRAWN = {"tondelier": "2026-12-13"}
 DEBATE_DATES = ("2027-01-18", "2027-02-15", "2027-03-15", "2027-04-05")  # assumption
 
 
@@ -150,6 +153,19 @@ def lineup_baselines(baseline: dict, inputs: dict) -> list[dict]:
     return result
 
 
+def remove_withdrawn(lineups: list[dict], positions: dict) -> list[dict]:
+    """Take candidates who have since withdrawn off each ballot."""
+    for lineup in lineups:
+        for candidate in WITHDRAWN:
+            if candidate in lineup["active"]:
+                shares = lineup["shares"]
+                row = withdrawal_transfer.row(shares, candidate, lineup["active"], positions)
+                held = shares[candidate]
+                lineup["shares"] = {k: 0.0 if k == candidate else v + held * row[k] for k, v in shares.items()}
+                lineup["active"] = [c for c in lineup["active"] if c != candidate]
+    return lineups
+
+
 def top_moves(before: dict, after: dict, limit: int = 2, floor: float = 5e-5) -> dict[str, float]:
     """Largest candidate changes of one event (abstention included)."""
     delta = {k: after[k] - before[k] for k in before if k != "other"}
@@ -182,13 +198,32 @@ def path_events(record: dict, responder: Responder) -> tuple[list[dict], dict[st
             if kind == "debate":
                 event["strong"], event["weak"] = named(responder.performers(adapted["actors"], adapted["occurrenceId"]))
             moves = top_moves(change["sharesBefore"], change["sharesAfter"])
+            event["_delta"] = {aliases.get(k, k): change["sharesAfter"][k] - v
+                               for k, v in change["sharesBefore"].items() if k != "other"}
             if moves:
                 first = next(iter(moves))
                 event["effect"] = {aliases.get(k, k): v for k, v in moves.items()}
                 event["byAge"] = {band: state[first] - change["statesBefore"][band][first]
                                   for band, state in change["statesAfter"].items()}
+        elif status == "structural_transfer_only":
+            # Where the withdrawn candidate's voters went: the largest gains.
+            gains = {aliases.get(k, k): v for k, v in change["netChange"].items() if v > 0 and k != "other"}
+            event["_delta"] = gains
+            departed, lost = min(change["netChange"].items(), key=lambda x: x[1])
+            event["_exit"] = [departed, event["week"], {k: round(v, 6) for k, v in change["netChange"].items()
+                                                        if v > 0 and k not in ("other", "abstention")}, round(-lost, 6)]
+            event["effect"] = dict(sorted(gains.items(), key=lambda x: -x[1])[:4])
         events.append(event)
     return events, aliases
+
+
+def add_finalist_effects(events: list[dict], finalists: list[str]) -> None:
+    """Keep what each event did to the two finalists, even when it is not among its largest changes."""
+    for event in events:
+        delta = event.pop("_delta", {})
+        extra = {c: delta[c] for c in finalists if abs(delta.get(c, 0.0)) >= 5e-5}
+        if extra:
+            event["effect"] = {**event.get("effect", {}), **extra}
 
 
 def prepare_inputs(inputs: dict, directory: Path, library: Path = LIBRARY) -> dict:
@@ -217,6 +252,8 @@ def simulate(seed: int, inputs: dict, impacts: bool) -> tuple[dict, dict, Respon
         seed=seed, weeks=calendar.weeks, parameter_mode="posterior", policy_2027=True, calendar=calendar,
         baseline_path=lineup["baselinePath"], fixed_selection_shares=True,
         persona_panel=deepcopy(lineup["panel"]), panel_exposure_policy=responder.exposure,
+        structural_row_policy=lambda _event, candidate, shares, active: withdrawal_transfer.row(
+            shares, candidate, active, inputs["config"]["candidatePositions"]),
         panel_response=responder, impact_gain=GAIN, persuasion_enabled=impacts)
     return lineup, record, responder, replaced
 
@@ -277,11 +314,33 @@ def compute_path(seed: int, inputs: dict, impacts: bool = True) -> dict:
         noise = {**noise, "drift": {**noise["drift"], "scale": noise["drift"]["scale"] * overlap["driftScale"]}}
     weekly, election_day = apply_noise(shares, noise, seed)
     events, aliases = path_events(record, responder) if impacts else ([], {s: n for s, (n, _) in replaced.items()})
+    # What the page needs to redo both rounds after a change to the dropout transfers (recompute.ts).
+    draw = {"lineup": lineup["id"], "day": {k: round(v, 7) for k, v in election_day.items() if k not in ("abstention", "other")},
+            "exits": [e.pop("_exit") for e in events if "_exit" in e], "aliases": aliases,
+            "z": round(random.Random(seed ^ 0x3C6EF372).gauss(0, 1), 6)}
     second = runoff(election_day, inputs["config"], seed, lineup["shares"], inputs["polls"], aliases, calendar.weeks)
     election_day = {aliases.get(k, k): v for k, v in election_day.items()}
+    add_finalist_effects(events, second["finalists"])
+    draw["shift"] = round(sum(shock["logOddsShift"] for shock in second["shocks"]), 6)
     return {"seed": seed, "lineup": lineup["id"],
             "weeks": [{"week": week, "shares": shares} for week, shares in enumerate(weekly)],
-            "firstRound": election_day, "events": events, "runoff": second}
+            "firstRound": election_day, "events": events, "runoff": second, "draw": draw}
+
+
+def write_draws(path: Path, draws: list[dict], inputs: dict) -> None:
+    """One compact row per campaign, and the runoff model they were decided with."""
+    config, error = inputs["config"], inputs["polls"]["error"]
+    ids = list(config["candidatePositions"])
+    lineups = [x["id"] for x in inputs["lineups"]]
+    model = {"ids": ids, "positions": [config["candidatePositions"][c] for c in ids],
+             **{k: config[k] for k in ("ownRetention", "ownCrossVote", "eliminatedTurnout", "distanceScale")},
+             "pairs": {k: v["mean"] for k, v in inputs["polls"]["duels"]["pairs"].items()},
+             "unpolledSd": error["unpolledLogitSd"], "duelSd": error.get("duelLogitSd", 0.0),
+             "drift": error.get("duelWeeklyLogitSd", 0.0) * math.sqrt(inputs["calendar"].weeks),
+             "lineups": [[x["shares"].get(c, 0.0) for c in ids] for x in inputs["lineups"]]}
+    rows = [[lineups.index(d["lineup"]), [d["day"].get(c, 0.0) for c in ids], d["shift"], d["z"],
+             d["exits"], d["aliases"]] for d in draws]
+    path.write_text(json.dumps({"model": model, "draws": rows}, separators=(",", ":")) + "\n")
 
 
 def rounded(value):
@@ -352,7 +411,7 @@ def load_inputs() -> tuple[dict, dict]:
     polls = json.loads(POLL_INPUTS.read_text())
     config.update({k: polls["transferFit"][k] for k in ("distanceScale", "eliminatedTurnout")})
     validate_runoff_config(config, set(baseline["activeCandidates"]))
-    lineups = lineup_baselines(baseline, polls)
+    lineups = remove_withdrawn(lineup_baselines(baseline, polls), config["candidatePositions"])
     if not lineups:
         raise ValueError("No ballot line-up is polled often enough")
     return {"config": config, "lineups": lineups, "polls": polls, "calendar": rolling_calendar(polls["asOf"]),
@@ -387,6 +446,9 @@ def main() -> None:
         work = partial(compute_path, inputs=inputs)
         primary = list(pool.map(work, primary_seeds, chunksize=8))
         validation = list(pool.map(work, validation_seeds, chunksize=8))
+    draws = [path.pop("draw") for path in primary]
+    for path in validation:
+        path.pop("draw")
     result = summarize(primary, inputs["config"], args.seed, validation, args.sample_size)
     calendar, lineups = inputs["calendar"], inputs["lineups"]
     result["provenance"] = {"policy": MODEL_VERSION, "start": calendar.start_date, "weeks": calendar.weeks,
@@ -404,7 +466,12 @@ def main() -> None:
         row.update({k: lineup[k] for k in ("openCandidates", "configurations", "pollsters")})
     # Equal-weight mixture over line-ups: the starting point the page draws from.
     result["baselineShares"] = {k: round(sum(x["shares"][k] for x in lineups) / len(lineups), 6) for k in baseline["shares"]}
+    result["wording"] = wording()
+    result["publics"] = {"outsideReach": OUTSIDE_REACH, "events": inputs["cells"].groups()}
+    result["transfer"] = withdrawal_transfer.published(result["baselineShares"], inputs["config"]["candidatePositions"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    result["provenance"]["withdrawn"] = WITHDRAWN
+    write_draws(args.output.with_name("scenario-draws-2027.json"), draws, inputs)
     args.output.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
     args.snapshots.mkdir(parents=True, exist_ok=True)
     snapshot = {k: result[k] for k in ("provenance", "duels", "winners", "lineups")}

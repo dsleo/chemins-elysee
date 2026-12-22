@@ -56,6 +56,7 @@ for (const theme of ["light", "dark"] as const) {
     "/about/",
     "/scenarios/",
     "/scenarios/trajectoires/",
+    "/scenarios/methode/",
     "/missing-page/",
   ]) {
     test(`${theme} mobile accessibility ${route}`, async ({ page }) => {

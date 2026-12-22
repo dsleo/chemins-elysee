@@ -34,7 +34,13 @@ The two highest candidates qualify.
 - the three levels of one event are held **monotone** (a stronger one never moves less, by the bounded isotonic fit of [`monotonic_response.py`](../../scripts/trajectories/monotonic_response.py), per age band). Before the fit, 151 of 174 events (87%) were already monotone in national terms, above the 80% gate of the [rank-signal rules](../rank-signal-rules.md); the number of adjusted band cells is in the output provenance;
 - nothing moves to or from a candidate who is not standing;
 - a proposal or statement has a badly received version of its cell; each occurrence draws which one applies, with **even odds** (an assumption, see the [sensitivity](ensemble-backtest.md#events-on-past-campaigns));
-- the effect is multiplied by **0.42**, fitted on [past campaign events](ensemble-backtest.md#events-on-past-campaigns); zero-intensity events move nothing.
+- the effect is multiplied by **0.65**, fitted on [past campaign events](ensemble-backtest.md#events-on-past-campaigns); zero-intensity events move nothing.
+
+### Publics
+
+[`generate-event-targeting.ts`](../../scripts/trajectories/generate-event-targeting.ts) runs OBSV's targeting step ([`pipeline.ts`](../../pipeline/radar/pipeline.ts)) once per event, on its ordinary sentence: a model proposes publics as filters on age, sex, education, occupation, household and density, and the filters are matched to the 200 personas. The site names each public from its filter alone, because the model's own titles claimed political leanings the filter cannot know. 273 calls (some on stronger wordings, then unused). Result: [`event-targeting-2027-v1.json`](../../configs/trajectories/event-targeting-2027-v1.json). The publics of an event react in full, everyone else by **half**; an event with no usable group reaches everyone.
+
+The half is an assumption that past campaigns cannot test, because the gain is refitted to it. The personas themselves answered much alike inside and outside the named publics: before this weighting, the candidate concerned moved 0.97 points inside against 0.88 outside. So which groups carry an event comes mostly from the targeting step, not from the persona reactions.
 
 ### Not counting movement twice
 
@@ -91,3 +97,15 @@ The same experiment run from about 17 weeks before each past first round, writin
 - Debates and withdrawal odds sit at the same distance from the first round as in 2027. No replacement candidate.
 
 The ballot and candidate positions are set knowing what happened, and the event size (gain) was calibrated on these two elections. This is not an out-of-sample test; that is what the [backtest](ensemble-backtest.md) is for, and it runs without events.
+
+## Withdrawals
+
+A candidate who drops out no longer has their voters split in proportion to everyone's share. Each remaining candidate receives them in proportion to share × exp(−left-right distance / 0.82), and 8.9% stop expressing a vote ([`withdrawal_transfer.py`](../../scripts/trajectories/withdrawal_transfer.py)). Both numbers are fitted to the second-choice table of undecided voters in Ipsos/Cevipof wave 8, 21–24 March 2022 ([`withdrawal-transfer.json`](../../configs/trajectories/withdrawal-transfer.json)): mean gap 2.9 points per cell, against 6.8 when ideology is ignored. Limits: one table, from 2022; voters certain to vote, so abstention is probably understated; the December 2026 wave of the same panel publishes no equivalent. Fitting and testing on 2022 is in-sample.
+
+**Editing the transfers on the page.** `runoff_ensemble.py` and `historical_ensemble.py` also write `src/data/scenario-draws-<year>.json`: election-day shares, drawn withdrawals and runoff error for each of the 2,000 campaigns. `/scenarios/trajectoires` loads it when the panel is opened and [`recompute.ts`](../../src/components/trajectories/recompute.ts) redoes both rounds in the browser. With no edit it reproduces the published duels and winners exactly (tested). After an edit, events are not replayed.
+
+**Declared withdrawals.** `WITHDRAWN` in `runoff_ensemble.py` takes a candidate off the 2027 ballot and redistributes their polled share by the same rule (Marine Tondelier, 13 December 2026).
+
+## Judicial affairs (campaign timing)
+
+One matter per candidate and per campaign. Assumed minimum delays: 2 weeks from opening to investigation, 3 more to a charge, 12 from opening to a judgment, 1 to an appeal (`MIN_WEEKS` in [`scheduled_sequences.py`](../../scripts/trajectories/scheduled_sequences.py)). An appeal moves no votes. These are judgments, not fits.

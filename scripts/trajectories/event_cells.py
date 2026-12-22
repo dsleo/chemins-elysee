@@ -11,6 +11,9 @@ The groups are the "personas" of the coupled simulation's panel, so each
 generated event is applied to each age band by the existing pipeline. Each intensity
 level has its own wording and its own responses, held to the usual constraint that a
 stronger version never moves less than a weaker one. Every response here is synthetic.
+
+OBSV's targeting step (``generate-event-targeting.ts``) names the publics each event
+concerns, at any intensity. Their personas react in full, the others by ``OUTSIDE_REACH``.
 """
 from __future__ import annotations
 
@@ -25,11 +28,15 @@ from scripts.trajectories.policy_2027 import REPLACEMENT_CLAIM_PREFIX
 
 ROOT = Path(__file__).resolve().parents[2]
 LIBRARY = ROOT / "configs/trajectories/event-cells-2027-v1.json"
+TARGETING = ROOT / "configs/trajectories/event-targeting-2027-v1.json"
+# Assumption: how much of their reaction the publics an event does not concern keep. Past campaigns cannot
+# tell values apart, because the gain is refitted to whatever is chosen (backtest_events.py).
+OUTSIDE_REACH = 0.5
 BANDS = (("18-24", 24), ("25-34", 34), ("35-49", 49), ("50-64", 64), ("65+", 200))
 LEVELS = ("ordinary", "high", "extreme")
-# Size calibration: ordinary cells against 55 events of 2017 and 2022 (backtest_events.py) fit 0.42
-# (0.42 and 0.41 on each election alone), 90% interval 0.21 to 0.67.
-GAIN = 0.42
+# Size calibration: ordinary cells, with the reach below, against 55 events of 2017 and 2022
+# (backtest_events.py) fit 0.65 (0.63 and 0.67 on each election alone), 90% interval 0.32 to 1.06.
+GAIN = 0.65
 PLACEBO = "placebo"
 # Announcements can land badly; which one does is not modelled.
 ANNOUNCEMENTS = ("proposal", "statement")
@@ -37,12 +44,32 @@ ANNOUNCEMENTS = ("proposal", "statement")
 UNPOPULAR_SHARE = 0.5
 # Directed support (actor -> target): the event is about whoever receives it.
 BENEFICIARY_EVENTS = ("endorsement", "agreement_ratified")
+# Assumption: filing an appeal is shown in the campaign but wins or loses no votes.
+NO_EFFECT = ("appeal_filed",)
 
 
 def level_keys(base: str) -> list[str]:
     """The ordinary, high and extreme cell ids of one event."""
     separator = "" if base.endswith("|") else "|"
     return [base] + [f"{base}{separator}{level}" for level in LEVELS[1:]]
+
+
+def base_key(key: str) -> str:
+    """The ordinary cell id of a cell of any intensity."""
+    head, _, last = key.rpartition("|")
+    return key if last not in LEVELS[1:] else head if "|" in head else f"{head}|"
+
+
+def wording(library: Path = LIBRARY) -> dict[str, str]:
+    """The exact sentence each event type and level showed the personas, with ``{name}`` for the candidate."""
+    result = {}
+    for key, cell in json.loads(library.read_text())["cells"].items():
+        kind, subject, *level = key.split("|")
+        if kind.startswith("context:"):
+            subject, level = "", [subject] if subject else []
+        if kind != PLACEBO and subject in ("attal", ""):
+            result[f"{kind}|{level[0] if level else LEVELS[0]}"] = cell["stimulus"].replace("Gabriel Attal", "{name}")
+    return result
 
 
 def band_of(age: float) -> str:
@@ -52,7 +79,9 @@ def band_of(age: float) -> str:
 class EventCells:
     """The library, reduced to one net transfer matrix per cell and age band."""
 
-    def __init__(self, path: Path = LIBRARY) -> None:
+    def __init__(self, path: Path = LIBRARY, targeting: Path | None = TARGETING,
+                 outside_reach: float = OUTSIDE_REACH) -> None:
+        targets = json.loads(targeting.read_text())["cells"] if targeting and targeting.exists() else {}
         raw = path.read_bytes()
         library = json.loads(raw)
         self.sha256 = sha256(raw).hexdigest()
@@ -68,7 +97,7 @@ class EventCells:
                            for c in self.choices} for b in self.bands}
         mass = {b: {c: self.states[b][c] * self.weights[b] for c in self.choices} for b in self.bands}
 
-        def matrix(transfers: dict) -> dict[str, dict[tuple[str, str], float]]:
+        def matrix(transfers: dict, reach: dict[str, float]) -> dict[str, dict[tuple[str, str], float]]:
             result: dict[str, dict] = {b: defaultdict(float) for b in self.bands}
             for b in self.bands:
                 for persona_id in members[b]:
@@ -76,21 +105,42 @@ class EventCells:
                         continue
                     source, destination, fraction = transfers[persona_id]
                     moved = personas[persona_id]["weight"] * personas[persona_id]["state"][source] * fraction
+                    moved *= reach.get(persona_id, 1.0)
                     if source != destination and mass[b][source] > 0:
                         result[b][source, destination] += moved / mass[b][source]
             return result
 
-        cells = {key: matrix(value["transfers"]) for key, value in library["cells"].items()}
-        placebos = [cells.pop(key) for key in list(cells) if key.startswith(f"{PLACEBO}|")]
+        placebos = [value["transfers"] for key, value in library["cells"].items() if key.startswith(f"{PLACEBO}|")]
         if not placebos:
             raise ValueError("The event library needs neutral control cells")
-        for cell in cells.values():
-            for b in self.bands:
-                for placebo in placebos:
-                    for pair, value in placebo[b].items():
-                        cell[b][pair] -= value / len(placebos)
+        self.concerned = {}  # cell id -> panel profiles of the publics its sentence concerns
+        cells = {}
+        for key, value in library["cells"].items():
+            if key.startswith(f"{PLACEBO}|"):
+                continue
+            segments = targets.get(base_key(key), {}).get("segments", [])
+            inside = {p for segment in segments for p in segment["members"] if p in personas}
+            # No group matched anyone in the panel: the event reaches everyone alike.
+            reach = dict.fromkeys(personas.keys() - inside, outside_reach) if inside else {}
+            if inside:
+                self.concerned[key] = {"segments": segments, "members": inside}
+            cells[key] = matrix(value["transfers"], reach)
+            # Model drift, measured on the neutral controls with the same reach.
+            for placebo in placebos:
+                drift = matrix(placebo, reach)
+                for b in self.bands:
+                    for pair, amount in drift[b].items():
+                        cells[key][b][pair] -= amount / len(placebos)
+        self.profiles = len(personas)
         self.adjusted = self._monotonic(cells)
         self.cells = cells
+
+    def groups(self) -> dict[str, dict]:
+        """For the page: the publics each event concerns, keyed ``type|subject``."""
+        return {"|".join(base_key(key).split("|")[:2]).removesuffix("|") if key.startswith("context:") else base_key(key):
+                {"publics": list(dict.fromkeys(segment.get("label", segment.get("name")) for segment in found["segments"])),
+                 "share": round(len(found["members"]) / self.profiles, 3)}
+                for key, found in self.concerned.items()}
 
     def size(self, matrix: dict, band: str) -> float:
         """Total variation between a band's shares before and after one cell."""
@@ -125,6 +175,8 @@ class EventCells:
         for band, state in states.items():
             after = dict(state)
             for key in cell_ids:
+                if key.split("|")[0] in NO_EFFECT:
+                    continue
                 for (source, destination), fraction in self.cells[key][band].items():
                     # A candidate who is not standing neither gains nor loses.
                     if state.get(source, 0) > 0 and state.get(destination, 0) > 0:

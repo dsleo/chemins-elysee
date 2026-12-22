@@ -1,5 +1,3 @@
-import raw2017 from "../../data/scenario-ensemble-2017.json";
-import raw2022 from "../../data/scenario-ensemble-2022.json";
 import raw2027 from "../../data/scenario-ensemble-2027.json";
 import { pollCandidates } from "../../data/chartData";
 
@@ -23,7 +21,7 @@ export type EnsemblePath = {
 export type EnsembleDuel = { key: string; candidates: string[]; count: number; wins: Record<string, number> };
 export type EnsembleGroup = { key: string; duel: string; winner: string; withdrawal: boolean; count: number; exampleSeed: number };
 export type Ensemble = {
-  provenance: { paths: number; policy: string; firstRoundResponse: string; primarySeed: number; validationSeed: number; start: string };
+  provenance: { paths: number; impactGain: number; policy: string; firstRoundResponse: string; primarySeed: number; validationSeed: number; start: string };
   baselineShares: Record<string, number>;
   paths: EnsemblePath[];
   duels: EnsembleDuel[];
@@ -34,13 +32,21 @@ export type Ensemble = {
   validation: { paths: number; maxDuelFrequencyDifference: number; maxWinnerFrequencyDifference: number } | null;
   /** Past elections only: candidate names, and what happened (shares of valid votes, in percent). */
   names?: Record<string, string>;
+  /** The sentence each event type and level showed the synthetic personas, keyed `type|level`. */
+  wording: Record<string, string>;
+  /** 2027 only: the publics each event concerns (`type|subject`); other profiles react by `outsideReach`. */
+  publics?: { outsideReach: number; events: Record<string, { publics: string[]; share: number }> };
+  /** Where a withdrawn candidate's voters go (fractions), and how close the rule is to its source. */
+  transfer: { scale: number; nonExpressed: number; meanGap: number; meanGapProportional: number; rows: Record<string, Record<string, number>> };
   observed?: { firstRound: Record<string, number>; runoff: Record<string, number>; finalists: string[]; winner: string };
 };
-export const ensembles: Record<Year, Ensemble> = {
-  2017: raw2017 as unknown as Ensemble,
-  2022: raw2022 as unknown as Ensemble,
-  2027: raw2027 as unknown as Ensemble,
-};
+// Only the default year ships with the page; the two past elections are fetched when chosen.
+const loaded: Partial<Record<Year, Ensemble>> = { 2027: raw2027 as unknown as Ensemble };
+const past = { 2017: () => import("../../data/scenario-ensemble-2017.json"), 2022: () => import("../../data/scenario-ensemble-2022.json") };
+export const loadedEnsemble = (year: Year) => loaded[year] ?? null;
+export async function loadEnsemble(year: Year): Promise<Ensemble> {
+  return loaded[year] ??= (await past[year as keyof typeof past]()).default as unknown as Ensemble;
+}
 
 export const candidateName = (ensemble: Ensemble, id: string) =>
   ensemble.names?.[id] ?? pollCandidates.find(c => c.id === id)?.name ?? (id === "bardella" ? "Jordan Bardella" : id);
@@ -66,18 +72,24 @@ export const groupEvents = (events: EnsemblePath["events"]): GroupedEvent[] => {
   }
   return [...rows.values()];
 };
-/**
- * The events that moved the most share in one campaign: the largest simulated candidate (or
- * abstention) change, or everything a withdrawing candidate held the week before.
- */
-export const strongestEvents = (ensemble: Ensemble, path: EnsemblePath, limit = 5) =>
-  path.events.flatMap((event, index) => {
-    const withdrawal = event.type === "withdrawal" || event.type === "withdrawal_with_endorsement";
-    const held = withdrawal ? (event.week ? path.weeks[event.week - 1].shares : ensemble.baselineShares)[event.actors[0]] : undefined;
-    const move = held !== undefined ? [event.actors[0], held] as const
-      : Object.entries(event.effect ?? {}).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0];
-    return move ? [{ event, id: move[0], size: move[1], key: index }] : [];
-  }).sort((a, b) => Math.abs(b.size) - Math.abs(a.size)).slice(0, limit);
+/** Effects under 0.1 point are never displayed. */
+export const visible = (share: number) => Math.abs(share) >= 0.001;
+/** The events of one campaign that moved the given candidates most (both finalists, for a duel). */
+export const strongestEvents = (path: EnsemblePath, ids: string[], limit = 5) =>
+  path.events.map((event, key) => ({ event, key, size: ids.reduce((sum, id) => sum + (visible(event.effect?.[id] ?? 0) ? Math.abs(event.effect![id]) : 0), 0) }))
+    .filter(row => row.size > 0).sort((a, b) => b.size - a.size).slice(0, limit);
+/** What the synthetic personas read for one event: two sentences for a debate, none for a withdrawal. */
+const subjectsOf = (event: Pick<SimulatedEvent, "type" | "actors" | "reception" | "strong" | "weak">): [string, string | undefined][] =>
+  event.type === "debate" ? [["debate_strong", event.strong], ["debate_weak", event.weak]]
+    : [[event.reception === "unpopular" ? `${event.type}_unpopular` : event.type, event.actors[0]]];
+export const eventPublics = (ensemble: Ensemble, event: Parameters<typeof subjectsOf>[0]) =>
+  subjectsOf(event).flatMap(([kind, id]) => {
+    const found = ensemble.publics?.events[kind.startsWith("context:") ? kind : `${kind}|${id}`];
+    return found ? [{ ...found, id }] : [];
+  });
+export const eventWording = (ensemble: Ensemble, event: Pick<SimulatedEvent, "type" | "actors" | "intensity" | "reception" | "strong" | "weak">) => {
+  return subjectsOf(event).flatMap(([kind, id]) => ensemble.wording[`${kind}|${event.intensity}`]?.replaceAll("{name}", id ? candidateName(ensemble, id) : "") ?? []);
+};
 export const duelKey = (finalists: string[]) => [...finalists].sort().join("|");
 export const hasWithdrawal = (path: EnsemblePath) => path.events.some(event => event.type === "withdrawal" || event.type === "withdrawal_with_endorsement");
 export const groupFor = (path: EnsemblePath) => `${duelKey(path.runoff.finalists)}|${path.runoff.winner}|${hasWithdrawal(path) ? "withdrawal" : "no_withdrawal"}`;

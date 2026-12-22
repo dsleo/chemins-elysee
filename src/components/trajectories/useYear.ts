@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Year } from "./ensemble-data";
+import { loadEnsemble, loadedEnsemble, type Year } from "./ensemble-data";
 
 /** The election on screen, kept in `?annee=` so it survives moving between the two scenario pages. */
 export function useYear(): [Year, (year: Year) => void] {
@@ -13,4 +13,13 @@ export function useYear(): [Year, (year: Year) => void] {
     window.history.replaceState(null, "", next === 2027 ? window.location.pathname : `?annee=${next}`);
   };
   return [year, change];
+}
+
+/** The chosen election's simulation, or null while it is being fetched. */
+export function useEnsemble(year: Year) {
+  const [, setFetched] = useState<Year | null>(null);
+  useEffect(() => {
+    if (!loadedEnsemble(year)) void loadEnsemble(year).then(() => setFetched(year));
+  }, [year]);
+  return loadedEnsemble(year);
 }

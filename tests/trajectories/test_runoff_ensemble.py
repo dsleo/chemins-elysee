@@ -65,7 +65,10 @@ class RunoffEnsembleTests(unittest.TestCase):
             self.assertAlmostEqual(sum(lineup["shares"].values()), 1)
             for name in ("attal", "philippe", "retailleau", "lisnard"):
                 self.assertEqual(lineup["shares"][name] > 0, name in lineup["openCandidates"])
-            self.assertEqual(lineup["shares"]["abstention"], baseline["shares"]["abstention"])
+            # Candidates who have since withdrawn are off the ballot; some of their voters stop choosing.
+            self.assertEqual(lineup["shares"]["tondelier"], 0)
+            self.assertNotIn("tondelier", lineup["active"])
+            self.assertGreater(lineup["shares"]["abstention"], baseline["shares"]["abstention"])
 
     def test_summary_reconciles_duels_winners_and_groups_and_reserves_examples(self):
         def path(seed, winner, withdraw):

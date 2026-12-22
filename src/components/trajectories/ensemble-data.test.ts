@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ensembles, years, strongestEvents, duelKey, groupEvents, groupFor } from "./ensemble-data";
+import { loadEnsemble, years, type Ensemble, type Year, strongestEvents, eventWording, duelKey, groupEvents, groupFor } from "./ensemble-data";
 
+const ensembles = Object.fromEntries(await Promise.all(years.map(async year => [year, await loadEnsemble(year)]))) as Record<Year, Ensemble>;
 const ensemble = ensembles[2027];
 
 describe("groupEvents", () => {
@@ -60,11 +61,23 @@ describe("the same experiment for past elections", () => {
 });
 
 describe("strongestEvents", () => {
-  it("ranks by the share moved and counts a withdrawal as everything the candidate held", () => {
-    const ensemble = ensembles[2027];
-    const base = ensemble.paths[0];
-    const ev = (week: number, type: string, actors: string[], effect?: Record<string, number>) => ({ week, type, actors, targets: [], effect });
-    const path = { ...base, weeks: [{ week: 0, shares: { zemmour: 0.06 } }], events: [ev(0, "statement", ["x"], { x: 0.001 }), ev(1, "withdrawal", ["zemmour"]), ev(1, "proposal", ["y"], { y: -0.004, abstention: 0.003 }), ev(1, "ticket_replacement", ["z"])] };
-    expect(strongestEvents(ensemble, path, 2).map(r => [r.event.type, r.id, r.size])).toEqual([["withdrawal", "zemmour", 0.06], ["proposal", "y", -0.004]]);
+  it("ranks events by what they did to the two finalists only", () => {
+    const base = ensembles[2027].paths[0];
+    const ev = (type: string, effect?: Record<string, number>) => ({ week: 0, type, actors: [], targets: [], effect });
+    const path = { ...base, events: [ev("statement", { lisnard: -0.008 }), ev("debate", { a: 0.001, b: -0.002 }), ev("proposal", { a: 0.004 }), ev("visit", { a: 0.0009, b: -0.0009 }), ev("withdrawal")] };
+    expect(strongestEvents(path, ["a", "b"]).map(r => r.event.type)).toEqual(["proposal", "debate"]);
+  });
+});
+
+describe("eventWording", () => {
+  it("quotes a sentence naming the candidate for every simulated event but withdrawals and replacements", () => {
+    for (const year of years) {
+      const ensemble = ensembles[year];
+      for (const event of ensemble.paths.flatMap(path => path.events)) {
+        const sentences = eventWording(ensemble, event);
+        expect(sentences.length).toBe(["withdrawal", "ticket_replacement"].includes(event.type) || event.intensity === "zero" ? 0 : event.type === "debate" ? 2 : 1);
+        expect(sentences.join()).not.toContain("{name}");
+      }
+    }
   });
 });

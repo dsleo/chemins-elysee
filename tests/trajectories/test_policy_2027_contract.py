@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 import json
 import tempfile
 from hashlib import sha256
@@ -277,8 +278,10 @@ class Policy2027ContractTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[2]
         baseline = root / "data/trajectories/impact-library/registered-baseline-2027-v1.json"
         library = root / "data/trajectories/impact-library/precomputed-context-seed2042-pathcomplete-2026-12-17.json"
-        result = run_coupled_demo(seed=2042, weeks=17, baseline_path=baseline, policy_2027=True,
-                                  impact_library_path=library, parameter_mode="posterior", calendar_start="2026-12-21")
+        # This seed's infeasible cells come from a quick run of charges, which campaign timing now prevents.
+        with mock.patch("scripts.trajectories.coupled_demo.replace", lambda legal, **_: legal):
+            result = run_coupled_demo(seed=2042, weeks=17, baseline_path=baseline, policy_2027=True,
+                                      impact_library_path=library, parameter_mode="posterior", calendar_start="2026-12-21")
         rejected = [row for row in result["eventTrace"] if row["response"]["transition"].get("label") == "infeasible_precomputed_impact_rejected"]
         self.assertGreaterEqual(len(rejected), 1)
         for row in rejected:

@@ -40,6 +40,10 @@ LegalActorSelector = Callable[[CampaignState, random.Random], str]
 ContextDetailsBuilder = Callable[[str, int, int, random.Random], Mapping[str, object]]
 
 
+# Assumed shortest delays. A stage counts from the previous one; a judgment counts from the opening.
+MIN_WEEKS = {"investigation_opened": 2, "charge_issued": 3, "decision_issued": 12, "appeal_filed": 1}
+
+
 @dataclass(frozen=True, slots=True)
 class LegalStageTransitions:
     """Weekly stage-advance probabilities along LEGAL_EVENT_FLOW.
@@ -56,6 +60,8 @@ class LegalStageTransitions:
     basis: str = "Explicit demonstration/scenario assumption; not historically fitted"
     investigation_to_charge: float = 0.0
     charged_to_decision: float = 0.0
+    # Campaign scenarios only: one matter per candidate, and MIN_WEEKS between stages.
+    realistic_timing: bool = False
 
     def __post_init__(self) -> None:
         probs = (
@@ -147,6 +153,7 @@ def simulate_exogenous_schedule(
 
     def _evolve_legal_thread(thread: EventThread, start_week: int) -> None:
         current = thread
+        opened = thread.last_occurrence_week
         for week in range(start_week, end_week):
             if current.stage == "appeal":
                 break
@@ -170,6 +177,9 @@ def simulate_exogenous_schedule(
                 if draw < legal_transitions.decision_to_appeal:
                     next_event_type, next_stage = "appeal_filed", "appeal"
             if next_event_type is None or next_stage is None:
+                continue
+            since = opened if next_event_type == "decision_issued" else current.last_occurrence_week
+            if legal_transitions.realistic_timing and since is not None and week - since < MIN_WEEKS[next_event_type]:
                 continue
             key = generation_key_for_slot(
                 path_id=path_id, week_index=week, slot=f"thread:{current.thread_id}:{next_stage}",
@@ -195,6 +205,9 @@ def simulate_exogenous_schedule(
                 last_occurrence_week=week,
             )
 
+    known_matters = {name for thread in initial_state.threads if thread.family == "legal_process"
+                     for name in thread.participants}
+
     # 1. Evolve already-open threads without moving backwards in absolute week.
     for thread in initial_state.threads:
         if thread.family == "legal_process" and thread.stage in {"opened", "investigation", "charged", "decision"}:
@@ -216,6 +229,9 @@ def simulate_exogenous_schedule(
             occ_id = generated_occurrence_id(key)
             if kind == "judicial_matter_opened":
                 actor = select_legal_actor(initial_state.campaign, rng)
+                if legal_transitions.realistic_timing and actor in known_matters:
+                    continue
+                known_matters.add(actor)
                 thread_id = f"case-{path_id}-w{week}-{slot}"
                 ev = build_event(
                     kind, actors=(actor,), occurrence_id=occ_id, generation_key=key,

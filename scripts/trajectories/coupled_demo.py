@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from hashlib import sha256
 import json
 import random
@@ -22,7 +22,7 @@ from scripts.trajectories.persona_panel import PersonaPanel
 from scripts.trajectories.scheduled_sequences import LegalStageTransitions, simulate_exogenous_schedule
 
 
-def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retention: float = 1.0, impact_gain: float = 1.0, seed: int = 7, weeks: int = 4, parameter_mode: str = "point", compare_zero: bool = False, baseline_path: Path | None = None, policy_2027: bool = False, impact_library_path: Path | None = None, calendar_start: str | None = None, calendar_week_offset: int = 0, persona_panel: PersonaPanel | None = None, panel_exposure_policy=None, panel_response=None, persuasion_enabled: bool = True, calendar=None) -> dict[str, object]:
+def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retention: float = 1.0, impact_gain: float = 1.0, seed: int = 7, weeks: int = 4, parameter_mode: str = "point", compare_zero: bool = False, baseline_path: Path | None = None, policy_2027: bool = False, impact_library_path: Path | None = None, calendar_start: str | None = None, calendar_week_offset: int = 0, persona_panel: PersonaPanel | None = None, panel_exposure_policy=None, panel_response=None, persuasion_enabled: bool = True, calendar=None, structural_row_policy=None) -> dict[str, object]:
     if parameter_mode not in {"point", "posterior"}:
         raise ValueError("parameter_mode must be point or posterior")
     if type(weeks) is not int or weeks < 1:
@@ -92,6 +92,7 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
     if policy_2027:
         from scripts.trajectories import policy_2027 as policy
         calendar = calendar or policy.CALENDAR_2027
+        legal = replace(legal, realistic_timing=True)
         if baseline_path is None:
             raise ValueError("the 2027 scenario requires an explicit baseline")
         if type(calendar_week_offset) is not int or calendar_week_offset < 0 or weeks + calendar_week_offset > calendar.weeks:
@@ -155,6 +156,7 @@ def run_coupled_demo(*, fixed_selection_shares: bool = False, persuasion_retenti
         persona_panel=persona_panel, persuasion_retention=persuasion_retention, impact_gain=impact_gain,
         panel_exposure_policy=panel_exposure_policy,
         panel_response=panel_response,
+        **({"structural_row_policy": structural_row_policy} if structural_row_policy else {}),
         **policy_inputs, **persuasion_option,
         generator_provenance={
             "generator": "scripts.trajectories.coupled_simulation.run_coupled_path",
