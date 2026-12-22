@@ -18,7 +18,15 @@ path, election_day = apply_noise(weekly, config["pooled"], seed)
 
 ## Method
 
-- Each candidate's share **among candidates** gets an independent Gaussian shock
+- Tails are Student-t. Degrees of freedom are fitted by likelihood (pooled: 5 for
+  drift, 10 for final error). A candidate draws one volatility factor for the
+  whole campaign, so a surge or collapse persists. Variance is unchanged.
+- Bloc correlation was measured and not added: candidates of the same political
+  family move slightly against each other (about -0.05 above the renormalisation
+  baseline for drift), not together.
+- Abstention is not varied: it scales all candidates equally, so it cannot change
+  finalists or winners.
+- Each candidate's share **among candidates** gets an independent shock
   on the log scale, then shares are renormalised. Abstention, `other` and the
   candidates' total are unchanged; a candidate at 0 stays at 0.
 - The log standard deviation is `scale × share^-exponent`, so small candidates
@@ -38,60 +46,14 @@ Data preparation:
   sampling noise.
 - Final error is the actual result against the last week's poll average.
 
-## Fitted values
+## Fitted values and coverage
 
-| Fitted on | Drift scale / exponent (per week) | Final error scale / exponent | Observations (drift, final) |
-|---|---|---|---|
-| Pooled | 0.048 / 0.35 | 0.133 / 0.17 | 445, 23 |
-| 2017 | 0.058 / 0.36 | 0.026 / 0.55 | 112, 11 |
-| 2022 | 0.046 / 0.33 | 0.229 / 0.00 | 333, 12 |
-
-With pooled values, the log standard deviation before renormalisation is:
-
-| Share among candidates | 1 week of drift | 17 weeks of drift | Final error |
-|---|---|---|---|
-| 25% | 0.08 | 0.32 | 0.17 |
-| 2% | 0.19 | 0.78 | 0.26 |
-
-The random walk is a judgement call. Variance per week of lag falls from lag 1
-to lag 4 (sampling noise), then stays roughly level or falls somewhat up to lag
-16. That does not clearly call for mean reversion, but if there is some, the
-17-week spread here is too wide.
-
-## Check against actual results
-
-Number of candidates whose actual share (among the candidates compared) falls
-inside the simulated central range. Nothing was tuned to these counts.
-
-**17 weeks of drift plus final error**, from the poll average about 17 weeks out:
-
-| Election | Parameters | 50% range | 90% range |
-|---|---|---|---|
-| 2017 (from week 15) | own, 2022 only, or pooled | 7/9 | 9/9 |
-| 2022 (from week 17) | own, 2017 only, or pooled | 5/12 | 10/12 |
-
-**Final error only**, from the last week of polls:
-
-| Election | Parameters | 50% range | 90% range |
-|---|---|---|---|
-| 2017 | own | 4/11 | 10/11 |
-| 2017 | 2022 only | 5/11 | 10/11 |
-| 2017 | pooled | 5/11 | 10/11 |
-| 2022 | own | 5/12 | 11/12 |
-| 2022 | 2017 only | 5/12 | 9/12 |
-| 2022 | pooled | 7/12 | 10/12 |
-
-- Own and cross-election counts are identical at 17 weeks because drift dominates
-  and the two drift fits are similar. This says little about the final error,
-  which differs widely between the two elections.
-- In 2022, Mélenchon (9.7% at week 17, 22.0% actual) and Pécresse (17.3%, 4.8%)
-  fall outside the pooled 90% range.
-- The ranges are wide: a candidate polling 27% at the 2017 starting week gets a
-  pooled 90% range of about 15% to 40%.
-- 2017 has no week-15 poll average for Lassalle or Asselineau, so they are left
-  out of the 17-week check.
-- Refitting drift on 1-week or 8-week changes moves these 17-week counts by at
-  most one candidate.
+Run the command above; the values are in
+[`first-round-noise.json`](../../configs/trajectories/first-round-noise.json). With
+pooled values, 17 weeks of drift plus final error put 6 of 9 (2017) and 4 of 12
+(2022) actual results inside the simulated 50% range, and 9 of 9 and 10 of 12
+inside the 90% range. Heavier tails did not improve coverage: the 50% ranges got
+slightly narrower.
 
 ## Limits
 
@@ -99,9 +61,7 @@ inside the simulated central range. Nothing was tuned to these counts.
   observations are far from independent and the counts above are weak evidence.
 - Pooled drift is weighted by observation, so 2022 counts about three times as
   much as 2017.
-- A heavy-tailed campaign (collapse, late surge) is more likely than a Gaussian
-  random walk allows, and there is no momentum or correlation between
-  candidates of the same political family.
+- There is no momentum, and no correlation between candidates.
 - Historical poll movement already contains the effects of campaign events,
   including Bayrou's 2017 withdrawal. A simulation that also applies event
   persuasion or withdrawals would count some movement twice.

@@ -1,7 +1,9 @@
 """First-round opinion uncertainty: weekly drift plus one final polling error.
 
 Both act on each candidate's share *among candidates*, as independent Gaussian
-log shocks followed by renormalisation. The log-scale standard deviation depends
+log shocks followed by renormalisation. Tails are Student-t: each candidate
+draws one volatility factor for the whole campaign, and one for election day.
+The log-scale standard deviation depends
 on size: ``scale * share ** -exponent``. Drift accumulates as a random walk; the
 final error is applied once, on top of the last week.
 
@@ -57,6 +59,13 @@ def apply_noise(weekly: list[dict[str, float]], params: dict, seed: int) -> tupl
     if not weekly:
         raise ValueError("At least one week is required")
     rng = random.Random(f"first-round-noise:{seed}")
+    tails = random.Random(f"first-round-tails:{seed}")
+
+    def volatility(block: dict) -> dict[str, float]:
+        df = block.get("df")  # absent: Gaussian
+        return {name: math.sqrt((df - 2) / tails.gammavariate(df / 2, 2)) if df else 1.0
+                for name in sorted(weekly[-1]) if name not in UNTOUCHED}
+
     offsets: dict[str, float] = defaultdict(float)
 
     def shifted(vector: dict[str, float]) -> dict[str, float]:
@@ -65,7 +74,7 @@ def apply_noise(weekly: list[dict[str, float]], params: dict, seed: int) -> tupl
         moved = _normalise({k: v * math.exp(offsets[k]) for k, v in candidates.items()})
         return {k: moved[k] * total if k in moved else v for k, v in vector.items()}
 
-    def shock(vector: dict[str, float], block: dict) -> None:
+    def shock(vector: dict[str, float], block: dict, factor: dict[str, float]) -> None:
         current = shifted(vector)
         names = sorted(k for k in vector if k not in UNTOUCHED)
         total = sum(current[k] for k in names)
@@ -74,13 +83,14 @@ def apply_noise(weekly: list[dict[str, float]], params: dict, seed: int) -> tupl
             # reshuffle everyone else's random numbers.
             z = rng.gauss(0, 1)
             if total > 0:
-                offsets[name] += _sigma(current[name] / total, block) * z
+                offsets[name] += _sigma(current[name] / total, block) * z * factor.get(name, 1.0)
 
     path = []
+    campaign = volatility(params["drift"])
     for vector in weekly:
-        shock(vector, params["drift"])
+        shock(vector, params["drift"], campaign)
         path.append(shifted(vector))
-    shock(weekly[-1], params["finalError"])
+    shock(weekly[-1], params["finalError"], volatility(params["finalError"]))
     return path, shifted(weekly[-1])
 
 
@@ -136,7 +146,19 @@ def fit_block(observations: list[tuple]) -> dict:
         loss = sum(math.log(variance * f) for f in factors)
         if best is None or loss < best[0]:
             best = (loss, math.sqrt(variance), exponent)
-    return {"scale": round(best[1], 6), "exponent": best[2], "observations": len(observations)}
+    _, scale, exponent = best
+    z = [change / (scale * math.sqrt(steps * (p ** (-2 * exponent) * (1 - 2 * p) + sum(q ** (2 - 2 * exponent) for q in field))))
+         for change, p, field, steps in observations]
+    return {"scale": round(scale, 6), "exponent": exponent, "observations": len(observations), "df": fit_df(z)}
+
+
+def fit_df(z: list[float]) -> int:
+    """Student-t degrees of freedom for unit-variance residuals, by likelihood."""
+    def loglik(df: int) -> float:
+        s2 = (df - 2) / df
+        constant = math.lgamma((df + 1) / 2) - math.lgamma(df / 2) - 0.5 * math.log(df * math.pi * s2)
+        return sum(constant - (df + 1) / 2 * math.log1p(x * x / s2 / df) for x in z)
+    return max((3, 4, 5, 6, 8, 10, 15, 30, 100), key=loglik)
 
 
 def fit(years: list[str]) -> dict:

@@ -192,6 +192,180 @@
       }
     }
   },
+  "lineups": [
+    {
+      "id": "attal-philippe-retailleau-lisnard",
+      "openCandidates": [
+        "attal",
+        "philippe",
+        "retailleau",
+        "lisnard"
+      ],
+      "configurations": 27,
+      "pollsters": 7,
+      "candidates": {
+        "arthaud": 0.007635,
+        "asselineau": 0.0125,
+        "attal": 0.034742,
+        "bouamrane": 0.004967,
+        "dupont-aignan": 0.018117,
+        "glucksmann": 0.102502,
+        "lagarde": 0.08,
+        "le-pen": 0.308686,
+        "lisnard": 0.124007,
+        "melenchon": 0.175007,
+        "philippe": 0.077675,
+        "polony": 0.01352,
+        "retailleau": 0.038791,
+        "riner": 0.020657,
+        "roussel": 0.016824,
+        "ruffin": 0.0175,
+        "tondelier": 0.021144,
+        "villepin": 0.020321,
+        "zemmour": 0.030114
+      }
+    },
+    {
+      "id": "philippe-lisnard",
+      "openCandidates": [
+        "philippe",
+        "lisnard"
+      ],
+      "configurations": 11,
+      "pollsters": 7,
+      "candidates": {
+        "arthaud": 0.008736,
+        "dupont-aignan": 0.020343,
+        "glucksmann": 0.117866,
+        "hollande": 0.08,
+        "le-pen": 0.320576,
+        "lisnard": 0.167245,
+        "melenchon": 0.182781,
+        "philippe": 0.093815,
+        "riner": 0.019967,
+        "roussel": 0.020865,
+        "tondelier": 0.024,
+        "villepin": 0.028284,
+        "zemmour": 0.0321
+      }
+    },
+    {
+      "id": "philippe-retailleau-lisnard",
+      "openCandidates": [
+        "philippe",
+        "retailleau",
+        "lisnard"
+      ],
+      "configurations": 10,
+      "pollsters": 6,
+      "candidates": {
+        "arthaud": 0.006642,
+        "dupont-aignan": 0.019959,
+        "glucksmann": 0.111403,
+        "le-pen": 0.327925,
+        "lisnard": 0.11012,
+        "melenchon": 0.186213,
+        "philippe": 0.112277,
+        "retailleau": 0.045693,
+        "riner": 0.01495,
+        "roussel": 0.021192,
+        "tondelier": 0.022578,
+        "villepin": 0.019901,
+        "zemmour": 0.032009
+      }
+    },
+    {
+      "id": "attal-retailleau-lisnard",
+      "openCandidates": [
+        "attal",
+        "retailleau",
+        "lisnard"
+      ],
+      "configurations": 9,
+      "pollsters": 6,
+      "candidates": {
+        "arthaud": 0.007483,
+        "attal": 0.087384,
+        "dupont-aignan": 0.017483,
+        "glucksmann": 0.117752,
+        "le-pen": 0.330689,
+        "lisnard": 0.111502,
+        "melenchon": 0.183436,
+        "retailleau": 0.059868,
+        "riner": 0.023333,
+        "roussel": 0.016634,
+        "ruffin": 0.03,
+        "tondelier": 0.029215,
+        "villepin": 0.02,
+        "zemmour": 0.032867
+      }
+    },
+    {
+      "id": "philippe",
+      "openCandidates": [
+        "philippe"
+      ],
+      "configurations": 9,
+      "pollsters": 5,
+      "candidates": {
+        "arthaud": 0.00948,
+        "dupont-aignan": 0.02921,
+        "glucksmann": 0.138351,
+        "le-pen": 0.371364,
+        "melenchon": 0.201592,
+        "philippe": 0.156631,
+        "riner": 0.03,
+        "roussel": 0.02522,
+        "tondelier": 0.023333,
+        "villepin": 0.049505,
+        "zemmour": 0.0477
+      }
+    },
+    {
+      "id": "lisnard",
+      "openCandidates": [
+        "lisnard"
+      ],
+      "configurations": 8,
+      "pollsters": 5,
+      "candidates": {
+        "arthaud": 0.00923,
+        "dupont-aignan": 0.027191,
+        "glucksmann": 0.150723,
+        "le-pen": 0.332307,
+        "lisnard": 0.198604,
+        "melenchon": 0.195433,
+        "riner": 0.035,
+        "roussel": 0.024191,
+        "tondelier": 0.025,
+        "villepin": 0.049505,
+        "zemmour": 0.035671
+      }
+    },
+    {
+      "id": "philippe-retailleau",
+      "openCandidates": [
+        "philippe",
+        "retailleau"
+      ],
+      "configurations": 4,
+      "pollsters": 4,
+      "candidates": {
+        "arthaud": 0.00625,
+        "dupont-aignan": 0.0225,
+        "glucksmann": 0.125,
+        "le-pen": 0.34625,
+        "melenchon": 0.18125,
+        "philippe": 0.14,
+        "retailleau": 0.07,
+        "riner": 0.025,
+        "roussel": 0.02125,
+        "tondelier": 0.0275,
+        "villepin": 0.03,
+        "zemmour": 0.03875
+      }
+    }
+  ],
   "duels": {
     "since": "2026-09-01",
     "until": "2026-12-16",
@@ -300,7 +474,7 @@
   },
   "error": {
     "duelLogitSd": 0.186529,
-    "unpolledLogitSd": 0.336442,
+    "unpolledLogitSd": 0.216743,
     "duelBasis": [
       {
         "year": 2017,
@@ -317,6 +491,14 @@
         "logitError": 0.24379
       }
     ],
-    "note": "duelLogitSd is weakly estimated: RMS over two elections of the D'après les sondages poll-based duel estimate dated the day before the first round. It omits drift from today's polls to 2027, which must come from the simulated path and runoff shocks. unpolledLogitSd adds an assumed model error of 0.28 in quadrature."
+    "note": "duelLogitSd is weakly estimated: RMS over two elections of the D'après les sondages poll-based duel estimate dated the day before the first round. It omits drift from today's polls to 2027, which must come from the simulated path and runoff shocks. unpolledLogitSd adds the runoff model's misfit on polled duels in quadrature.",
+    "duelWeeklyLogitSd": 0.037162,
+    "duelDriftObservations": 177
+  },
+  "transferFit": {
+    "distanceScale": 0.6,
+    "eliminatedTurnout": 0.48,
+    "rmsLogit": 0.110383,
+    "pairs": 7
   }
 }

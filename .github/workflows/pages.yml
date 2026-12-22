@@ -40,6 +40,18 @@ jobs:
         run: npm run data:collect
         env:
           ELECTION_API_KEY: ${{ secrets.ELECTION_API_KEY }}
+      # On failure the committed scenarios are published unchanged.
+      - name: Rebuild the 2027 scenarios from today's polls
+        run: |
+          python3 -m scripts.trajectories.poll_inputs_2027 && python3 -m scripts.trajectories.runoff_ensemble || {
+            echo "::warning::2027 scenarios not rebuilt; publishing the committed ones"
+            git checkout -- configs/trajectories src/data data/trajectories/snapshots
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scenario-snapshot-${{ github.run_id }}-${{ github.run_attempt }}
+          path: data/trajectories/snapshots
+          retention-days: 90
       - run: npm run typecheck
       - run: npm test
       - run: npm run data:check-analyses

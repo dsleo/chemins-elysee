@@ -1,8 +1,11 @@
+from dataclasses import replace
 import json
 from pathlib import Path
 import unittest
-from scripts.trajectories.runoff_ensemble import BASELINE, CONFIG, LIBRARY, path_events, runoff, summarize, validate_runoff_config
-from scripts.trajectories.coupled_demo import run_coupled_demo
+from scripts.trajectories.policy_2027 import ExitAssumptions
+from scripts.trajectories.runoff_ensemble import (
+    CONFIG, campaign_path, load_inputs, rolling_calendar, runoff, summarize, validate_runoff_config,
+)
 
 
 class RunoffEnsembleTests(unittest.TestCase):
@@ -28,38 +31,42 @@ class RunoffEnsembleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             runoff(dict(self.shares, **{"le-pen": -1}), self.config, 11)
 
-    def test_standalone_zero_persuasion_matches_paired_comparator(self):
-        options = dict(seed=5010, weeks=3, parameter_mode="posterior", baseline_path=BASELINE,
-                       policy_2027=True, impact_library_path=LIBRARY, calendar_start="2026-12-21",
-                       fixed_selection_shares=True, impact_gain=.5)
-        standalone = run_coupled_demo(**options, persuasion_enabled=False)
-        paired = run_coupled_demo(**options, compare_zero=True)["zeroPersuasion"]
-        self.assertFalse(standalone["persuasionEnabled"])
-        self.assertEqual(standalone["recordHash"], paired["recordHash"])
-        self.assertEqual(standalone["weekly"], paired["weekly"])
-
-    def test_replacement_renames_the_slot_from_its_week_on(self):
-        def event(kind, week, actors, details=None):
-            return {"eventType": kind, "weekIndex": week, "actors": actors, "targets": [],
-                    "impactIntensity": "zero", "details": details}
-        events, aliases = path_events([
-            event("statement", 1, ["le-pen"]),
-            event("statement", 2, ["le-pen"], {"claim_id": "ticket-replacement-le-pen-bardella", "position": "bardella"}),
-            event("proposal", 3, ["le-pen"])])
+    def test_campaign_path_conserves_shares_and_renames_a_replaced_slot(self):
+        calendar = replace(rolling_calendar("2026-12-16"), exits=ExitAssumptions(
+            overrides={"melenchon": 1.0}, replacements=(("le-pen", "bardella", 1.0),)))
+        weekly, events, aliases = campaign_path(3, self.shares, ["le-pen", "melenchon", "glucksmann", "attal"], calendar)
         self.assertEqual(aliases, {"le-pen": "bardella"})
-        self.assertEqual([e["actors"] for e in events], [["le-pen"], ["bardella"], ["bardella"]])
-        self.assertEqual(events[1]["type"], "ticket_replacement")
-        outcome = runoff(self.shares, self.config, 11, aliases=aliases)
-        self.assertEqual(outcome["finalists"], ["bardella", "melenchon"])
-        self.assertIn(outcome["winner"], outcome["finalists"])
+        self.assertEqual({e["type"] for e in events}, {"ticket_replacement", "withdrawal", "debate"})
+        self.assertEqual(weekly[-1]["melenchon"], 0)
+        for week in weekly:
+            self.assertAlmostEqual(sum(week.values()), 1)
+        outcome = runoff(dict(self.shares, melenchon=0, glucksmann=.45), self.config, 11, aliases=aliases)
+        self.assertEqual(outcome["finalists"], ["glucksmann", "bardella"] if outcome["finalists"][0] == "glucksmann" else ["bardella", "glucksmann"])
+
+    def test_rolling_calendar_follows_the_latest_poll(self):
+        first = rolling_calendar("2026-12-16")
+        self.assertEqual((first.start_date, first.weeks, sorted(first.debate_weeks)), ("2026-12-21", 17, [4, 8, 12, 15]))
+        late = rolling_calendar("2027-03-10")
+        self.assertEqual((late.start_date, late.weeks, sorted(late.debate_weeks)), ("2027-03-15", 5, [0, 3]))
+        self.assertLess(late.exits.withdrawal_by_share[-1][1], first.exits.withdrawal_by_share[-1][1])
+        with self.assertRaises(ValueError):
+            rolling_calendar("2027-04-20")
+
+    def test_lineup_shares_exclude_candidates_who_do_not_stand(self):
+        inputs, baseline = load_inputs()
+        for lineup in inputs["lineups"]:
+            self.assertAlmostEqual(sum(lineup["shares"].values()), 1)
+            for name in ("attal", "philippe", "retailleau", "lisnard"):
+                self.assertEqual(lineup["shares"][name] > 0, name in lineup["openCandidates"])
+            self.assertEqual(lineup["shares"]["abstention"], baseline["shares"]["abstention"])
 
     def test_summary_reconciles_duels_winners_and_groups_and_reserves_examples(self):
         def path(seed, winner, withdraw):
             events = [{"type": "withdrawal", "week": 1}] if withdraw else []
-            return {"seed": seed, "events": events, "runoff": {"finalists": ["le-pen", "melenchon"], "winner": winner}}
+            return {"seed": seed, "lineup": "x", "events": events, "runoff": {"finalists": ["le-pen", "melenchon"], "winner": winner}}
         paths = [path(10, "le-pen", True), path(11, "melenchon", False), path(12, "le-pen", True)]
         summary = summarize(paths, self.config, 8, validation=paths, sample_size=1)
-        self.assertEqual(summary["provenance"]["paths"], 3)
+        self.assertEqual(summary["lineups"][0]["paths"], 3)
         self.assertEqual(summary["duels"][0]["count"], 3)
         self.assertEqual(summary["duels"][0]["wins"], {"le-pen": 2, "melenchon": 1})
         self.assertEqual(sum(row["count"] for row in summary["winners"]), 3)

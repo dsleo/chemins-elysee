@@ -4,12 +4,11 @@ import rawEnsemble from "../../data/scenario-ensemble-2027.json";
 export type RunoffEvent = { id: string; title: string; logOddsShift: number };
 export type EnsemblePath = {
   seed: number;
+  lineup: string;
   weeks: { week: number; shares: Record<string, number> }[];
   firstRound: Record<string, number>;
   events: { week: number; type: string; actors: string[]; targets: string[] }[];
   runoff: { finalists: string[]; winner: string; shares: Record<string, number>; shocks: RunoffEvent[] };
-  unavailableOrdinaryResponses: number;
-  recordHash: string;
 };
 export type EnsembleDuel = { key: string; candidates: string[]; count: number; wins: Record<string, number> };
 export type EnsembleGroup = { key: string; duel: string; winner: string; withdrawal: boolean; count: number; exampleSeed: number };
@@ -20,6 +19,7 @@ export type Ensemble = {
   duels: EnsembleDuel[];
   winners: { candidate: string; count: number }[];
   pathGroups: EnsembleGroup[];
+  lineups: { id: string; openCandidates: string[]; configurations: number; pollsters: number; paths: number; duels: { key: string; count: number }[]; winners: { candidate: string; count: number }[] }[];
   runoffAssumptions: { ownRetention: number; ownCrossVote: number; eliminatedTurnout: number; distanceScale: number; candidatePositions: Record<string, number>; baselineUncommitted: string; secondRoundDates: { first: string; second: string } };
   validation: { paths: number; maxDuelFrequencyDifference: number; maxWinnerFrequencyDifference: number } | null;
 };

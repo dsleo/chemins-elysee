@@ -32,6 +32,12 @@ BASELINE_V2 = ROOT / "configs/trajectories/registered-baseline-2027-v2.json"
 # RMS over the seven polled roster pairs was 0.12), on top of polling error.
 UNPOLLED_MODEL_GAP = 0.28
 
+# Who stands is open for these four; a poll configuration naming exactly a given
+# subset of them is evidence for that ballot line-up and for no other.
+OPEN_CANDIDACIES = ("attal", "philippe", "retailleau", "lisnard")
+MIN_CONFIGURATIONS, MIN_POLLSTERS = 4, 2
+DRIFT_LAGS = range(6, 13)  # weeks; shorter changes are mostly sampling noise
+
 
 def _logit(share: float) -> float:
     if not math.isfinite(share) or not 0 <= share <= 1:
@@ -41,7 +47,7 @@ def _logit(share: float) -> float:
 
 
 def anchored_share(a: str, b: str, model_share_now: float, model_share_at_baseline: float,
-                   poll_inputs: Mapping[str, Any], rng: random.Random) -> float:
+                   poll_inputs: Mapping[str, Any], rng: random.Random, weeks: int = 0) -> float:
     """Return finalist ``a``'s runoff share against ``b``, with one error draw.
 
     Model shares are ``a``'s two-way share. For a polled pair the model only
@@ -54,11 +60,12 @@ def anchored_share(a: str, b: str, model_share_now: float, model_share_at_baseli
     value = sign * _logit(model_share_now)
     duel = poll_inputs["duels"]["pairs"].get(f"{first}|{second}")
     error = poll_inputs["error"]
+    drift = error.get("duelWeeklyLogitSd", 0.0) * math.sqrt(weeks)
     if duel is None:
-        value += rng.gauss(0, error["unpolledLogitSd"])
+        value += rng.gauss(0, math.hypot(error["unpolledLogitSd"], drift))
     else:
         value += _logit(duel["mean"]) - sign * _logit(model_share_at_baseline)
-        value += rng.gauss(0, error["duelLogitSd"])
+        value += rng.gauss(0, math.hypot(error["duelLogitSd"], drift))
     return 1 / (1 + math.exp(-sign * max(-50.0, min(50.0, value))))
 
 
@@ -73,19 +80,19 @@ def duel_error(elections: Mapping[str, Any]) -> dict[str, object]:
                       "result": round(result, 6), "logitError": round(_logit(result) - _logit(estimate), 6)})
     sd = math.sqrt(fmean(row["logitError"] ** 2 for row in basis))
     return {"duelLogitSd": round(sd, 6),
-            "unpolledLogitSd": round(math.hypot(sd, UNPOLLED_MODEL_GAP), 6),
+            "unpolledLogitSd": round(math.hypot(sd, UNPOLLED_MODEL_GAP), 6),  # replaced by the transfer fit
             "duelBasis": basis,
             "note": ("duelLogitSd is weakly estimated: RMS over two elections of the D'après les sondages "
                      "poll-based duel estimate dated the day before the first round. It omits drift from "
                      "today's polls to 2027, which must come from the simulated path and runoff shocks. "
-                     f"unpolledLogitSd adds an assumed model error of {UNPOLLED_MODEL_GAP} in quadrature.")}
+                     f"unpolledLogitSd adds the runoff model's misfit on polled duels in quadrature.")}
 
 
-def _read_polls(rows: list[dict[str, str]], since: str, tour: str) -> list[tuple[str, str, dict[str, float]]]:
+def _read_polls(rows: list[dict[str, str]], since: str, tour: str, every: bool = False) -> list[tuple[str, str, dict[str, float]]]:
     """Return (pollster, field end, shares summing to one) for each poll configuration."""
     polls: dict[tuple[str, str], list[dict[str, str]]] = defaultdict(list)
     for row in rows:
-        if row["tour"] == tour and row["terrain_fin"] >= since and (tour == "2" or row["configuration_principale"] == "1"):
+        if row["tour"] == tour and row["terrain_fin"] >= since and (every or tour == "2" or row["configuration_principale"] == "1"):
             polls[row["sondage_id"], row["configuration"]].append(row)
     result = []
     for key, group in sorted(polls.items()):
@@ -105,6 +112,61 @@ def _average(observations: list[tuple[str, float]]) -> dict[str, object]:
     return {"mean": round(fmean(fmean(v) for v in houses.values()), 6), "n": len(values),
             "pollsters": len(houses), "sd": round(pstdev(values), 6),
             "min": round(min(values), 6), "max": round(max(values), 6)}
+
+
+def duel_drift(polls: list[tuple[str, str, dict[str, float]]]) -> dict[str, object]:
+    """Weekly random-walk sd of a duel in logits, from how past duel polls moved."""
+    cells: dict = defaultdict(lambda: defaultdict(list))
+    for pollster, end, shares in polls:
+        first = sorted(shares)[0]
+        week = date.fromisoformat(end).toordinal() // 7
+        cells[tuple(sorted(shares))][week].append((pollster, _logit(shares[first])))
+    squared = []
+    for weeks in cells.values():
+        level = {week: _average(obs)["mean"] for week, obs in weeks.items()}
+        squared += [(level[w + lag] - level[w]) ** 2 / lag for w in level for lag in DRIFT_LAGS if w + lag in level]
+    return {"duelWeeklyLogitSd": round(math.sqrt(fmean(squared)), 6) if squared else 0.0,
+            "duelDriftObservations": len(squared)}
+
+
+def lineups(polls: list[tuple[str, str, dict[str, float]]]) -> list[dict[str, object]]:
+    """First-round averages per ballot line-up, one entry for each line-up polled enough."""
+    groups: dict[tuple, list] = defaultdict(list)
+    for pollster, _, shares in polls:
+        groups[tuple(c for c in OPEN_CANDIDACIES if c in shares)].append((pollster, shares))
+    result = []
+    for present, group in sorted(groups.items(), key=lambda g: (-len(g[1]), g[0])):
+        pollsters = {p for p, _ in group}
+        if len(group) < MIN_CONFIGURATIONS or len(pollsters) < MIN_POLLSTERS:
+            continue
+        candidates: dict[str, list] = defaultdict(list)
+        for pollster, shares in group:
+            for candidate, share in shares.items():
+                candidates[candidate].append((pollster, share))
+        result.append({"id": "-".join(present) or "none", "openCandidates": list(present),
+                       "configurations": len(group), "pollsters": len(pollsters),
+                       "candidates": {c: _average(v)["mean"] for c, v in sorted(candidates.items())}})
+    return result
+
+
+def fit_transfers(shares: Mapping[str, float], duels: Mapping[str, Any], config: Mapping[str, Any]) -> dict[str, object]:
+    """Grid-fit the two runoff transfer parameters to the polled duels."""
+    from scripts.trajectories.runoff_ensemble import transfer  # circular at import time
+    pairs = [(*key.split("|"), row["mean"]) for key, row in duels.items()
+             if set(key.split("|")) <= set(config["candidatePositions"])]
+    best = None
+    for scale in (x / 20 for x in range(2, 101)):
+        for turnout in (x / 50 for x in range(15, 51)):
+            trial = {**config, "distanceScale": scale, "eliminatedTurnout": turnout}
+            misses = []
+            for a, b, mean in pairs:
+                votes = transfer(shares, trial, a, b, 0.0)
+                misses.append(_logit(votes[a] / (votes[a] + votes[b])) - _logit(mean))
+            loss = math.sqrt(fmean(m * m for m in misses))
+            if best is None or loss < best[0]:
+                best = (loss, scale, turnout)
+    return {"distanceScale": best[1], "eliminatedTurnout": best[2], "rmsLogit": round(best[0], 6),
+            "pairs": len(pairs)}
 
 
 def build_poll_inputs(rows: list[dict[str, str]], elections: Mapping[str, Any], *, source_sha256: str,
@@ -136,9 +198,10 @@ def build_poll_inputs(rows: list[dict[str, str]], elections: Mapping[str, Any], 
             "source": {"file": "data/incoming/sondax.csv", "sha256": source_sha256},
             "method": "Each poll normalised to 1; mean within pollster, then across pollsters. A candidate absent from a configuration is not counted as zero.",
             "firstRound": {**first_meta, "candidates": {c: _average(v) for c, v in sorted(candidates.items())}},
+            "lineups": lineups(_read_polls(rows, first_meta["since"], "1", every=True)),
             "duels": {**duel_meta, "meanOf": "share of the first candidate in the key",
                       "pairs": {f"{a}|{b}": _average(v) for (a, b), v in sorted(duels.items())}},
-            "error": duel_error(elections)}
+            "error": {**duel_error(elections), **duel_drift(_read_polls(rows, "", "2"))}}
 
 
 def build_baseline_v2(v1: Mapping[str, Any], inputs: Mapping[str, Any]) -> dict[str, object]:
@@ -195,6 +258,10 @@ def main() -> None:
         source_sha256=sha256(raw).hexdigest(), first_days=args.first_days, duel_days=args.duel_days,
     )
     baseline = build_baseline_v2(json.loads(args.baseline.read_text(encoding="utf-8")), inputs)
+    from scripts.trajectories.runoff_ensemble import CONFIG
+    fit = fit_transfers(baseline["shares"], inputs["duels"]["pairs"], json.loads(CONFIG.read_text()))
+    inputs["transferFit"] = fit
+    inputs["error"]["unpolledLogitSd"] = round(math.hypot(inputs["error"]["duelLogitSd"], fit["rmsLogit"]), 6)
     for path, value in ((args.output, inputs), (args.baseline_output, baseline)):
         path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
         print(f"Wrote {path}")

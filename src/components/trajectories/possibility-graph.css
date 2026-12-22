@@ -30,3 +30,14 @@
 .rounds-navigation a{display:inline-block;padding:10px 0}
 @media(max-width:700px){.outcome-columns button{padding:5px 0}.outcome-columns button strong,.outcome-columns button span{overflow-wrap:normal;word-break:normal;hyphens:none;font-size:8.5px;letter-spacing:-.01em}.continuous-event{height:34px}}
 .event-count{color:var(--orange-dark);font-weight:700;margin-left:6px}
+
+.lineups { margin: 2rem auto; max-width: 60rem; padding: 0 1rem; }
+.lineups table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.lineups th, .lineups td { border-top: 1px solid var(--rule); padding: .6rem .4rem; text-align: left; vertical-align: top; }
+.lineups th small { display: block; font-weight: 400; opacity: .7; }
+@media (max-width: 700px) {
+  .lineups thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lineups tr, .lineups th, .lineups td { display: block; }
+  .lineups th, .lineups td { border: 0; padding: .2rem 0; }
+  .lineups tr { border-top: 1px solid var(--rule); padding: .5rem 0; }
+}
