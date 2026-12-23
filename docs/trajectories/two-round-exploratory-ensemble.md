@@ -11,11 +11,13 @@ python3 -m scripts.trajectories.first_round_noise     # only to refit the first-
 npm run scenario:two-round                            # a few minutes, no model calls
 ```
 
-The deploy workflow runs the second and fourth steps on every build and keeps the committed files if they fail. Each run writes a summary to `data/trajectories/snapshots/<polls as of>.json`. CI keeps its copy as a 90-day artifact only; a permanent archive means committing the file.
+The deploy workflow runs the second and fourth steps on every build. If they fail, nothing is deployed: the site keeps its last figures and the run is red. Two cases need a person: someone without a position polling at 5% or more, and the last forecast, which must be committed before the first round (the model does not cover the campaign between the rounds). Scheduled deploys stop on the eve and day of each round. Each run writes a summary to `data/trajectories/snapshots/<polls as of>.json`. CI keeps its copy as a 90-day artifact only; a permanent archive means committing the file.
 
 ## What is simulated
 
 - **Start:** the Monday after the latest poll, up to the first round.
+- **Poll average:** a poll loses half its weight every 7 days; a pollster counts as much as its freshest poll; 45-day window (106 for duels). In the 2017 and 2022 polls, a shorter half-life always predicted later polls better, 1 to 14 and 22 to 35 days ahead (error in points 22 to 35 days ahead, 2017 / 2022: 3 days 2.65 / 1.80, 7 days 2.72 / 1.83, 14 days 2.80 / 1.88, no weighting 2.95 / 1.98). 7 rather than 3 because each 2027 line-up has few polls. The page shows the result at 3, 14 and 28 days.
+- **Age of the polls:** drift runs from the polls' mean date, per line-up and per duel, not from the start date.
 - **Line-ups:** polls disagree on who stands among Attal, Philippe, Retailleau and Lisnard. Each combination tested in at least 4 configurations by 2 pollsters is a line-up, with its own poll averages. Line-ups get equal weight (a judgment) and the page shows each one. Other candidacies, including a left alliance, are not varied: polls do not test them enough.
 - **Events:** the controlled generator (`coupled_demo` with the `policy_2027` rules) draws dated visits, proposals, statements, interviews, endorsements, agreements, legal steps, debates and context events, with an intensity each. Withdrawals and Jordan Bardella taking Marine Le Pen's ballot slot come from a judgment table (`ExitAssumptions`) scaled to the weeks left.
 - **Event effects:** precomputed, see below.
@@ -51,6 +53,7 @@ Both are measured on 400 separate seeds (each simulated with and without events)
 
 ### Open issues
 
+- **Average tilt:** events do not cancel out. Over 280 campaigns with and without them (seeds 310000 to 310279, before noise), the first-round share moves by −1.57 points for Lisnard, −1.22 for Philippe, −0.44 for Mélenchon and +0.81 for Le Pen (standard error under 0.1). Without events Le Pen wins 65% of campaigns instead of 71%. No past data confirm this tilt.
 - **Announcements:** nothing generates their content, so which ones land badly is a seeded draw.
 - **Debates:** the participant judged most convincing and the one in difficulty are drawn at random, whatever their size or past form. Who wins a debate is not modelled.
 - **Accuracy:** not demonstrated; see the backtest.
@@ -107,5 +110,7 @@ A candidate who drops out no longer has their voters split in proportion to ever
 **Declared withdrawals.** `WITHDRAWN` in `runoff_ensemble.py` takes a candidate off the 2027 ballot and redistributes their polled share by the same rule (Marine Tondelier, 13 December 2026).
 
 ## Judicial affairs (campaign timing)
+
+The weekly odds of moving between stages come from a single 2017 case, Fillon's. The cases are simulated for a drawn candidate, but the published files name nobody and give no effect (`UNNAMED` in `runoff_ensemble.py`), since the effect would reveal who it was.
 
 One matter per candidate and per campaign. Assumed minimum delays: 2 weeks from opening to investigation, 3 more to a charge, 12 from opening to a judgment, 1 to an appeal (`MIN_WEEKS` in [`scheduled_sequences.py`](../../scripts/trajectories/scheduled_sequences.py)). An appeal moves no votes. These are judgments, not fits.

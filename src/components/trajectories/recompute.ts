@@ -7,7 +7,9 @@ type Exit = [candidate: string, week: number, gains: Record<string, number>, los
 type Draw = [lineup: number, day: number[], shift: number, z: number, exits: Exit[], aliases: Record<string, string>];
 export type Draws = {
   model: { ids: string[]; positions: number[]; ownRetention: number; ownCrossVote: number; eliminatedTurnout: number; distanceScale: number;
-    pairs: Record<string, number>; unpolledSd: number; duelSd: number; drift: number; lineups: number[][] };
+    pairs: Record<string, number>; unpolledSd: number; duelSd: number; lineups: number[][];
+    /** Weekly duel drift (logits), weeks simulated, and how old each duel average already is, in weeks. */
+    weeklySd: number; weeks: number; pairAges: Record<string, number> };
   draws: Draw[];
 };
 type Shares = Record<string, number>;
@@ -63,11 +65,13 @@ function runoff(model: Draws["model"], day: Shares, [lineup, , shift, z, , alias
   const [namedA, namedB] = [a, b].map(id => aliases[id] ?? id);
   const sign = namedA < namedB ? 1 : -1;
   let value = sign * logit(share(day, shift));
-  const poll = model.pairs[duelKey([namedA, namedB])];
-  if (poll === undefined) value += z * Math.hypot(model.unpolledSd, model.drift);
+  const pair = duelKey([namedA, namedB]);
+  const poll = model.pairs[pair];
+  const drift = model.weeklySd * Math.sqrt(model.weeks + (poll === undefined ? 0 : model.pairAges[pair] ?? 0));
+  if (poll === undefined) value += z * Math.hypot(model.unpolledSd, drift);
   else {
     const base = Object.fromEntries(ids.map((id, i) => [id, model.lineups[lineup][i]]));
-    value += logit(poll) - sign * logit(share(base, 0)) + z * Math.hypot(model.duelSd, model.drift);
+    value += logit(poll) - sign * logit(share(base, 0)) + z * Math.hypot(model.duelSd, drift);
   }
   const first = logistic(sign * value);
   return { finalists: [namedA, namedB], winner: first >= 0.5 ? namedA : namedB, shares: { [namedA]: first, [namedB]: 1 - first } };

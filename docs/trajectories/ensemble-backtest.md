@@ -1,21 +1,24 @@
 # Ensemble backtest on 2017 and 2022
 
-`python3 -m scripts.trajectories.backtest_ensemble` runs withdrawals, drift and poll error from about 17 weeks before each past first round and scores them against the results. Campaign event effects are not included: their [cells](two-round-exploratory-ensemble.md#event-effects) name 2027 candidates. Output: [`ensemble-backtest.json`](../../data/trajectories/historical/ensemble-backtest.json).
+`python3 -m scripts.trajectories.backtest_ensemble` runs withdrawals, drift and poll error from 15 weeks (2017) and 17 weeks (2022) before the first round and scores them against the results. Campaign event effects are not included: their [cells](two-round-exploratory-ensemble.md#event-effects) name 2027 candidates. Output: [`ensemble-backtest.json`](../../data/trajectories/historical/ensemble-backtest.json).
 
-Each election uses first-round noise fitted on the **other** election. The ballot roster and the left-right positions in the runoff model are set with hindsight. The transfer parameters come from the 2027 positions file, not from these elections, and no duel polls are used, so every runoff is the spatial model with the larger error.
+The start is the same recency-weighted poll average as in 2027, with drift counted from the polls' mean date. Each election uses first-round noise fitted on the **other** election; the runoff error uses both. The ballot roster and the left-right positions in the runoff model are set with hindsight. The transfer parameters come from the 2027 positions file, not from these elections, and no duel polls are used, so every runoff is the spatial model with the larger error.
 
 ## Results (2,000 draws each)
 
 | | 2017 (from 8 Jan) | 2022 (from 12 Dec 2021) |
 | --- | ---: | ---: |
 | Candidates scored | 9 | 12 |
-| Results inside the 50% range | 6 | 5 |
+| Results inside the 50% range | 7 | 5 |
 | Results inside the 90% range | 8 | 10 |
-| Probability given to the actual finalists | 22% | 25% |
-| Probability given to the actual winner | 28% | 55% |
-| Mean CRPS, points (lower is better) | 1.75 | 2.97 |
+| Probability given to the actual finalists | 24% | 28% |
+| Probability given to the actual winner | 28% | 57% |
+| Mean CRPS, points (lower is better) | 1.75 | 2.90 |
+| Repeating the starting polls, mean absolute error | 2.73 | 4.03 |
 
-The previous generator (Gaussian noise, narrative events) scored 1.76 and 2.93. The changes did not improve these two elections; two elections cannot tell such differences apart.
+The last row is a weak benchmark: it carries no uncertainty.
+
+The previous generator (Gaussian noise, narrative events) scored 1.76 and 2.93, and the plain 45-day poll average 1.75 and 2.97. The changes did not improve these two elections; two elections cannot tell such differences apart.
 
 The table above excludes events: their cells name 2027 candidates. They are scored separately below.
 
@@ -35,6 +38,14 @@ The table above excludes events: their cells name 2027 candidates. They are scor
 **The events do slightly better than assuming no effect**, by 2% over both elections. The 90% interval of the pooled gain is 0.32 to 1.06, and the ensemble uses 0.65. Targeting publics did not improve the fit (correlation 0.16 before and after); the gain rose because profiles outside them now react by half.
 
 By type, on the candidate the event is about: visits (8 of 12 right sign), endorsements (7 of 9), proposals (6 of 7), statements (4 of 6) and the two legal events (2 of 2) have the sign the polls showed. Interviews showed no average movement.
+
+### Checks on the gain
+
+- **Shuffling dates:** giving each event another event's date (1,000 shuffles, within an election) reaches the fitted gain 0.3% of the time.
+- **Nearby events share the same polls:** resampling blocks of 1 to 4 weeks instead of single events leaves the 90% interval at about 0.3 to 1.0.
+- **A trivial rule**, the same amount for whoever the event is about, scores 0.6310 against 0.6192 for the cells and 0.6315 for no effect. The cells are better in 89% of resamples: not conclusive.
+
+These were one-off checks (23 December 2026), not part of the script.
 
 ### This is not an independent test
 

@@ -29,7 +29,7 @@ from scripts.trajectories import withdrawal_transfer
 from scripts.trajectories.coupled_demo import run_coupled_demo
 from scripts.trajectories.event_cells import ANNOUNCEMENTS, BENEFICIARY_EVENTS, GAIN, LIBRARY, OUTSIDE_REACH, UNPOPULAR_SHARE, EventCells, Responder, wording
 from scripts.trajectories.first_round_noise import apply_noise
-from scripts.trajectories.poll_inputs_2027 import BASELINE_V2 as BASELINE, POLL_INPUTS, anchored_share
+from scripts.trajectories.poll_inputs_2027 import BASELINE_V2 as BASELINE, POLL_INPUTS, anchored_share, duel_lead_weeks
 from scripts.trajectories.policy_2027 import (
     CALENDAR_2027, REPLACEMENT_CLAIM_PREFIX, CampaignCalendar, draw_exits,
 )
@@ -39,9 +39,12 @@ NOISE = ROOT / "configs/trajectories/first-round-noise.json"
 CONFIG = ROOT / "configs/trajectories/runoff-2027-illustrative.json"
 OUTPUT = ROOT / "src/data/scenario-ensemble-2027.json"
 SNAPSHOTS = ROOT / "data/trajectories/snapshots"
-MODEL_VERSION = "fr-2027-event-cells-v4"
+MODEL_VERSION = "fr-2027-event-cells-v5"
 # Real withdrawals declared since the polls were taken: their voters follow the dropout rule.
 WITHDRAWN = {"tondelier": "2026-12-13"}
+# The generator draws invented court cases for real people. They count in the simulation, but the published
+# files never say whom one concerned, nor what it moved (which would give the name away).
+UNNAMED = ("judicial_matter_opened", "investigation_opened", "charge_issued", "decision_issued", "appeal_filed")
 DEBATE_DATES = ("2027-01-18", "2027-02-15", "2027-03-15", "2027-04-05")  # assumption
 
 
@@ -124,10 +127,13 @@ def runoff(shares: dict[str, float], config: dict, seed: int,
 def rolling_calendar(as_of: str) -> CampaignCalendar:
     """Calendar from the Monday after the latest poll to the first round."""
     polled = date.fromisoformat(as_of)
+    vote = date.fromisoformat(CALENDAR_2027.first_round_date)
+    if polled >= vote:
+        raise ValueError("The first round is over: this model does not simulate the campaign between the two rounds")
     start = polled + timedelta(days=(7 - polled.weekday()) % 7)
-    weeks = math.ceil((date.fromisoformat(CALENDAR_2027.first_round_date) - start).days / 7)
-    if weeks < 1:
-        raise ValueError("The latest poll is not before the first round")
+    if start >= vote:  # last days: one final, partial week from the day after the poll
+        start = polled + timedelta(days=1)
+    weeks = max(1, math.ceil((vote - start).days / 7))
     # Exit probabilities were set for a whole campaign; scale them to the time left.
     left = lambda p: 1 - (1 - p) ** (weeks / CALENDAR_2027.weeks)
     exits = CALENDAR_2027.exits
@@ -148,7 +154,7 @@ def lineup_baselines(baseline: dict, inputs: dict) -> list[dict]:
         shares = {name: 0.0 for name in baseline["activeCandidates"]}
         shares.update({c: mass * lineup["candidates"][c] / total for c in active})
         shares.update({k: baseline["shares"][k] for k in ("abstention", "other")})
-        result.append({**{k: lineup[k] for k in ("id", "openCandidates", "configurations", "pollsters")},
+        result.append({**{k: lineup[k] for k in ("id", "openCandidates", "configurations", "pollsters", "meanAgeDays")},
                        "active": active, "shares": shares})
     return result
 
@@ -213,6 +219,8 @@ def path_events(record: dict, responder: Responder) -> tuple[list[dict], dict[st
             event["_exit"] = [departed, event["week"], {k: round(v, 6) for k, v in change["netChange"].items()
                                                         if v > 0 and k not in ("other", "abstention")}, round(-lost, 6)]
             event["effect"] = dict(sorted(gains.items(), key=lambda x: -x[1])[:4])
+        if kind in UNNAMED:
+            event = {"week": event["week"], "type": kind, "intensity": event["intensity"], "actors": [], "targets": []}
         events.append(event)
     return events, aliases
 
@@ -311,8 +319,8 @@ def compute_path(seed: int, inputs: dict, impacts: bool = True) -> dict:
     overlap = inputs.get("overlap") if impacts else None
     if overlap:
         shares = without_average_turnout(shares, overlap["turnout"])
-        noise = {**noise, "drift": {**noise["drift"], "scale": noise["drift"]["scale"] * overlap["driftScale"]}}
-    weekly, election_day = apply_noise(shares, noise, seed)
+        noise = {**noise, "lead": noise["drift"], "drift": {**noise["drift"], "scale": noise["drift"]["scale"] * overlap["driftScale"]}}
+    weekly, election_day = apply_noise(shares, noise, seed, lineup["leadWeeks"])
     events, aliases = path_events(record, responder) if impacts else ([], {s: n for s, (n, _) in replaced.items()})
     # What the page needs to redo both rounds after a change to the dropout transfers (recompute.ts).
     draw = {"lineup": lineup["id"], "day": {k: round(v, 7) for k, v in election_day.items() if k not in ("abstention", "other")},
@@ -336,7 +344,8 @@ def write_draws(path: Path, draws: list[dict], inputs: dict) -> None:
              **{k: config[k] for k in ("ownRetention", "ownCrossVote", "eliminatedTurnout", "distanceScale")},
              "pairs": {k: v["mean"] for k, v in inputs["polls"]["duels"]["pairs"].items()},
              "unpolledSd": error["unpolledLogitSd"], "duelSd": error.get("duelLogitSd", 0.0),
-             "drift": error.get("duelWeeklyLogitSd", 0.0) * math.sqrt(inputs["calendar"].weeks),
+             "weeklySd": error.get("duelWeeklyLogitSd", 0.0), "weeks": inputs["calendar"].weeks,
+             "pairAges": {k: duel_lead_weeks(inputs["polls"], v) for k, v in inputs["polls"]["duels"]["pairs"].items()},
              "lineups": [[x["shares"].get(c, 0.0) for c in ids] for x in inputs["lineups"]]}
     rows = [[lineups.index(d["lineup"]), [d["day"].get(c, 0.0) for c in ids], d["shift"], d["z"],
              d["exits"], d["aliases"]] for d in draws]
@@ -405,18 +414,42 @@ def summarize(paths: list[dict], config: dict, seed: int, validation: list[dict]
             "lineups": by_lineup, "validation": validation_summary}
 
 
-def load_inputs() -> tuple[dict, dict]:
+def load_inputs(alternative: dict | None = None) -> tuple[dict, dict]:
+    """The published inputs, or the same with the poll averages of another half-life."""
     config = json.loads(CONFIG.read_text())
     baseline = json.loads(BASELINE.read_text())
-    polls = json.loads(POLL_INPUTS.read_text())
+    polls = {**json.loads(POLL_INPUTS.read_text()), **(alternative or {})}
+    calendar = rolling_calendar(polls["asOf"])
+    polls["gapDays"] = (date.fromisoformat(calendar.start_date) - date.fromisoformat(polls["asOf"])).days
     config.update({k: polls["transferFit"][k] for k in ("distanceScale", "eliminatedTurnout")})
     validate_runoff_config(config, set(baseline["activeCandidates"]))
     lineups = remove_withdrawn(lineup_baselines(baseline, polls), config["candidatePositions"])
     if not lineups:
         raise ValueError("No ballot line-up is polled often enough")
-    return {"config": config, "lineups": lineups, "polls": polls, "calendar": rolling_calendar(polls["asOf"]),
+    for lineup in lineups:
+        lineup["leadWeeks"] = (lineup["meanAgeDays"] + polls["gapDays"]) / 7
+    return {"config": config, "lineups": lineups, "polls": polls, "calendar": calendar,
             "choiceUniverseVersion": baseline["choiceUniverseVersion"],
             "noise": json.loads(NOISE.read_text())["pooled"]}, baseline
+
+
+def winners_of(paths) -> list[dict]:
+    return [{"candidate": k, "count": v} for k, v in Counter(p["runoff"]["winner"] for p in paths).most_common()]
+
+
+def sensitivity(pool, inputs: dict, seeds: range, directory: Path) -> dict:
+    """Who wins without any event, and with older polls counting less or more (same seeds)."""
+    count = len(seeds)
+    plain = pool.map(partial(compute_path, inputs=inputs, impacts=False), seeds, chunksize=8)
+    result = {"withoutEvents": {"paths": count, "winners": winners_of(plain)}, "halfLives": []}
+    for alternative in inputs["polls"]["alternatives"]:
+        days = alternative["halfLifeDays"]
+        folder = directory / f"half-life-{days}"
+        folder.mkdir()
+        other = {**prepare_inputs(load_inputs(alternative)[0], folder), "overlap": inputs["overlap"]}
+        result["halfLives"].append({"days": days, "paths": count, "winners": winners_of(
+            pool.map(partial(compute_path, inputs=other), seeds, chunksize=8))})
+    return result
 
 
 def main() -> None:
@@ -429,6 +462,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=6)
     parser.add_argument("--overlap-paths", type=int, default=400)
     parser.add_argument("--overlap-seed", type=int, default=510000)
+    parser.add_argument("--sensitivity-paths", type=int, default=1000)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--snapshots", type=Path, default=SNAPSHOTS)
     args = parser.parse_args()
@@ -446,11 +480,15 @@ def main() -> None:
         work = partial(compute_path, inputs=inputs)
         primary = list(pool.map(work, primary_seeds, chunksize=8))
         validation = list(pool.map(work, validation_seeds, chunksize=8))
+        tests = sensitivity(pool, inputs, primary_seeds[:args.sensitivity_paths], Path(directory))
     draws = [path.pop("draw") for path in primary]
     for path in validation:
         path.pop("draw")
     result = summarize(primary, inputs["config"], args.seed, validation, args.sample_size)
     calendar, lineups = inputs["calendar"], inputs["lineups"]
+    tests["halfLives"].append({"days": inputs["polls"]["halfLifeDays"], "paths": args.paths, "winners": result["winners"]})
+    tests["halfLives"].sort(key=lambda row: row["days"])
+    result["sensitivity"] = tests
     result["provenance"] = {"policy": MODEL_VERSION, "start": calendar.start_date, "weeks": calendar.weeks,
         "primarySeed": args.seed, "validationSeed": args.validation_seed, "paths": args.paths,
         "firstRoundResponse": "precomputed_candidate_named_cells_by_age_band_historical_drift_and_poll_error",
@@ -459,6 +497,8 @@ def main() -> None:
         "driftScaleBesideEvents": round(inputs["overlap"]["driftScale"], 4),
         "eventVarianceShareOfDrift": round(inputs["overlap"]["eventVarianceRatio"], 4),
         "averageTurnoutEffectRemoved": round(inputs["overlap"]["turnout"][-1], 4),
+        "halfLifeDays": inputs["polls"]["halfLifeDays"],
+        "pollAgeDays": round(fmean(x["meanAgeDays"] for x in lineups), 2),
         "pollsAsOf": inputs["polls"]["asOf"], "noiseSha256": file_sha(NOISE), "pollInputsSha256": file_sha(POLL_INPUTS),
         "baselineSha256": file_sha(BASELINE), "runoffConfigSha256": file_sha(CONFIG),
         "runoffCodeSha256": file_sha(Path(__file__)), "excludedFromRunoff": inputs["config"]["baselineUncommitted"]}
@@ -467,14 +507,15 @@ def main() -> None:
     # Equal-weight mixture over line-ups: the starting point the page draws from.
     result["baselineShares"] = {k: round(sum(x["shares"][k] for x in lineups) / len(lineups), 6) for k in baseline["shares"]}
     result["wording"] = wording()
-    result["publics"] = {"outsideReach": OUTSIDE_REACH, "events": inputs["cells"].groups()}
+    result["publics"] = {"outsideReach": OUTSIDE_REACH, "events": {
+        key: value for key, value in inputs["cells"].groups().items() if key.split("|")[0] not in UNNAMED}}
     result["transfer"] = withdrawal_transfer.published(result["baselineShares"], inputs["config"]["candidatePositions"])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     result["provenance"]["withdrawn"] = WITHDRAWN
     write_draws(args.output.with_name("scenario-draws-2027.json"), draws, inputs)
     args.output.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n")
     args.snapshots.mkdir(parents=True, exist_ok=True)
-    snapshot = {k: result[k] for k in ("provenance", "duels", "winners", "lineups")}
+    snapshot = {k: result[k] for k in ("provenance", "duels", "winners", "lineups", "sensitivity")}
     (args.snapshots / f"{inputs['polls']['asOf']}.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=1) + "\n")
     print(f"Wrote {args.output}; {len(result['paths'])} display paths; validation {result['validation']}", flush=True)
 

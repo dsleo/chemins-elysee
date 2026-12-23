@@ -20,14 +20,14 @@ export function ElectionRounds({ year, ensemble }: { year: Year; ensemble: Ensem
   const view = views[shown];
   const date = (item: View) => frDate(item.start, "long");
 
-  const share = (item: View, id: string) => (item.winners.find(winner => winner.candidate === id)?.count ?? 0) / item.paths;
+  const tally = (item: Pick<View, "winners" | "paths">, id: string) => (item.winners.find(winner => winner.candidate === id)?.count ?? 0) / item.paths;
   const ranked = [...new Set(views.flatMap(item => item.winners.map(winner => winner.candidate)))];
   const first = [...new Set(views.flatMap(item => item.winners.slice(0, SHOWN).map(winner => winner.candidate)))];
   const winners = (ids: string[], label: string) => <table className="home-winners" aria-label={label}>
     <thead className={views.length > 1 ? undefined : "is-hidden"}><tr><th scope="col">Candidat</th>{views.map(item => <th scope="col" key={item.start}>Vu du {date(item)}</th>)}</tr></thead>
     <tbody>{ids.map(id => <tr key={id}>
       <th scope="row">{name(id)}</th>
-      {views.map(item => <td key={item.start}><strong>{percent(share(item, id))}</strong><i aria-hidden="true"><b style={{ width: `${100 * share(item, id)}%` }} /></i></td>)}
+      {views.map(item => <td key={item.start}><strong>{percent(tally(item, id))}</strong><i aria-hidden="true"><b style={{ width: `${100 * tally(item, id)}%` }} /></i></td>)}
     </tr>)}</tbody>
   </table>;
 
@@ -39,15 +39,22 @@ export function ElectionRounds({ year, ensemble }: { year: Year; ensemble: Ensem
       <p><span>{name(a)} gagne {percent(item.wins[a] / item.count)}</span><span>{name(b)} {percent(item.wins[b] / item.count)}</span></p>
     </li>;
   };
+  const { sensitivity } = ensemble;
+  const leaders = ensemble.winners.slice(0, 2).map(winner => winner.candidate);
+  const range = (id: string) => {
+    const shares = [early, ...sensitivity!.halfLives].map(item => tally(item, id));
+    return `entre ${percent(Math.min(...shares))} et ${percent(Math.max(...shares))} des campagnes`;
+  };
   const rest = ranked.filter(id => !first.includes(id));
 
   return <>
-    {elected && <p className="home-real">En réalité, <strong>{elected[0][0]}</strong> a gagné avec {percent(elected[0][1] / 100)} face à {elected[1][0]}. La même simulation est lancée à deux dates ; chacune ignore tout ce qui l’a suivie{year === 2017 && " (l’affaire Fillon est révélée le 25 janvier)"}.</p>}
+    {elected && <p className="home-real">En réalité, <strong>{elected[0][0]}</strong> a gagné avec {percent(elected[0][1] / 100)} face à {elected[1][0]}. La même simulation est lancée à deux dates{year === 2017 && ", avant et après l’affaire Fillon, révélée le 25 janvier"}. Elle part des seuls sondages connus ce jour-là. Mais les candidats, leurs positions et la taille des effets ont été fixés en connaissant la suite.</p>}
     <section aria-labelledby="winners-title">
       <h2 id="winners-title">Qui l’emporte ?</h2>
-      <p className="home-hint">Part des {early.paths.toLocaleString("fr-FR")} campagnes simulées gagnées par chacun.</p>
+      <p className="home-hint">Part des {early.paths.toLocaleString("fr-FR")} campagnes simulées gagnées par chacun.{year === 2027 && ` Derniers sondages pris en compte : ${frDate(ensemble.provenance.pollsAsOf, "long", true)}.`}</p>
       {winners(first, "Vainqueurs les plus fréquents")}
       {rest.length > 0 && <details><summary>Les {rest.length} autres vainqueurs</summary>{winners(rest, "Autres vainqueurs")}</details>}
+      {sensitivity && <p className="home-hint home-sensitivity">Ces chiffres dépendent de nos choix. Si l’on donne plus ou moins de poids aux sondages récents, {leaders.map(id => `${name(id)} gagne ${range(id)}`).join(" et ")}. Sans aucun événement simulé, {name(leaders[0])} gagne {percent(tally(sensitivity.withoutEvents, leaders[0]))} des campagnes.</p>}
     </section>
     <section aria-labelledby="duels-title">
       <h2 id="duels-title">Quel second tour ?</h2>

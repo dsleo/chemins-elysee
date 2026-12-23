@@ -39,6 +39,6 @@ export function ScenarioHome() {
       <ol className="home-events">{events.map(event => <li key={`${event.date}-${event.title}`}><time dateTime={event.date}>{frDate(event.date, "short", true)}</time>{event.url ? <a href={event.url} target="_blank" rel="noreferrer">{event.title}</a> : <span>{event.title}</span>}</li>)}</ol>
       <p>Résultats : <a href="https://dapreslessondages.fr/donnees/" target="_blank" rel="noreferrer">D’après les sondages</a> ; sondages : <a href={past.source} target="_blank" rel="noreferrer">{year === 2017 ? "Depuis1958" : "NSPPolls"}</a> ({past.licence}).</p>
     </details>}
-    <p className="home-method">Les événements sont inventés et leurs effets viennent de profils synthétiques{past && " ; pour les élections passées, candidats et positions sont fixés en connaissant la suite"}. <Link href="/scenarios/methode">Comment c’est calculé →</Link></p>
+    <p className="home-method">L’écart entre les campagnes vient surtout de la dérive de l’opinion et de l’erreur des sondages. Les événements sont inventés ; leurs effets viennent de profils synthétiques. <Link href="/scenarios/methode">Comment c’est calculé →</Link></p>
   </main>;
 }

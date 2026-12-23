@@ -34,3 +34,4 @@
 .home-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .home-dates button { padding: 8px 14px; border: 1px solid var(--rule); background: none; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
 .home-dates button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.home-sensitivity { margin: 16px 0 0; line-height: 1.6; }

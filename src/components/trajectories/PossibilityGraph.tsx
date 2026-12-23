@@ -7,7 +7,7 @@ import { noEdits, recompute, type Draws } from "./recompute";
 import { TwoRoundGraph, type GraphEvent } from "./TwoRoundGraph";
 import { YearSwitch } from "./YearSwitch";
 import { useEnsemble, useYear } from "./useYear";
-import { candidateName, eventName, eventPublics, eventWording, visible, frDate, weekStart, type Ensemble, type Year } from "./ensemble-data";
+import { candidateName, eventName, eventPublics, eventWording, isJudicial, visible, frDate, weekStart, type Ensemble, type Year } from "./ensemble-data";
 import { Sheet } from "./Sheet";
 import "./possibility-graph.css";
 
@@ -48,6 +48,7 @@ function SimulatedDetail({ ensemble, event }: { ensemble: Ensemble; event: Extra
       {sentences.map(sentence => <blockquote key={sentence} className="event-wording">{sentence}</blockquote>)}
       {ensemble.names && <p className="sheet-note">Pour les élections passées, aucune réaction n’a été demandée à un modèle : l’effet vient d’une règle sans noms tirée de ces phrases.</p>}
     </>}
+    {isJudicial(event) && <p className="sheet-note">Affaire inventée. Le modèle tire au sort le candidat concerné ; le site ne nomme personne.</p>}
     {publics.length > 0 && <>
       <h3>Publics concernés</h3>
       {publics.map(group => <div key={group.id ?? ""}>

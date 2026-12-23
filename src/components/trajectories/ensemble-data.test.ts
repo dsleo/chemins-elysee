@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadEnsemble, years, type Ensemble, type Year, strongestEvents, eventWording, duelKey, groupEvents, groupFor } from "./ensemble-data";
+import { loadEnsemble, years, type Ensemble, type Year, strongestEvents, eventWording, isJudicial, duelKey, groupEvents, groupFor } from "./ensemble-data";
 
 const ensembles = Object.fromEntries(await Promise.all(years.map(async year => [year, await loadEnsemble(year)]))) as Record<Year, Ensemble>;
 const ensemble = ensembles[2027];
@@ -79,5 +79,18 @@ describe("eventWording", () => {
         expect(sentences.join()).not.toContain("{name}");
       }
     }
+  });
+  it("never names anyone in a simulated court case", () => {
+    for (const year of years) {
+      const events = ensembles[year].paths.flatMap(path => path.events).filter(isJudicial);
+      expect(events.length).toBeGreaterThan(0);
+      for (const event of events) {
+        expect([...event.actors, ...event.targets]).toEqual([]);
+        expect(event.effect).toBeUndefined();
+      }
+    }
+    const say = (type: string, intensity: string) => eventWording(ensemble, { type, actors: [], intensity })[0];
+    expect(say("charge_issued", "ordinary")).toContain("Une mise en examen d’un candidat");
+    expect(say("charge_issued", "high")).toMatch(/^Un candidat est mis en examen.* le candidat maintient/);
   });
 });

@@ -11,6 +11,7 @@ import pathTest from "../../../../data/trajectories/historical/ensemble-backtest
 import e2017 from "../../../data/scenario-ensemble-2017.json";
 import e2022 from "../../../data/scenario-ensemble-2022.json";
 import e2027 from "../../../data/scenario-ensemble-2027.json";
+import late from "../../../data/scenario-late.json";
 import "../../../components/radar/radar.css";
 import "../../../components/trajectories/possibility-graph.css";
 import "katex/dist/katex.min.css";
@@ -31,6 +32,19 @@ const tn = (value: number, digits = 2) => num(value, digits).replace(",", "{,}")
 const tex = (source: string, displayMode = false) => ({ __html: katex.renderToString(source, { displayMode }) });
 const Eq = ({ children }: { children: string }) => <div className="eq" tabIndex={0} dangerouslySetInnerHTML={tex(children, true)} />;
 const M = ({ children }: { children: string }) => <span dangerouslySetInnerHTML={tex(children)} />;
+
+type Tally = { paths: number; winners: { candidate: string; count: number }[] };
+/** Fields written by the daily rebuild, typed here because the JSON is replaced each day. */
+const weighting = polls as unknown as {
+  halfLifeDays: number; firstRound: { meanAgeDays: number };
+  unmodelled: { id: string; mean: number; configurations: number }[];
+};
+const { sensitivity } = e2027 as unknown as { sensitivity: { withoutEvents: Tally; halfLives: (Tally & { days: number })[] } };
+const startError = (year: "2017" | "2022") => (pathTest.elections[year] as unknown as { startPollErrorPoints: number }).startPollErrorPoints;
+
+const nameOf = (id: string) => pollCandidates.find((item) => item.id === id)?.name ?? (id === "bardella" ? "Jordan Bardella" : id.split("-").map((part) => part[0].toUpperCase() + part.slice(1)).join(" "));
+const frDay = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const frequency = (run: Tally, id: string) => (run.winners.find((item) => item.candidate === id)?.count ?? 0) / run.paths;
 
 /** Sign agreement and average move on the candidate each past event is about, by event type. */
 function byType() {
@@ -60,6 +74,12 @@ export default function SimulationMethodPage() {
   const { error, transferFit: fit } = polls;
   const tests = pathTest.elections;
   const events = eventTest.pooled;
+  const published: Tally = { paths: run.paths, winners: e2027.winners };
+  const leaders = e2027.winners.slice(0, 3).map((item) => item.candidate);
+  const leader = leaders[0];
+  const spread = [published, ...sensitivity.halfLives].map((item) => frequency(item, leader));
+  // Weeks of drift already owed on the first day: age of the average, plus the wait until the calendar starts.
+  const lateWeeks = (run.pollAgeDays + (Date.parse(run.start) - Date.parse(polls.asOf)) / 864e5) / 7;
 
   return (
     <>
@@ -70,6 +90,16 @@ export default function SimulationMethodPage() {
           <h1>Comment la campagne est simulée</h1>
           <p>Ce n’est pas une prévision. C’est un générateur de campagnes possibles : {num(run.paths, 0)} tirages indépendants, chacun allant des derniers sondages au vainqueur du second tour. Cette page donne les équations, les paramètres, leur origine et ce que les campagnes passées permettent, ou non, de vérifier.</p>
         </header>
+
+        <section id="bref" aria-labelledby="bref-title">
+          <h2 id="bref-title">En bref</h2>
+          <ul>
+            <li><strong>Ce qui entre.</strong> Les sondages publiés jusqu’au {frDay(polls.asOf)}, les campagnes de 2017 et 2022, et les réactions de 200 profils synthétiques à des événements inventés.</li>
+            <li><strong>Ce qui sort.</strong> {num(run.paths, 0)} campagnes fictives, chacune avec un second tour et un vainqueur. {nameOf(leader)} gagne dans {pct(frequency(published, leader))} d’entre elles. Ce chiffre décrit le modèle, pas ses chances réelles.</li>
+            <li><strong>Ce qui pèse.</strong> Surtout le niveau des sondages au départ, puis la dérive de l’opinion et l’erreur des sondages. La variance ajoutée par les événements vaut environ {pct(run.eventVarianceShareOfDrift)} de celle de la dérive, mais ils ne s’annulent pas en moyenne (§ 9). Sans eux, {nameOf(leader)} gagne dans {pct(frequency(sensitivity.withoutEvents, leader))} des campagnes.</li>
+            <li><strong>Ce qu’on ignore.</strong> Si le modèle prévoit bien : deux élections passées ne suffisent pas à le dire. Le résultat dépend aussi de nos choix. Selon le poids donné aux sondages récents, {nameOf(leader)} gagne dans {pct(Math.min(...spread))} à {pct(Math.max(...spread))} des campagnes.</li>
+          </ul>
+        </section>
 
         <nav aria-label="Sommaire">
           <ol>
@@ -85,14 +115,27 @@ export default function SimulationMethodPage() {
           <Eq>{String.raw`s_t\in\Delta^{K+1},\qquad \sum_{k} s_{t,k}=1`}</Eq>
           <p>Un tirage enchaîne : une composition du bulletin, un calendrier aléatoire d’événements, leurs effets appliqués un par un à cinq tranches d’âge, puis une dérive d’opinion et une erreur de sondage, et enfin un duel. Toute probabilité affichée est une fréquence sur les tirages, par exemple :</p>
           <Eq>{String.raw`\Pr(c \text{ l’emporte})\approx\frac1N\sum_{n=1}^{N}\mathbf 1\{\text{vainqueur}_n=c\},\qquad N=${tn(run.paths, 0)}`}</Eq>
-          <p>Aucun modèle de langage n’est appelé pendant la simulation : toutes les réactions sont calculées à l’avance. L’écart d’échantillonnage est au plus d’environ 1,1 point (écart-type d’une fréquence sur {num(run.paths, 0)} tirages) ; une seconde série de 1 000 graines sert de contrôle (écart maximal observé sur un vainqueur : {num(100 * e2027.validation.maxWinnerFrequencyDifference, 1)} points).</p>
+          <p>Aucun modèle de langage n’est appelé pendant la simulation : toutes les réactions sont calculées à l’avance, avec le modèle <code>gpt-6-luna</code>. L’écart d’échantillonnage est au plus d’environ 1,1 point (écart-type d’une fréquence sur {num(run.paths, 0)} tirages) ; une seconde série de 1 000 graines sert de contrôle (écart maximal observé sur un vainqueur : {num(100 * e2027.validation.maxWinnerFrequencyDifference, 1)} points). Cet écart ne mesure que le hasard des tirages, pas les erreurs du modèle.</p>
         </section>
 
         <section id="s2">
           <h2>2. Point de départ</h2>
-          <p><strong>Sondages.</strong> Chaque sondage est ramené à 100 % des intentions exprimées. La moyenne est faite par institut, puis entre instituts (fenêtre de 45 jours, sondages au {new Date(polls.asOf).toLocaleDateString("fr-FR")}) :</p>
-          <Eq>{String.raw`p_c=\frac{1}{|H|}\sum_{h\in H}\frac{1}{n_h}\sum_{r\in h}p_{c,r}`}</Eq>
+          <p><strong>Sondages.</strong> Chaque sondage est ramené à 100 % des intentions exprimées. Un sondage <M>{String.raw`r`}</M> vieux de <M>{String.raw`a_r`}</M> jours pèse deux fois moins tous les <M>{String.raw`h`}</M> jours. La moyenne est faite dans chaque institut <M>{String.raw`i`}</M>, puis entre instituts ; un institut pèse autant que son sondage le plus récent (fenêtre de 45 jours, sondages au {frDay(polls.asOf)}) :</p>
+          <Eq>{String.raw`w_r=2^{-a_r/h},\qquad W_i=\max_{r\in i}w_r`}</Eq>
+          <Eq>{String.raw`p_c=\frac{1}{\sum_i W_i}\sum_i W_i\,\frac{\sum_{r\in i}w_r\,p_{c,r}}{\sum_{r\in i}w_r}`}</Eq>
+          <p>La demi-vie <M>{String.raw`h=${tn(weighting.halfLifeDays, 0)}`}</M> jours est un compromis. Sur les sondages de 2017 et 2022, plus la demi-vie est courte, mieux la moyenne annonce les sondages suivants ; 3 jours faisait un peu mieux que 7. Mais chaque bulletin de 2027 a peu de sondages, et une demi-vie trop courte n’en garderait qu’un ou deux. Les sondages retenus ont en moyenne {num(weighting.firstRound.meanAgeDays, 0)} jours ; ce retard est compté dans l’incertitude (§ 6). Les duels suivent la même règle, sur 106 jours.</p>
+          <p>Ce choix change le résultat. Fréquence de victoire selon la demi-vie, et sans événement :</p>
+          <div className="method-table"><table>
+            <thead><tr><th>Variante</th><th>Tirages</th>{leaders.map((id) => <th key={id}>{nameOf(id)}</th>)}</tr></thead>
+            <tbody>
+              {([[`Publiée (${num(weighting.halfLifeDays, 0)} jours)`, published], ...sensitivity.halfLives.filter((item) => item.days !== weighting.halfLifeDays).map((item) => [`Demi-vie de ${num(item.days, 0)} jours`, item] as const), ["Sans aucun événement", sensitivity.withoutEvents]] as const).map(([label, item]) => (
+                <tr key={label}><th>{label}</th><td>{num(item.paths, 0)}</td>{leaders.map((id) => <td key={id}>{pct(frequency(item, id))}</td>)}</tr>
+              ))}
+            </tbody>
+          </table></div>
           <p><strong>Bulletins.</strong> Les instituts ne s’accordent pas sur la présence d’Attal, Philippe, Retailleau et Lisnard. Chaque combinaison testée au moins 4 fois par 2 instituts forme un bulletin avec ses propres moyennes ({e2027.lineups.length} bulletins, à poids égaux : c’est un choix). L’abstention et « autres » sont des hypothèses fixes.</p>
+          {weighting.unmodelled.length > 0 && <p><strong>Absents du modèle.</strong> Des sondages testent aussi {weighting.unmodelled.map((item) => `${nameOf(item.id)} (${num(100 * item.mean, 1)} %, ${item.configurations} test${item.configurations > 1 ? "s" : ""})`).join(", ")}. Le modèle ne les simule pas ; les parts des autres sont ramenées à 100 %.</p>}
+          {Object.keys(run.withdrawn).length > 0 && <p><strong>Retraits déjà déclarés.</strong> {Object.entries(run.withdrawn).map(([id, day]) => `${nameOf(id)} (${frDay(day)})`).join(", ")} : retrait saisi à la main. Les voix sont réparties selon la règle du § 5.</p>}
           <p><strong>Panel.</strong> 200 profils synthétiques, tirés dans un index de 115 011 profils et pondérés par âge × sexe × région (INSEE 2022), sont regroupés en 5 tranches d’âge. Le tableau tranche × choix est ajusté par calage itératif (<em>raking</em>) pour respecter à la fois le poids <M>{String.raw`w_b`}</M> de chaque tranche et les parts du bulletin :</p>
           <Eq>{String.raw`\sum_b w_b\,s_{b,c}=s_c,\qquad \sum_c s_{b,c}=1`}</Eq>
         </section>
@@ -113,13 +156,13 @@ export default function SimulationMethodPage() {
           <p>Les types qui touchent aux candidatures (retrait, primaire) ne sont pas tirés ici, leur place reste vide : les retraits suivent leur propre règle (§ 5).</p>
           <p>Le candidat qui agit est tiré avec un poids croissant avec sa part de départ <M>{String.raw`s_c`}</M>, <M>{String.raw`K`}</M> étant le nombre d’options :</p>
           <Eq>{String.raw`\pi_c\;\propto\;\tfrac12+\tfrac12\,K\,s_c`}</Eq>
-          <p>Quatre débats sont fixés au calendrier. Chaque événement reçoit une intensité : nulle 5 %, ordinaire 75 %, forte 17 %, extrême 3 %. Les événements de contexte sans candidat sont plafonnés à 55 % du total. Une affaire ouverte avance ensuite d’étape en étape (enquête, mise en examen, jugement, appel) avec des probabilités hebdomadaires tirées de 2017 ; celle de l’appel (30 %) est une hypothèse. Un candidat n’a qu’une affaire par campagne. Des délais minimaux sont supposés : 2 semaines avant l’enquête, 3 avant la mise en examen, 12 entre l’ouverture et un jugement, 1 avant un appel. Faire appel ne fait ni gagner ni perdre de voix.</p>
+          <p>Quatre débats sont fixés au calendrier, à des dates supposées. Six candidats au plus y participent, tirés au hasard. Chaque événement reçoit une intensité : nulle 5 %, ordinaire 75 %, forte 17 %, extrême 3 %. Les événements de contexte sans candidat sont plafonnés à 55 % du total. Une affaire ouverte avance ensuite d’étape en étape (enquête, mise en examen, jugement, appel) avec des probabilités hebdomadaires tirées d’une seule affaire, celle de François Fillon en 2017. Un cas unique ne dit rien d’un rythme habituel. La probabilité d’appel (30 %) est une hypothèse. Un candidat n’a qu’une affaire par campagne. Des délais minimaux sont supposés : 2 semaines avant l’enquête, 3 avant la mise en examen, 12 entre l’ouverture et un jugement, 1 avant un appel. Faire appel ne fait ni gagner ni perdre de voix. Ces affaires sont inventées : le modèle tire au sort un candidat, mais le site n’en nomme aucun.</p>
         </section>
 
         <section id="s4">
           <h2>4. Effet d’un événement</h2>
           <h3>Ce que les profils ont répondu</h3>
-          <p>Avant toute simulation, chacun des 200 profils a réagi à chaque événement, avec le nom du candidat et un texte différent par intensité (603 cellules). La réponse est un seul transfert : une fraction <M>{String.raw`f_p`}</M> de la part d’un choix <M>{String.raw`i`}</M> passe vers un choix <M>{String.raw`j`}</M>. Trois événements neutres (météo, timbre, horaires de mairie) mesurent la dérive propre du modèle.</p>
+          <p>Avant toute simulation, chacun des 200 profils, joué par le modèle de langage <code>gpt-6-luna</code>, a réagi à chaque événement, avec le nom du candidat et un texte différent par intensité (603 cellules). La réponse est un seul transfert : une fraction <M>{String.raw`f_p`}</M> de la part d’un choix <M>{String.raw`i`}</M> passe vers un choix <M>{String.raw`j`}</M>. Trois événements neutres (météo, timbre, horaires de mairie) mesurent la dérive propre du modèle.</p>
           <h3>Des profils aux tranches d’âge</h3>
           <p>Pour l’événement <M>{String.raw`e`}</M> et la tranche <M>{String.raw`b`}</M>, la matrice de transfert est la fraction nette des électeurs de <M>{String.raw`i`}</M> qui passent à <M>{String.raw`j`}</M>, moins la moyenne des contrôles neutres :</p>
           <Eq>{String.raw`M_{b,e}(i\to j)=\frac{\sum_{p\in b,\;i\to j} w_p\, s_{p,i}\, f_p\,\rho_p}{\sum_{p\in b} w_p\, s_{p,i}}\;-\;\bar M^{\text{neutre}}_{b}(i\to j)`}</Eq>
@@ -156,7 +199,9 @@ export default function SimulationMethodPage() {
               ))}
             </tbody>
           </table></div>
-          <p><strong>Ne pas compter deux fois.</strong> La dérive historique contient déjà l’effet des événements. Sur 400 tirages à part, simulés avec et sans événements, on mesure la variance <M>{String.raw`R`}</M> qu’ils ajoutent, rapportée à celle de la dérive, et on réduit celle-ci :</p>
+          <p><strong>Des sondages déjà anciens.</strong> La dérive part de la date moyenne des sondages, pas du premier jour simulé. Avant la première semaine, on ajoute donc une dérive de <M>{String.raw`D`}</M> semaines, où <M>{String.raw`\bar a`}</M> est l’âge moyen des sondages et <M>{String.raw`d`}</M> le nombre de jours entre le dernier sondage et le début du calendrier. Chaque bulletin a son propre <M>{String.raw`\bar a`}</M> ; en moyenne :</p>
+          <Eq>{String.raw`D=\frac{\bar a+d}{7}=${tn(lateWeeks, 1)}`}</Eq>
+          <p><strong>Ne pas compter deux fois.</strong> La dérive historique contient déjà l’effet des événements. Sur 400 tirages à part, simulés avec et sans événements, on mesure la variance <M>{String.raw`R`}</M> qu’ils ajoutent, rapportée à celle de la dérive, et on réduit celle-ci (sauf la dérive initiale <M>{String.raw`D`}</M>, qui précède les événements simulés) :</p>
           <Eq>{String.raw`A\leftarrow A\sqrt{1-R},\qquad R=${tn(run.eventVarianceShareOfDrift, 3)}`}</Eq>
           <p>Les événements n’expliquent donc qu’environ {pct(run.eventVarianceShareOfDrift)} de la variance hebdomadaire : l’essentiel de la dispersion vient de la dérive. De même, la mobilisation moyenne produite par les événements est retirée de l’abstention, hypothèse qui vaut déjà pour le jour du vote.</p>
         </section>
@@ -169,27 +214,38 @@ export default function SimulationMethodPage() {
           <p>Positions <M>x</M> supposées, de la gauche à la droite : {Object.entries(e2027.runoffAssumptions.candidatePositions).filter(([id]) => (e2027.baselineShares as Record<string, number>)[id] > 0).sort((a, b) => a[1] - b[1]).map(([id, value]) => `${pollCandidates.find((item) => item.id === id)?.name ?? id} ${num(value)}`).join(" · ")}.</p>
           <p><M>{String.raw`\delta=${tn(fit.distanceScale)}`}</M> et la participation des éliminés <M>{String.raw`\tau=${tn(fit.eliminatedTurnout)}`}</M> sont ajustés sur les {fit.pairs} duels sondés. Pour un duel sondé, le sondage donne le niveau et le modèle seulement le mouvement (sa part <M>{String.raw`m_{\text{fin}}`}</M>, choc <M>{String.raw`\eta`}</M> compris, contre celle du départ), en logit :</p>
           <Eq>{String.raw`\begin{aligned}\operatorname{logit}\pi_a={}&\operatorname{logit}\pi_{\text{sondage}}\\&+\big(\operatorname{logit}m_{\text{fin}}-\operatorname{logit}m_{\text{départ}}\big)+\varepsilon\end{aligned}`}</Eq>
-          <Eq>{String.raw`\varepsilon\sim\mathcal N\!\left(0,\;\sigma_{\text{duel}}^2+T\,\sigma_{\text{hebdo}}^2\right)`}</Eq>
-          <p><M>{String.raw`\sigma_{\text{duel}}=${tn(error.duelLogitSd, 3)}`}</M> (erreur la veille du vote en 2017 et 2022, donc deux points seulement), <M>{String.raw`\sigma_{\text{hebdo}}=${tn(error.duelWeeklyLogitSd, 3)}`}</M> (mouvement des duels 2027 jusqu’ici). Pour un duel jamais sondé, dont tous ceux de Bardella, on garde la part du modèle avec <M>{String.raw`\sigma=${tn(error.unpolledLogitSd, 3)}`}</M> à la place de <M>{String.raw`\sigma_{\text{duel}}`}</M>.</p>
+          <Eq>{String.raw`\varepsilon\sim\mathcal N\!\left(0,\;\sigma_{\text{duel}}^2+(T+a_{\text{duel}})\,\sigma_{\text{hebdo}}^2\right)`}</Eq>
+          <p><M>{String.raw`T`}</M> est le nombre de semaines simulées et <M>{String.raw`a_{\text{duel}}`}</M> l’âge moyen, en semaines, des sondages de ce duel (zéro s’il n’est pas sondé). <M>{String.raw`\sigma_{\text{duel}}=${tn(error.duelLogitSd, 3)}`}</M> (erreur la veille du vote en 2017 et 2022, donc deux points seulement), <M>{String.raw`\sigma_{\text{hebdo}}=${tn(error.duelWeeklyLogitSd, 3)}`}</M> (mouvement des duels 2027 jusqu’ici). Pour un duel jamais sondé, dont tous ceux de Bardella, on garde la part du modèle avec <M>{String.raw`\sigma=${tn(error.unpolledLogitSd, 3)}`}</M> à la place de <M>{String.raw`\sigma_{\text{duel}}`}</M>.</p>
+          <p><strong>Un biais possible.</strong> Les deux fois, les sondages ont sous-estimé Emmanuel Macron face à Marine Le Pen : {error.duelBasis.map((row) => `${num(100 * row.estimate, 1)} % annoncés et ${num(100 * row.result, 1)} % obtenus en ${row.year}`).join(", ")}. Le modèle suppose pourtant une erreur sans direction. Deux cas ne permettent pas de corriger ce biais, mais ils invitent à lire avec prudence les victoires de Marine Le Pen.</p>
         </section>
 
         <section id="s8">
           <h2>8. Ce que les campagnes passées ont appris</h2>
           <h3>Ce qui en est tiré</h3>
           <div className="method-table"><table>
-            <thead><tr><th>Paramètre</th><th>Source</th><th>Solidité</th></tr></thead>
+            <thead><tr><th>Paramètre</th><th>Statut</th><th>Source</th><th>Solidité</th></tr></thead>
             <tbody>
-              <tr><th>Rythme et types d’événements</th><td>47 événements annotés, 2017</td><td>Recensement incomplet</td></tr>
-              <tr><th>Dérive et erreur de sondage</th><td>2017 et 2022</td><td>Deux élections</td></tr>
-              <tr><th>Taille des effets (gain)</th><td>{events.events} événements, 2017 et 2022</td><td>Intervalle large</td></tr>
-              <tr><th>Reports après un retrait</th><td>Ipsos/Cevipof, 2022</td><td>Un seul tableau</td></tr>
-              <tr><th>Erreur sur un duel</th><td>2017 et 2022</td><td>Deux points</td></tr>
-              <tr><th>Probabilités de retrait</th><td>Jadot 2017, Taubira 2022</td><td>Jugement</td></tr>
+              {[
+                ["Rythme et types d’événements", "Mesuré", "47 événements annotés, 2017", "Recensement incomplet"],
+                ["Étapes d’une affaire judiciaire", "Mesuré", "Affaire Fillon, 2017", "Un seul cas"],
+                ["Erreur sur un duel", "Mesuré", "2017 et 2022", "Deux points"],
+                ["Poids des sondages récents (demi-vie)", "Ajusté", "Sondages de 2017 et 2022", "Deux élections"],
+                ["Dérive et erreur de sondage", "Ajusté", "2017 et 2022", "Deux élections"],
+                ["Taille des effets (gain)", "Ajusté", `${events.events} événements, 2017 et 2022`, "Intervalle large"],
+                ["Reports après un retrait", "Ajusté", "Ipsos/Cevipof, 2022", "Un seul tableau"],
+                ["Reports au second tour (δ, τ)", "Ajusté", `${fit.pairs} duels sondés, 2027`, "Dépend des positions supposées"],
+                ["Positions gauche-droite", "Supposé", "Jugement", "Non testé"],
+                ["Annonces mal reçues (50 %)", "Supposé", "Jugement", "« Jamais » est exclu, le reste non"],
+                [`Réaction hors des publics visés (${num(e2027.publics.outsideReach, 1)})`, "Supposé", "Jugement", "Non testable ici"],
+                ["Probabilités de retrait", "Supposé", "Jadot 2017, Taubira 2022", "Jugement"],
+                ["Bardella remplace Le Pen (3 %)", "Supposé", "Jugement", "Non testé"],
+                ["Intensités, débats, délais judiciaires", "Supposé", "Jugement", "Non testé"],
+              ].map(([label, ...cells]) => <tr key={label}><th>{label}</th>{cells.map((cell, index) => <td key={index}>{cell}</td>)}</tr>)}
             </tbody>
           </table></div>
 
           <h3>Test 1 : simuler 2017 et 2022 sans événements</h3>
-          <p>Depuis environ 17 semaines avant le premier tour, avec seulement retraits, dérive et erreur ; chaque élection utilise le bruit estimé sur l’autre. Le bulletin et les positions politiques sont fixés en connaissant la suite.</p>
+          <p>Départ {tests["2017"].weeks} semaines avant le premier tour pour 2017, {tests["2022"].weeks} pour 2022, avec seulement retraits, dérive et erreur. Les sondages de départ sont pondérés comme en 2027. Au premier tour, chaque élection utilise le bruit estimé sur l’autre. L’erreur du second tour vient, elle, des deux élections : la probabilité du vainqueur n’est donc pas un test indépendant. Le bulletin, les positions politiques et la demi-vie sont fixés en connaissant la suite.</p>
           <div className="method-table"><table>
             <thead><tr><th></th><th>2017</th><th>2022</th></tr></thead>
             <tbody>
@@ -198,10 +254,12 @@ export default function SimulationMethodPage() {
               <tr><th>Probabilité du vrai duel</th><td>{pct(tests["2017"].probabilityActualFinalists)}</td><td>{pct(tests["2022"].probabilityActualFinalists)}</td></tr>
               <tr><th>Probabilité du vrai vainqueur</th><td>{pct(tests["2017"].probabilityActualWinner)}</td><td>{pct(tests["2022"].probabilityActualWinner)}</td></tr>
               <tr><th>CRPS moyen, points (bas = mieux)</th><td>{num(tests["2017"].meanCrpsPoints)}</td><td>{num(tests["2022"].meanCrpsPoints)}</td></tr>
+              <tr><th>Erreur si l’on répète les sondages de départ, points</th><td>{num(startError("2017"))}</td><td>{num(startError("2022"))}</td></tr>
             </tbody>
           </table></div>
           <p>Le CRPS compare toute la distribution simulée <M>{String.raw`F`}</M> au résultat <M>{String.raw`y`}</M> :</p>
           <Eq>{String.raw`\mathrm{CRPS}(F,y)=\mathbb E\,|X-y|-\tfrac12\,\mathbb E\,|X-X'|`}</Eq>
+          <p>Pour une prévision sans incertitude, le CRPS est la simple erreur absolue : les deux dernières lignes se comparent donc. Mais répéter les sondages est un adversaire faible. Faire mieux que lui ne prouve pas que le modèle prévoit bien.</p>
 
           <h3>Test 2 : les événements bougent-ils comme les sondages ?</h3>
           <p>Les noms sont retirés des cellules : pour chaque type d’événement, on garde ce qui passe entre le candidat concerné et l’abstention ou des rivaux proches, moyens ou lointains. La prédiction <M>{String.raw`h_k`}</M> est comparée à la variation <M>{String.raw`o_k`}</M> des sondages d’un même institut autour de {events.events} événements. Le gain minimise l’erreur quadratique :</p>
@@ -216,17 +274,20 @@ export default function SimulationMethodPage() {
             </tbody>
           </table></div>
 
+          <p><strong>Est-ce du hasard ?</strong> Probablement pas entièrement. En redistribuant au hasard les événements entre les dates, 1 000 fois, on n’obtient un gain aussi grand que dans 0,3 % des cas. Ce calcul a été fait après l’ajout des annonces mal reçues, lui-même décidé en voyant ces données.</p>
+          <p><strong>Les profils synthétiques sont-ils utiles ?</strong> Ce n’est pas démontré. Une règle simple, où le candidat concerné gagne ou perd toujours la même quantité, donne une erreur de 0,631, contre {num(events.mse.gainFittedLeaveOneEventOut, 3)} avec les profils et {num(events.mse.noEventEffect, 3)} sans effet. Les profils font mieux dans 89 % des rééchantillonnages : c’est encourageant, pas concluant.</p>
+
           <h3>Ce que cela a changé dans le modèle</h3>
           <ul>
             <li><strong>Les annonces peuvent déplaire.</strong> La première version traitait toute proposition et déclaration comme une bonne nouvelle : 1 signe juste sur 13. Les versions mal reçues ont été ajoutées <em>après</em> ce constat ; l’amélioration est donc en partie ajustée sur ces mêmes événements. La part de mauvaise réception (50 %) reste une hypothèse : les données excluent surtout « jamais ».</li>
             <li><strong>Les effets bruts sont trop grands.</strong> Un premier générateur, testé sur 39 événements de 2022, donnait un gain de 0,51, une corrélation de 0,24 et le bon signe 32 fois sur 51 ; 23 fois sur 27 quand l’effet prévu dépassait un demi-point. Ses contrôles neutres ne bougeaient pas plus de 0,01 point.</li>
             <li><strong>Cibler des publics n’a pas amélioré l’ajustement</strong> (corrélation 0,16 avant et après). Le gain est passé de 0,42 à 0,65 parce que les profils hors cible ne réagissent plus qu’à moitié.</li>
             <li><strong>L’effacement des effets n’est pas identifiable.</strong> En 2022 les événements se suivent tous les deux ou trois jours ; aucun décalage propre ne peut être estimé.</li>
-            <li><strong>Les changements de générateur n’ont pas amélioré le test 1.</strong> L’ancien obtenait 1,76 et 2,93 de CRPS, l’actuel 1,75 et 2,97. Deux élections ne distinguent pas de tels écarts.</li>
+            <li><strong>Le test 1 ne départage pas les versions du modèle.</strong> Un ancien générateur obtenait 1,76 et 2,93 de CRPS, l’actuel {num(tests["2017"].meanCrpsPoints)} et {num(tests["2022"].meanCrpsPoints)}. Deux élections ne suffisent pas pour interpréter de petits écarts.</li>
           </ul>
 
           <h3>Rejouer 2017 et 2022 avec événements</h3>
-          <p>La même expérience, avec la règle sans noms, est visible dans les <Link href="/scenarios/trajectoires">trajectoires</Link>. Elle n’est <em>pas</em> un test indépendant, le gain ayant été ajusté sur ces années. La <Link href="/scenarios/?annee=2017">page des résultats</Link> montre aussi un second départ, 7 semaines avant le premier tour ; le tableau ci-dessous garde le premier.</p>
+          <p>La même expérience, avec la règle sans noms, est visible dans les <Link href="/scenarios/trajectoires">trajectoires</Link>. Elle n’est <em>pas</em> un test indépendant, le gain ayant été ajusté sur ces années. La <Link href="/scenarios/?annee=2017">page des résultats</Link> montre aussi un second départ, {late["2017"].weeks} semaines avant le premier tour ; le tableau ci-dessous garde le premier.</p>
           <div className="method-table"><table>
             <thead><tr><th>Élection</th><th>Vainqueur réel</th><th>Sa fréquence</th><th>Vainqueur le plus fréquent</th></tr></thead>
             <tbody>
@@ -244,9 +305,11 @@ export default function SimulationMethodPage() {
         <section id="s9">
           <h2>9. Limites</h2>
           <ul>
+            <li><strong>Les événements simulés ne sont pas neutres.</strong> Mesuré le 23 décembre 2026 sur 280 campagnes : au premier tour, ils coûtent en moyenne 1,6 point à David Lisnard et 1,2 à Édouard Philippe, et en apportent 0,8 à Marine Le Pen. Ce penchant vient des réactions des profils synthétiques. Aucune donnée passée ne permet de le confirmer. Le tableau du § 2 montre le résultat sans événement.</li>
             <li>Aucune précision prédictive n’est démontrée. Deux élections ne repèrent que les échecs grossiers.</li>
             <li>Les réactions viennent d’un modèle de langage, pas d’électeurs. Entraîné après 2022, il connaît l’issue de cette campagne.</li>
             <li>Les sondages passés mêlent toutes les causes : le test 2 ne mesure pas un effet causal. Les événements de 2022 ont été classés à la main à partir de leurs titres.</li>
+            <li>Une tendance récente dans les sondages n’est pas prolongée : le modèle part de leur moyenne pondérée.</li>
             <li>Pas d’élan propre ni de corrélation entre candidats d’un même bloc.</li>
             <li>Le contenu des annonces n’est pas généré ; leur réception et l’issue des débats sont tirées au sort.</li>
             <li>Un petit candidat gagne presque autant de points qu’un grand après un événement favorable, alors que les pertes croissent avec la taille.</li>

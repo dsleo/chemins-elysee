@@ -49,12 +49,15 @@ def _sigma(share: float, block: dict) -> float:
     return block["scale"] * max(share, SHARE_FLOOR) ** -block["exponent"]
 
 
-def apply_noise(weekly: list[dict[str, float]], params: dict, seed: int) -> tuple[list[dict[str, float]], dict[str, float]]:
+def apply_noise(weekly: list[dict[str, float]], params: dict, seed: int,
+                lead_weeks: float = 0.0) -> tuple[list[dict[str, float]], dict[str, float]]:
     """Return (perturbed weekly share vectors, simulated election-day vector).
 
     ``params`` is one fitted block (``config["pooled"]`` or
     ``config["elections"][year]``). ``weekly[t]`` is taken to be ``t + 1`` weeks
-    after the poll starting point. Abstention, other and zero shares are kept.
+    after the starting point. ``lead_weeks`` is how long before it the polls were
+    taken on average: that drift (``params["lead"]``, by default the weekly drift)
+    is applied first. Abstention, other and zero shares are kept.
     """
     if not weekly:
         raise ValueError("At least one week is required")
@@ -87,6 +90,9 @@ def apply_noise(weekly: list[dict[str, float]], params: dict, seed: int) -> tupl
 
     path = []
     campaign = volatility(params["drift"])
+    if lead_weeks > 0:
+        block = params.get("lead", params["drift"])
+        shock(weekly[0], {**block, "scale": block["scale"] * math.sqrt(lead_weeks)}, campaign)
     for vector in weekly:
         shock(vector, params["drift"], campaign)
         path.append(shifted(vector))

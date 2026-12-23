@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from scripts.trajectories.policy_2027 import ExitAssumptions
 from scripts.trajectories.runoff_ensemble import (
-    CONFIG, compute_path, load_inputs, prepare_inputs, rolling_calendar, runoff, summarize, validate_runoff_config,
+    CONFIG, compute_path, load_inputs, prepare_inputs, UNNAMED, rolling_calendar, runoff, summarize, validate_runoff_config,
 )
 
 
@@ -43,6 +43,10 @@ class RunoffEnsembleTests(unittest.TestCase):
         types = {e["type"] for e in path["events"]}
         self.assertLessEqual({"ticket_replacement", "withdrawal", "debate"}, types)
         self.assertTrue(any("effect" in e and "byAge" in e for e in path["events"]))
+        for event in path["events"]:  # invented court cases never name anyone
+            if event["type"] in UNNAMED:
+                self.assertEqual(set(event), {"week", "type", "intensity", "actors", "targets"})
+                self.assertEqual(event["actors"] + event["targets"], [])
         self.assertIn("bardella", path["firstRound"])
         self.assertNotIn("le-pen", path["firstRound"])
         self.assertEqual(path["firstRound"]["melenchon"], 0)
@@ -56,8 +60,10 @@ class RunoffEnsembleTests(unittest.TestCase):
         late = rolling_calendar("2027-03-10")
         self.assertEqual((late.start_date, late.weeks, sorted(late.debate_weeks)), ("2027-03-15", 5, [0, 3]))
         self.assertLess(late.exits.withdrawal_by_share[-1][1], first.exits.withdrawal_by_share[-1][1])
+        last = rolling_calendar("2027-04-16")
+        self.assertEqual((last.start_date, last.weeks), ("2027-04-17", 1))
         with self.assertRaises(ValueError):
-            rolling_calendar("2027-04-20")
+            rolling_calendar("2027-04-18")
 
     def test_lineup_shares_exclude_candidates_who_do_not_stand(self):
         inputs, baseline = load_inputs()

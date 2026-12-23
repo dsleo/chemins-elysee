@@ -33,7 +33,7 @@ from scripts.trajectories.runoff_ensemble import (
 )
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL_VERSION = "two-round-name-free-rule-v2"
+MODEL_VERSION = "two-round-name-free-rule-v3"
 
 
 def output_path(year: str) -> Path:
@@ -113,7 +113,7 @@ def load_inputs(year: str, horizon: int = 17) -> dict:
             "choiceUniverseVersion": f"fr-{year}-ballot-v1", "noise": json.loads(NOISE.read_text())["elections"][other],
             "noiseFittedOn": other, "polls": {"asOf": election["startDate"], "duels": {"pairs": {}}, "error": polls["error"]},
             "lineups": [{"id": "ballot", "active": active, "shares": election["shares"],
-                         "openCandidates": [], "configurations": 1, "pollsters": 1}]}
+                         "leadWeeks": election["leadWeeks"], "openCandidates": [], "configurations": 1, "pollsters": 1}]}
 
 
 def prepare(inputs: dict, directory: Path) -> dict:

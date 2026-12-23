@@ -1,7 +1,8 @@
 """Freeze 2027 poll inputs from Sondax and anchor runoff shares to polled duels.
 
-Averages are pollster-balanced: each candidate (or duel) is averaged within a
-pollster first, then across pollsters. Shares are of expressed intentions.
+Averages favour recent polls: a poll loses half its weight every HALF_LIFE_DAYS.
+Each candidate (or duel) is averaged within a pollster, then across pollsters, a
+pollster counting as much as its freshest poll. Shares are of expressed intentions.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ from scripts.trajectories.opinion_baseline import from_registered_shares
 
 ROOT = Path(__file__).resolve().parents[2]
 CSV_PATH = ROOT / "data/incoming/sondax.csv"
-BASELINE_V1 = ROOT / "data/trajectories/impact-library/registered-baseline-2027-v1.json"
+BASELINE_V1 = ROOT / "configs/trajectories/registered-baseline-2027-v1.json"
 ELECTIONS = ROOT / "src/data/scenario-election-results.json"
 POLL_INPUTS = ROOT / "configs/trajectories/poll-inputs-2027.json"
 BASELINE_V2 = ROOT / "configs/trajectories/registered-baseline-2027-v2.json"
@@ -36,6 +37,13 @@ UNPOLLED_MODEL_GAP = 0.28
 # subset of them is evidence for that ballot line-up and for no other.
 OPEN_CANDIDACIES = ("attal", "philippe", "retailleau", "lisnard")
 MIN_CONFIGURATIONS, MIN_POLLSTERS = 4, 2
+# In the 2017 and 2022 polls, the shorter the half-life the better the average predicted the polls of the next
+# two weeks and of four to five weeks later. 3 days was best by 1-3% at the longer horizon, but a 2027 line-up
+# has few polls, so 7. The ensemble also runs ALTERNATIVE_HALF_LIVES to show what the choice changes.
+HALF_LIFE_DAYS = 7
+ALTERNATIVE_HALF_LIVES = (3, 14, 28)
+# Someone polled this high, in polls carrying half the weight, cannot be left out: stop and ask for a position.
+UNMODELLED_LIMIT = 0.05
 DRIFT_LAGS = range(6, 13)  # weeks; shorter changes are mostly sampling noise
 
 
@@ -60,13 +68,20 @@ def anchored_share(a: str, b: str, model_share_now: float, model_share_at_baseli
     value = sign * _logit(model_share_now)
     duel = poll_inputs["duels"]["pairs"].get(f"{first}|{second}")
     error = poll_inputs["error"]
-    drift = error.get("duelWeeklyLogitSd", 0.0) * math.sqrt(weeks)
+    # A polled duel has also drifted since its polls were taken.
+    age = duel_lead_weeks(poll_inputs, duel) if duel else 0.0
+    drift = error.get("duelWeeklyLogitSd", 0.0) * math.sqrt(weeks + age)
     if duel is None:
         value += rng.gauss(0, math.hypot(error["unpolledLogitSd"], drift))
     else:
         value += _logit(duel["mean"]) - sign * _logit(model_share_at_baseline)
         value += rng.gauss(0, math.hypot(error["duelLogitSd"], drift))
     return 1 / (1 + math.exp(-sign * max(-50.0, min(50.0, value))))
+
+
+def duel_lead_weeks(poll_inputs: Mapping[str, Any], duel: Mapping[str, Any]) -> float:
+    """Weeks between a duel's average poll and the start of the simulation."""
+    return (duel.get("ageDays", 0.0) + poll_inputs.get("gapDays", 0)) / 7
 
 
 def duel_error(elections: Mapping[str, Any]) -> dict[str, object]:
@@ -104,12 +119,27 @@ def _read_polls(rows: list[dict[str, str]], since: str, tour: str, every: bool =
     return result
 
 
-def _average(observations: list[tuple[str, float]]) -> dict[str, object]:
-    houses: dict[str, list[float]] = defaultdict(list)
-    for pollster, share in observations:
-        houses[pollster].append(share)
-    values = [share for _, share in observations]
-    return {"mean": round(fmean(fmean(v) for v in houses.values()), 6), "n": len(values),
+def poll_weights(polls: list[tuple[str, float]], half_life: float) -> list[float]:
+    """Weights summing to one for (pollster, age in days): recent polls, and pollsters with one, count more."""
+    raw = [2 ** (-age / half_life) for _, age in polls]
+    total, freshest = defaultdict(float), defaultdict(float)
+    for (pollster, _), weight in zip(polls, raw):
+        total[pollster] += weight
+        freshest[pollster] = max(freshest[pollster], weight)
+    scale = sum(freshest.values())
+    return [freshest[p] * w / total[p] / scale for (p, _), w in zip(polls, raw)]
+
+
+def mean_age(polls: list[tuple[str, float]], half_life: float) -> float:
+    return sum(w * age for w, (_, age) in zip(poll_weights(polls, half_life), polls))
+
+
+def _average(observations: list[tuple[str, float, float]], half_life: float) -> dict[str, object]:
+    """Average of (pollster, age in days, share)."""
+    weights = poll_weights([(p, age) for p, age, _ in observations], half_life)
+    houses = {p for p, _, _ in observations}
+    values = [share for _, _, share in observations]
+    return {"mean": round(sum(w * v for w, v in zip(weights, values)), 6), "n": len(values),
             "pollsters": len(houses), "sd": round(pstdev(values), 6),
             "min": round(min(values), 6), "max": round(max(values), 6)}
 
@@ -120,32 +150,33 @@ def duel_drift(polls: list[tuple[str, str, dict[str, float]]]) -> dict[str, obje
     for pollster, end, shares in polls:
         first = sorted(shares)[0]
         week = date.fromisoformat(end).toordinal() // 7
-        cells[tuple(sorted(shares))][week].append((pollster, _logit(shares[first])))
+        cells[tuple(sorted(shares))][week].append((pollster, 0, _logit(shares[first])))
     squared = []
     for weeks in cells.values():
-        level = {week: _average(obs)["mean"] for week, obs in weeks.items()}
+        level = {week: _average(obs, 1)["mean"] for week, obs in weeks.items()}
         squared += [(level[w + lag] - level[w]) ** 2 / lag for w in level for lag in DRIFT_LAGS if w + lag in level]
     return {"duelWeeklyLogitSd": round(math.sqrt(fmean(squared)), 6) if squared else 0.0,
             "duelDriftObservations": len(squared)}
 
 
-def lineups(polls: list[tuple[str, str, dict[str, float]]]) -> list[dict[str, object]]:
+def lineups(polls: list[tuple[str, float, dict[str, float]]], half_life: float) -> list[dict[str, object]]:
     """First-round averages per ballot line-up, one entry for each line-up polled enough."""
     groups: dict[tuple, list] = defaultdict(list)
-    for pollster, _, shares in polls:
-        groups[tuple(c for c in OPEN_CANDIDACIES if c in shares)].append((pollster, shares))
+    for pollster, age, shares in polls:
+        groups[tuple(c for c in OPEN_CANDIDACIES if c in shares)].append((pollster, age, shares))
     result = []
     for present, group in sorted(groups.items(), key=lambda g: (-len(g[1]), g[0])):
-        pollsters = {p for p, _ in group}
+        pollsters = {p for p, _, _ in group}
         if len(group) < MIN_CONFIGURATIONS or len(pollsters) < MIN_POLLSTERS:
             continue
         candidates: dict[str, list] = defaultdict(list)
-        for pollster, shares in group:
+        for pollster, age, shares in group:
             for candidate, share in shares.items():
-                candidates[candidate].append((pollster, share))
+                candidates[candidate].append((pollster, age, share))
         result.append({"id": "-".join(present) or "none", "openCandidates": list(present),
                        "configurations": len(group), "pollsters": len(pollsters),
-                       "candidates": {c: _average(v)["mean"] for c, v in sorted(candidates.items())}})
+                       "meanAgeDays": round(mean_age([(p, age) for p, age, _ in group], half_life), 2),
+                       "candidates": {c: _average(v, half_life)["mean"] for c, v in sorted(candidates.items())}})
     return result
 
 
@@ -170,10 +201,13 @@ def fit_transfers(shares: Mapping[str, float], duels: Mapping[str, Any], config:
 
 
 def build_poll_inputs(rows: list[dict[str, str]], elections: Mapping[str, Any], *, source_sha256: str,
-                      first_days: int = 45, duel_days: int = 106) -> dict[str, object]:
+                      first_days: int = 45, duel_days: int = 106,
+                      half_life: float = HALF_LIFE_DAYS) -> dict[str, object]:
     if not rows:
         raise ValueError("No poll rows")
     as_of = max(row["terrain_fin"] for row in rows)
+
+    aged = lambda polls: [(p, (date.fromisoformat(as_of) - date.fromisoformat(end)).days, s) for p, end, s in polls]
 
     def window(days: int, tour: str):
         since = (date.fromisoformat(as_of) - timedelta(days=days)).isoformat()
@@ -182,39 +216,59 @@ def build_poll_inputs(rows: list[dict[str, str]], elections: Mapping[str, Any], 
             raise ValueError(f"No tour {tour} polls since {since}")
         meta = {"since": since, "until": as_of, "pollCount": len(polls),
                 "pollsters": sorted({p[0] for p in polls}), "fieldDates": sorted({p[1] for p in polls})}
-        return polls, meta
+        return aged(polls), meta
 
     first, first_meta = window(first_days, "1")
     candidates: dict[str, list] = defaultdict(list)
-    for pollster, _, shares in first:
+    for pollster, age, shares in first:
         for candidate, share in shares.items():
-            candidates[candidate].append((pollster, share))
+            candidates[candidate].append((pollster, age, share))
     second, duel_meta = window(duel_days, "2")
     duels: dict[tuple[str, str], list] = defaultdict(list)
-    for pollster, _, shares in second:
+    for pollster, age, shares in second:
         a, b = sorted(shares)
-        duels[a, b].append((pollster, shares[a]))
+        duels[a, b].append((pollster, age, shares[a]))
     return {"schemaVersion": 1, "asOf": as_of,
             "source": {"file": "data/incoming/sondax.csv", "sha256": source_sha256},
-            "method": "Each poll normalised to 1; mean within pollster, then across pollsters. A candidate absent from a configuration is not counted as zero.",
-            "firstRound": {**first_meta, "candidates": {c: _average(v) for c, v in sorted(candidates.items())}},
-            "lineups": lineups(_read_polls(rows, first_meta["since"], "1", every=True)),
+            "method": "Each poll normalised to 1; weight halves every halfLifeDays; mean within pollster, then across pollsters weighted by their freshest poll. A candidate absent from a configuration is not counted as zero.",
+            "halfLifeDays": half_life,
+            "firstRound": {**first_meta, "meanAgeDays": round(mean_age([(p, age) for p, age, _ in first], half_life), 2),
+                           "candidates": {c: _average(v, half_life) for c, v in sorted(candidates.items())}},
+            "lineups": lineups(aged(_read_polls(rows, first_meta["since"], "1", every=True)), half_life),
             "duels": {**duel_meta, "meanOf": "share of the first candidate in the key",
-                      "pairs": {f"{a}|{b}": _average(v) for (a, b), v in sorted(duels.items())}},
+                      "pairs": {f"{a}|{b}": {**_average(v, half_life), "ageDays": round(mean_age([(p, age) for p, age, _ in v], half_life), 2)}
+                                for (a, b), v in sorted(duels.items())}},
             "error": {**duel_error(elections), **duel_drift(_read_polls(rows, "", "2"))}}
+
+
+def unmodelled(rows: list[dict[str, str]], inputs: Mapping[str, Any], roster: set[str]) -> list[dict[str, object]]:
+    """Polled people the model has no position for; raise when one is too big to leave out."""
+    end = date.fromisoformat(str(inputs["asOf"]))
+    polls = [(p, (end - date.fromisoformat(d)).days, s) for p, d, s in _read_polls(rows, inputs["firstRound"]["since"], "1")]
+    weights = poll_weights([(p, age) for p, age, _ in polls], inputs["halfLifeDays"])
+    found = []
+    for candidate, row in inputs["firstRound"]["candidates"].items():
+        if candidate in roster:
+            continue
+        tested = sum(w for w, (_, _, shares) in zip(weights, polls) if candidate in shares)
+        if row["mean"] >= UNMODELLED_LIMIT and tested >= 0.5:
+            raise ValueError(f"{candidate} polls at {row['mean']:.1%} but has no position or event cells: add them to the model")
+        found.append({"id": candidate, "mean": row["mean"], "configurations": row["n"]})
+    return found
 
 
 def build_baseline_v2(v1: Mapping[str, Any], inputs: Mapping[str, Any]) -> dict[str, object]:
     """Redistribute v1's candidate mass by poll average; keep abstention and other."""
     active, inactive = v1["activeCandidates"], v1["inactiveCandidates"]
     averages = inputs["firstRound"]["candidates"]
-    missing = [c for c in active if c not in averages]
-    if missing:
-        raise ValueError(f"No first-round polls for active candidates: {missing}")
+    # Polls no longer test some candidates (withdrawn, or not running): they start at zero, off every ballot.
+    level = {c: averages[c]["mean"] if c in averages else 0.0 for c in active}
+    if sum(share > 0 for share in level.values()) < 2:
+        raise ValueError("Fewer than two modelled candidates are polled")
     mass = sum(v1["shares"][c] for c in active)
-    total = sum(averages[c]["mean"] for c in active)
+    total = sum(level.values())
     shares = dict(v1["shares"])
-    shares.update({c: mass * averages[c]["mean"] / total for c in active})
+    shares.update({c: mass * level[c] / total for c in active})
     shares.update({c: 0.0 for c in inactive})
     previous = v1["metadata"]
     kept = ("validOtherMeaning", "registeredValidIntention", "registeredAbstention", "otherComponents")
@@ -252,16 +306,25 @@ def main() -> None:
     parser.add_argument("--duel-days", type=int, default=106, help="runoff window before the latest poll")
     args = parser.parse_args()
     raw = args.csv.read_bytes()
-    inputs = build_poll_inputs(
-        list(csv.DictReader(raw.decode("utf-8-sig").splitlines())),
-        json.loads(args.elections.read_text(encoding="utf-8")),
-        source_sha256=sha256(raw).hexdigest(), first_days=args.first_days, duel_days=args.duel_days,
-    )
+    rows, elections = list(csv.DictReader(raw.decode("utf-8-sig").splitlines())), json.loads(args.elections.read_text(encoding="utf-8"))
+    build = lambda half_life: build_poll_inputs(rows, elections, source_sha256=sha256(raw).hexdigest(),
+                                                first_days=args.first_days, duel_days=args.duel_days, half_life=half_life)
+    inputs = build(HALF_LIFE_DAYS)
     baseline = build_baseline_v2(json.loads(args.baseline.read_text(encoding="utf-8")), inputs)
     from scripts.trajectories.runoff_ensemble import CONFIG
-    fit = fit_transfers(baseline["shares"], inputs["duels"]["pairs"], json.loads(CONFIG.read_text()))
-    inputs["transferFit"] = fit
-    inputs["error"]["unpolledLogitSd"] = round(math.hypot(inputs["error"]["duelLogitSd"], fit["rmsLogit"]), 6)
+    config = json.loads(CONFIG.read_text())
+    inputs["unmodelled"] = unmodelled(rows, inputs, set(baseline["activeCandidates"]))
+
+    def fitted(polls: dict, shares: Mapping[str, float]) -> dict:
+        fit = polls["transferFit"] = fit_transfers(shares, polls["duels"]["pairs"], config)
+        polls["error"]["unpolledLogitSd"] = round(math.hypot(polls["error"]["duelLogitSd"], fit["rmsLogit"]), 6)
+        return polls
+
+    fitted(inputs, baseline["shares"])
+    first = json.loads(args.baseline.read_text(encoding="utf-8"))
+    others = [build(days) for days in ALTERNATIVE_HALF_LIVES]
+    inputs["alternatives"] = [{k: v for k, v in fitted(other, build_baseline_v2(first, other)["shares"]).items()
+                               if k in ("halfLifeDays", "lineups", "duels", "transferFit", "error")} for other in others]
     for path, value in ((args.output, inputs), (args.baseline_output, baseline)):
         path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
         print(f"Wrote {path}")

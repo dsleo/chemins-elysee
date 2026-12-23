@@ -20,8 +20,9 @@ export type EnsemblePath = {
 };
 export type EnsembleDuel = { key: string; candidates: string[]; count: number; wins: Record<string, number> };
 export type EnsembleGroup = { key: string; duel: string; winner: string; withdrawal: boolean; count: number; exampleSeed: number };
+type Tally = { paths: number; winners: { candidate: string; count: number }[] };
 export type Ensemble = {
-  provenance: { paths: number; impactGain: number; policy: string; firstRoundResponse: string; primarySeed: number; validationSeed: number; start: string };
+  provenance: { paths: number; impactGain: number; policy: string; firstRoundResponse: string; primarySeed: number; validationSeed: number; start: string; weeks: number; pollsAsOf: string };
   baselineShares: Record<string, number>;
   paths: EnsemblePath[];
   duels: EnsembleDuel[];
@@ -38,6 +39,8 @@ export type Ensemble = {
   publics?: { outsideReach: number; events: Record<string, { publics: string[]; share: number }> };
   /** Where a withdrawn candidate's voters go (fractions), and how close the rule is to its source. */
   transfer: { scale: number; nonExpressed: number; meanGap: number; meanGapProportional: number; rows: Record<string, Record<string, number>> };
+  /** 2027 only: who wins when recent polls weigh more or less, and with no simulated event at all. */
+  sensitivity?: { withoutEvents: Tally; halfLives: (Tally & { days: number })[] };
   observed?: { firstRound: Record<string, number>; runoff: Record<string, number>; finalists: string[]; winner: string };
 };
 // Only the default year ships with the page; the two past elections are fetched when chosen.
@@ -78,6 +81,14 @@ export const visible = (share: number) => Math.abs(share) >= 0.001;
 export const strongestEvents = (path: EnsemblePath, ids: string[], limit = 5) =>
   path.events.map((event, key) => ({ event, key, size: ids.reduce((sum, id) => sum + (visible(event.effect?.[id] ?? 0) ? Math.abs(event.effect![id]) : 0), 0) }))
     .filter(row => row.size > 0).sort((a, b) => b.size - a.size).slice(0, limit);
+/** Court cases are simulated, but the site never says which candidate one concerns. */
+const judicial = new Set(["judicial_matter_opened", "investigation_opened", "charge_issued", "decision_issued", "appeal_filed"]);
+export const isJudicial = (event: Pick<SimulatedEvent, "type">) => judicial.has(event.type);
+const unnamed = (sentence: string) => {
+  const text = sentence.replace("{name}", "un candidat").replaceAll("{name}", "le candidat")
+    .replaceAll("de un candidat", "d’un candidat").replaceAll("de le candidat", "du candidat").replaceAll("à le candidat", "au candidat");
+  return text[0].toUpperCase() + text.slice(1);
+};
 /** What the synthetic personas read for one event: two sentences for a debate, none for a withdrawal. */
 const subjectsOf = (event: Pick<SimulatedEvent, "type" | "actors" | "reception" | "strong" | "weak">): [string, string | undefined][] =>
   event.type === "debate" ? [["debate_strong", event.strong], ["debate_weak", event.weak]]
@@ -88,6 +99,10 @@ export const eventPublics = (ensemble: Ensemble, event: Parameters<typeof subjec
     return found ? [{ ...found, id }] : [];
   });
 export const eventWording = (ensemble: Ensemble, event: Pick<SimulatedEvent, "type" | "actors" | "intensity" | "reception" | "strong" | "weak">) => {
+  if (isJudicial(event)) {
+    const sentence = ensemble.wording[`${event.type}|${event.intensity}`];
+    return sentence ? [unnamed(sentence)] : [];
+  }
   return subjectsOf(event).flatMap(([kind, id]) => ensemble.wording[`${kind}|${event.intensity}`]?.replaceAll("{name}", id ? candidateName(ensemble, id) : "") ?? []);
 };
 export const duelKey = (finalists: string[]) => [...finalists].sort().join("|");
