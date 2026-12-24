@@ -51,10 +51,8 @@ jobs:
           cache: npm
       - uses: actions/configure-pages@v5
       - run: npm ci
-      - name: Collect polls (Sondax) and events (API)
+      - name: Collect polls (Sondax)
         run: npm run data:collect
-        env:
-          ELECTION_API_KEY: ${{ secrets.ELECTION_API_KEY }}
       # If this fails, nothing is deployed: the site keeps its last figures and the run is red.
       # After the first round the committed scenarios are used: commit the last forecast before then.
       - name: Rebuild the 2027 scenarios from today's polls

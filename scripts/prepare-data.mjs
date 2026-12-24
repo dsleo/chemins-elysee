@@ -17,6 +17,8 @@ async function readFeed(name) {
     issues.push(...result.issues);
     return result.rows;
   } catch (error) {
+    // Real news is not collected here: the few events shown are in data/retained-events.json.
+    if (name === "events" && error.code === "ENOENT") return [];
     issues.push(
       `${name}.json: ${error.code === "ENOENT" ? "feed missing; collect data first" : "unreadable or invalid JSON"}`,
     );
@@ -43,7 +45,7 @@ if (!polls.length && process.env.ALLOW_EMPTY_FEEDS !== "true")
   issues.push(
     "polls: empty feed rejected; previous snapshot retained (ALLOW_EMPTY_FEEDS=true for an intentional empty fixture)",
   );
-if (!incomingEvents.length && process.env.ALLOW_EMPTY_FEEDS !== "true")
+if (!incomingEvents.length && !retainedEvents.length && process.env.ALLOW_EMPTY_FEEDS !== "true")
   issues.push(
     "events: empty feed rejected; previous snapshot retained (ALLOW_EMPTY_FEEDS=true for an intentional empty fixture)",
   );

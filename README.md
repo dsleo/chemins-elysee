@@ -12,7 +12,7 @@ Des milliers de campagnes présidentielles fictives, jouées jusqu’au second t
 
 ```sh
 npm ci
-npm run data:collect       # sondages Sondax et événements ; ELECTION_API_KEY dans .env
+npm run data:collect       # sondages Sondax, sans clé
 npm run dev
 ```
 
@@ -45,7 +45,7 @@ Les tests qui dépendent de données non versionnées sont ignorés quand elles 
 
 ## Publication
 
-`.github/workflows/pages.yml` recalcule les scénarios chaque jour et publie sur GitHub Pages. À régler dans le dépôt : Pages (source « GitHub Actions »), le secret `ELECTION_API_KEY`, et les variables `SITE_PUBLIC`, `SITE_URL`, `SITE_PUBLISHER`, `SITE_CONTACT_EMAIL`. Tant que `SITE_PUBLIC` ne vaut pas `true`, le site demande à ne pas être indexé.
+`.github/workflows/pages.yml` recalcule les scénarios chaque jour et publie sur GitHub Pages. À régler dans le dépôt : Pages (source « GitHub Actions ») et les variables `SITE_PUBLIC`, `SITE_URL`, `SITE_PUBLISHER`, `SITE_CONTACT_EMAIL`. Tant que `SITE_PUBLIC` ne vaut pas `true`, le site demande à ne pas être indexé.
 
 ## Génération d’événements de campagne
 

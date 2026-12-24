@@ -192,7 +192,7 @@ const FALLBACK_EVENT_IMAGES: Record<string, string> = {
     "https://img.lemde.fr/2026/09/14/0/0/4724/3146/664/0/75/0/e23db0d_upload-1-lyapms8fqcva-mmagnin-retailleau-jeunes-lr-70.jpg",
 };
 
-// Real events from the election-tracker API, selected by rules in scripts/lib/events-api.mjs
+// The few real events shown, saved in data/retained-events.json
 // (`npm run data:collect && npm run data:prepare`). event_type -> display tag, filter and colour.
 const EVENT_TYPES: Record<
   string,
@@ -231,7 +231,7 @@ export function presentEvent(event: EventRecord): RadarEvent {
   const isoDate = event.occurredAt.slice(0, 10);
   const thumbnail =
     (event as { image?: string }).image ?? FALLBACK_EVENT_IMAGES[event.id]; // optional: absent from the inferred type when no event has one
-  // context:* (international, security...) only appears if pinned in data/events-curation.json; unknown types fall back to statement.
+  // context:* (international, security...) has no public label; unknown types fall back to statement.
   const type =
     EVENT_TYPES[event.category ?? ""] ??
     (event.category?.startsWith("context") ? CONTEXT : EVENT_TYPES.statement);

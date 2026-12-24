@@ -58,7 +58,7 @@
     "data:triage-non-election-wcep": "python3 -m scripts.trajectories.triage_non_election_wcep",
     "data:historical-non-election-wcep": "python3 -m scripts.trajectories.historical_events --config data/trajectories/historical/events/benchmark/france-non-election-windows.json --out data/trajectories/historical/events/benchmark/non-election-wcep",
     "data:check-historical-eligibility": "python3 -m scripts.trajectories.historical_actor_state_eligibility",
-    "test": "node --test scripts/validate.test.mjs scripts/events-api.test.mjs scripts/sondax.test.mjs scripts/publication.test.mjs scripts/snapshot.test.mjs && vitest run pipeline src",
+    "test": "node --test scripts/validate.test.mjs scripts/sondax.test.mjs scripts/publication.test.mjs scripts/snapshot.test.mjs && vitest run pipeline src",
     "smoke": "node scripts/smoke-routes.mjs",
     "data:download-population-weight-sources": "python3 -m scripts.radar.fetch_population_weight_sources",
     "data:build-population-weights": "python3 -m scripts.radar.build_population_weights",

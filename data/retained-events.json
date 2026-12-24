@@ -68,6 +68,69 @@
         "sourceMetadata": "original",
         "removedArticles": 0
       }
+    },
+    {
+      "id": "google-10077",
+      "sourceId": "google:10625",
+      "occurredAt": "2026-10-05T07:00:00Z",
+      "title": "Victoire de Raphaël Glucksmann dès le premier tour de la primaire de la gauche",
+      "summary": "Consultez les articles sources pour les faits rapportés et leur contexte.",
+      "summaryKind": "coverage",
+      "category": "primary_result",
+      "importance": "major",
+      "candidateIds": [
+        "glucksmann",
+        "lisnard",
+        "melenchon",
+        "royal",
+        "tondelier"
+      ],
+      "publisherCount": 24,
+      "sourceClusterPublisherCount": 25,
+      "storyId": "1095",
+      "sources": [
+        {
+          "title": "franceinfo",
+          "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxPa2hDb0tJMlJWQmx3TmdZQmZNVUp3dmpSTVJVUUdzM3M2UVp1YnZQS3phbUtJaE4teGcyYWhadVYyX0NNZFduLTlrYnV2VEJkaUxGUkJEUkpjTjlNd214aUg5M195cG1NeTNfSE0tLVQydUFyR2FyUzQyOFJDc0tXdW9NUU1Rcy1IWlRJWXVyVUZRcDBPOFZ5NjV5U2dyc1RlX1NTMUpQX2EweWJzVUtiV1lhLXFDUjhnQnRBbnpwTFZCQXZuUFk3WTQ1dWxDTnBPT0ljV2pqWEtBQm1vbUZZ?oc=5"
+        }
+      ],
+      "editorialStatus": "draft",
+      "quality": {
+        "version": "event-quality-v2",
+        "selection": "automatic",
+        "sourceMetadata": "legacy",
+        "removedArticles": 20
+      }
+    },
+    {
+      "id": "google-129566",
+      "sourceId": "google:129940",
+      "occurredAt": "2026-12-13T05:30:14Z",
+      "title": "Travail, immigration, référendums... Pour son premier grand meeting, David Lisnard veut replacer le \"bon sens\" au coeur du pays",
+      "summary": "Consultez les articles sources pour les faits rapportés et leur contexte.",
+      "summaryKind": "coverage",
+      "category": "campaign_visit",
+      "importance": "major",
+      "candidateIds": [
+        "lisnard",
+        "melenchon"
+      ],
+      "publisherCount": 6,
+      "sourceClusterPublisherCount": 7,
+      "storyId": "2044",
+      "sources": [
+        {
+          "title": "BFM",
+          "url": "https://news.google.com/rss/articles/CBMiowJBVV95cUxNVFRQWXN3aldnVGwwLXNVUlg5VjYyNm9XQmVmdHhDcFBZUVRnYTB0U19lekhzMi00WTBoMm9jTFJlald0NmNKaWplQlM2NzBVT1VuM1RjaFMtUWcwZkhtUm1sMVRxRXhYOVo3dE1Hazg3NF9MT1NNTlpiOFZ6d1NRcnRtZGlJRWtNVl91UHlRNFZadUlNOElad1pZZGFyRjd1R1dNT0VXNWJkRkJBRnRTVVVfRHJoZHhkbGxYVkdtR2dDZEw5T2wtWExBQWdERE05WFNoTmZHTWZ6SU4xWUUtbmxPSnpoczRiVDVwRUdWOVM1czVrUC1LWHdfNE9Bc2JrQnBBV0YzZVozaTFwbkFhZEFhS3AzLW9jclA3dmR1OWJobnM?oc=5"
+        }
+      ],
+      "editorialStatus": "draft",
+      "quality": {
+        "version": "event-quality-v2",
+        "selection": "automatic",
+        "sourceMetadata": "legacy",
+        "removedArticles": 2
+      }
     }
   ]
 }
