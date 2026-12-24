@@ -174,6 +174,7 @@ export default function SimulationMethodPage() {
           <Eq>{String.raw`s'_b=\Pi\Big[s_b+\sum_{i,j}M_{b,e}(i\to j)\,s_{b,i}\,(\mathbf e_j-\mathbf e_i)\Big]`}</Eq>
           <Eq>{String.raw`s_b\leftarrow(1-g)\,s_b+g\,s'_b,\qquad g=${tn(run.impactGain)}`}</Eq>
           <p><M>{String.raw`\Pi`}</M> met les valeurs négatives à zéro et renormalise sans toucher à « autres ». Le <strong>gain</strong> <M>{String.raw`g`}</M> est le seul paramètre de taille ajusté sur les campagnes passées (§ 8). Les effets ne s’estompent pas avec le temps : les données de 2022 ne permettent pas de le tester.</p>
+          <p><strong>Actualités répétées.</strong> Les événements de contexte (insécurité, crise institutionnelle, mouvement social, économie, justice) reviennent plusieurs fois par campagne. Chacun compte encore, mais moins que le précédent : le <M>{String.raw`k`}</M>-ième d’un même type est multiplié par <M>{String.raw`g/\sqrt{k}`}</M> au lieu de <M>{String.raw`g`}</M>, soit environ 71 % pour le deuxième et 50 % pour le quatrième. C’est une hypothèse : aucune donnée ne fixe cette force.</p>
           <p><strong>Deux tirages au sort assumés.</strong> Une proposition ou une déclaration est mal reçue une fois sur deux, et le gagnant et le perdant d’un débat sont choisis au hasard. Rien dans le modèle ne prédit ces deux choses.</p>
         </section>
 
@@ -305,7 +306,7 @@ export default function SimulationMethodPage() {
         <section id="s9">
           <h2>9. Limites</h2>
           <ul>
-            <li><strong>Les événements simulés ne sont pas neutres.</strong> Mesuré le 23 décembre 2026 sur 280 campagnes : au premier tour, ils coûtent en moyenne 1,6 point à David Lisnard et 1,2 à Édouard Philippe, et en apportent 0,8 à Marine Le Pen. Ce penchant vient des réactions des profils synthétiques. Aucune donnée passée ne permet de le confirmer. Le tableau du § 2 montre le résultat sans événement.</li>
+            <li><strong>Les événements simulés ne sont pas neutres.</strong> Mesuré le 24 décembre 2026 sur 280 campagnes : au premier tour, ils coûtent en moyenne 1,3 point à David Lisnard et 0,9 à Édouard Philippe, et en apportent 0,4 à Marine Le Pen. Ce penchant vient des réactions des profils synthétiques. Aucune donnée passée ne permet de le confirmer. Le tableau du § 2 montre le résultat sans événement.</li>
             <li>Aucune précision prédictive n’est démontrée. Deux élections ne repèrent que les échecs grossiers.</li>
             <li>Les réactions viennent d’un modèle de langage, pas d’électeurs. Entraîné après 2022, il connaît l’issue de cette campagne.</li>
             <li>Les sondages passés mêlent toutes les causes : le test 2 ne mesure pas un effet causal. Les événements de 2022 ont été classés à la main à partir de leurs titres.</li>

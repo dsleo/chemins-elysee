@@ -42,6 +42,9 @@ PLACEBO = "placebo"
 ANNOUNCEMENTS = ("proposal", "statement")
 # Assumption: as likely to land badly as well. Past campaigns lean higher (backtest_events.py).
 UNPOPULAR_SHARE = 0.5
+# Assumption: the k-th story of one kind of context news counts k ** -0.5 as much as the first (a fourth
+# counts half). No past data set this strength.
+REPEAT_DISCOUNT = 0.5
 # Directed support (actor -> target): the event is about whoever receives it.
 BENEFICIARY_EVENTS = ("endorsement", "agreement_ratified")
 # Assumption: filing an appeal is shown in the campaign but wins or loses no votes.
@@ -219,6 +222,7 @@ class Responder:
 
     def __init__(self, cells: EventCells, seed: int, replacements: dict[str, tuple[str, int]]) -> None:
         self.cells, self.seed, self.replacements = cells, seed, replacements
+        self.stories: dict[str, list[str]] = defaultdict(list)  # context type -> occurrences seen
 
     def lands_badly(self, occurrence_id: str) -> bool:
         """Whether an announcement is badly received (a seeded draw, not a model)."""
@@ -259,4 +263,11 @@ class Responder:
     def __call__(self, event, states):
         if str((event.details or {}).get("claim_id", "")).startswith(REPLACEMENT_CLAIM_PREFIX):
             return {key: dict(value) for key, value in states.items()}
-        return self.cells.respond(self.cell_ids(event), states)
+        after = self.cells.respond(self.cell_ids(event), states)
+        if not event.event_type.startswith("context:"):
+            return after
+        seen = self.stories[event.event_type]
+        if event.occurrence_id not in seen:
+            seen.append(event.occurrence_id)
+        strength = (seen.index(event.occurrence_id) + 1) ** -REPEAT_DISCOUNT
+        return {band: {c: v + strength * (after[band][c] - v) for c, v in state.items()} for band, state in states.items()}

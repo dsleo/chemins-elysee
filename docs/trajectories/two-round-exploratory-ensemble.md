@@ -36,7 +36,8 @@ The two highest candidates qualify.
 - the three levels of one event are held **monotone** (a stronger one never moves less, by the bounded isotonic fit of [`monotonic_response.py`](../../scripts/trajectories/monotonic_response.py), per age band). Before the fit, 151 of 174 events (87%) were already monotone in national terms, above the 80% gate of the [rank-signal rules](../rank-signal-rules.md); the number of adjusted band cells is in the output provenance;
 - nothing moves to or from a candidate who is not standing;
 - a proposal or statement has a badly received version of its cell; each occurrence draws which one applies, with **even odds** (an assumption, see the [sensitivity](ensemble-backtest.md#events-on-past-campaigns));
-- the effect is multiplied by **0.65**, fitted on [past campaign events](ensemble-backtest.md#events-on-past-campaigns); zero-intensity events move nothing.
+- the effect is multiplied by **0.65**, fitted on [past campaign events](ensemble-backtest.md#events-on-past-campaigns); zero-intensity events move nothing;
+- context news repeats within a campaign, so the k-th story of one kind counts **1/√k** as much (a fourth counts half). An assumption: no past data set its strength, and the gain fit is unaffected because it scores single events. On 1,000 campaigns per setting (seeds 310000 to 310999, 200 overlap seeds, 24 December 2026), Le Pen won 70.6% with no discount, 69.6% with 1/√k and 68.9% with 1/k.
 
 ### Publics
 
@@ -53,7 +54,7 @@ Both are measured on 400 separate seeds (each simulated with and without events)
 
 ### Open issues
 
-- **Average tilt:** events do not cancel out. Over 280 campaigns with and without them (seeds 310000 to 310279, before noise), the first-round share moves by −1.57 points for Lisnard, −1.22 for Philippe, −0.44 for Mélenchon and +0.81 for Le Pen (standard error under 0.1). Without events Le Pen wins 65% of campaigns instead of 71%. No past data confirm this tilt.
+- **Average tilt:** events do not cancel out. Over 280 campaigns with and without them (seeds 310000 to 310279, before noise), the first-round share moves by −1.33 points for Lisnard, −0.85 for Philippe, −0.42 for Mélenchon and +0.36 for Le Pen (standard error under 0.1). Without events Le Pen wins 65% of campaigns instead of 70%. No past data confirm this tilt.
 - **Announcements:** nothing generates their content, so which ones land badly is a seeded draw.
 - **Debates:** the participant judged most convincing and the one in difficulty are drawn at random, whatever their size or past form. Who wins a debate is not modelled.
 - **Accuracy:** not demonstrated; see the backtest.
