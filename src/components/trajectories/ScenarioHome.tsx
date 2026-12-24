@@ -22,7 +22,7 @@ export function ScenarioHome() {
     <header className="possibility-intro"><p className="possibility-kicker">Présidentielle française</p><h1>Les chemins de l’Élysée</h1><p>Des milliers de campagnes fictives, jouées jusqu’au second tour. Ni un sondage, ni une prévision.</p></header>
     <div className="home-controls">
       <YearSwitch year={year} onChange={setYear} />
-      <Link className="explore-link" href={year === 2027 ? "/scenarios/trajectoires/" : `/scenarios/trajectoires/?annee=${year}`}>Explorer les trajectoires →</Link>
+      <Link className="explore-link" href={year === 2027 ? "/trajectoires/" : `/trajectoires/?annee=${year}`}>Explorer les trajectoires →</Link>
     </div>
     <ElectionRounds year={year} ensemble={ensemble} />
     {year === 2027 && <details className="home-more"><summary>Et selon qui est candidat ?</summary>
@@ -39,6 +39,6 @@ export function ScenarioHome() {
       <ol className="home-events">{events.map(event => <li key={`${event.date}-${event.title}`}><time dateTime={event.date}>{frDate(event.date, "short", true)}</time>{event.url ? <a href={event.url} target="_blank" rel="noreferrer">{event.title}</a> : <span>{event.title}</span>}</li>)}</ol>
       <p>Résultats : <a href="https://dapreslessondages.fr/donnees/" target="_blank" rel="noreferrer">D’après les sondages</a> ; sondages : <a href={past.source} target="_blank" rel="noreferrer">{year === 2017 ? "Depuis1958" : "NSPPolls"}</a> ({past.licence}).</p>
     </details>}
-    <p className="home-method">L’écart entre les campagnes vient surtout de la dérive de l’opinion et de l’erreur des sondages. Les événements sont inventés ; leurs effets viennent de profils synthétiques. <Link href="/scenarios/methode">Comment c’est calculé →</Link></p>
+    <p className="home-method">L’écart entre les campagnes vient surtout de la dérive de l’opinion et de l’erreur des sondages. Les événements sont inventés ; leurs effets viennent de profils synthétiques. <Link href="/methode">Comment c’est calculé →</Link></p>
   </main>;
 }

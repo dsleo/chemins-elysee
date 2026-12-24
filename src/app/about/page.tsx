@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NewsMasthead } from "../../components/events/NewsMasthead";
+import { SiteHeader } from "../../components/SiteHeader";
 import "../../components/events/event-pages.css";
 import { pageMetadata } from "../../lib/metadata";
 import { contactEmail, publicRelease, publisher } from "../../lib/siteConfig";
@@ -11,15 +11,17 @@ export const metadata = pageMetadata(
 
 export default function AboutPage() {
   return (
+    <>
+    <SiteHeader />
     <main className="news-page" id="contenu">
-      <NewsMasthead section="À PROPOS" />
       <article className="about-content">
         <h1>
-          À propos de <em>Voix de synthèse.</em>
+          À propos de <em>Les chemins de l’Élysée.</em>
         </h1>
         <p>
-          Nous rapprochons les sondages publiés de l’actualité de la présidentielle française pour
-          faciliter la lecture et la vérification des informations.
+          Nous simulons des milliers de campagnes présidentielles à partir des sondages publiés et
+          d’événements fictifs, pour montrer l’éventail des issues possibles. Ce n’est ni un sondage,
+          ni une prévision.
         </p>
         {!publicRelease && !publisher && (
           <p className="preview-note">
@@ -32,10 +34,10 @@ export default function AboutPage() {
           <p>
             {publisher
               ? `Éditeur : ${publisher}. `
-              : "Voix de synthèse est un projet de suivi de l’actualité et des sondages. "}
-            Chaque événement renvoie aux articles d’origine. Les sondages proviennent de{" "}
+              : "Les chemins de l’Élysée est un projet de simulation. "}
+            Les sondages de 2027 proviennent de{" "}
             <a href="https://sondax.fr">Sondax</a> ; la construction des simulations est expliquée
-            dans la <Link href="/method">méthode</Link>.
+            dans la <Link href="/methode">méthode</Link>.
           </p>
           {contactEmail && (
             <p>
@@ -46,14 +48,14 @@ export default function AboutPage() {
         <section id="corrections" className="about-compact-section">
           <h2>Signaler une erreur</h2>
           <p>
-            Indiquez le lien de l’actualité, le passage concerné et, si possible, une source
+            Indiquez la page, le passage concerné et, si possible, une source
             originale permettant de le vérifier.
           </p>
           {contactEmail ? (
             <p>
               <a
                 className="text-action"
-                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Correction — Voix de synthèse")}`}
+                href={`mailto:${contactEmail}?subject=${encodeURIComponent("Correction — Les chemins de l’Élysée")}`}
               >
                 Contacter l’éditeur
               </a>
@@ -65,11 +67,12 @@ export default function AboutPage() {
         <section id="confidentialite" className="about-compact-section">
           <h2>Confidentialité</h2>
           <p>
-            Le site ne demande pas de compte. Les filtres restent dans l’adresse de la page, sans
+            Le site ne demande pas de compte. L’année choisie reste dans l’adresse de la page, sans
             profil utilisateur ni outil de suivi. Les sites sources appliquent leurs propres règles.
           </p>
         </section>
       </article>
     </main>
+    </>
   );
 }

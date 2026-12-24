@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 // Shared share/SEO fields. Pages override title and description; the site name and locale stay fixed.
-export const SITE_NAME = "Voix de synthèse";
+export const SITE_NAME = "Les chemins de l’Élysée";
 export const SITE_DESCRIPTION =
-  "Suivez l’évolution des intentions de vote et les événements qui comptent pour les électeurs.";
+  "Des milliers de campagnes présidentielles fictives, jouées jusqu’au second tour. Ni un sondage, ni une prévision.";
 
 const [owner, repo] = (process.env.GITHUB_REPOSITORY ?? "").split("/");
 /** Absolute base for canonical and share-image URLs: the GitHub Pages address on CI, localhost otherwise. */

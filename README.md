@@ -1,55 +1,51 @@
-# Voix de synthèse
+# Les chemins de l’Élysée
 
-Publication éditoriale statique en français : sondages observés, événements sourcés et hypothèses générées à partir de profils synthétiques. L’interface distingue les observations des simulations. Les analyses sont précalculées ; le navigateur ne contient aucune clé et ne lance aucun modèle.
+Des milliers de campagnes présidentielles fictives, jouées jusqu’au second tour, pour 2027 et, à titre de test, pour 2017 et 2022. **Ni un sondage, ni une prévision.** Site statique en français : le navigateur ne contient aucune clé et ne lance aucun modèle.
+
+| Page | Contenu |
+| --- | --- |
+| [`/`](src/app/page.tsx) | résultats des deux tours, par année |
+| [`/trajectoires`](src/app/trajectoires/page.tsx) | parcours simulés, événements et reports modifiables |
+| [`/methode`](src/app/methode/page.tsx) | méthode, tests et limites |
 
 ## Démarrer
 
 ```sh
 npm ci
-npm run data:collect       # ELECTION_API_KEY dans .env pour l’API événements
-npm run data:prepare
+npm run data:collect       # sondages Sondax et événements ; ELECTION_API_KEY dans .env
 npm run dev
 ```
 
-`npm run build` prépare les données et exporte le site dans `out/`. `npm start` sert cet export sur http://127.0.0.1:4173, avec la page 404 française. `SITE_PUBLIC=false` garde les aperçus hors indexation.
-
-## Sources et intégrité du fil
-
-Les sondages sont collectés depuis le CSV Sondax (configuration principale au premier tour, tous les sondages sont conservés, même sans taille d’échantillon renseignée), avec leur notice et les dates du terrain. Le CSV est lu avec un parseur prenant en charge les champs entre guillemets.
-
-Les événements proviennent de l’API election-tracker, implémentée dans [danchemla/sondageTracker](https://github.com/danchemla/sondageTracker). L’adaptateur privilégie son contrat `articles` : titres, éditeurs et résumés originaux de chaque article. Les anciennes `source_descriptions` Google peuvent contenir plusieurs titres concaténés : elles ne sont jamais utilisées comme résumé factuel. Le mode de compatibilité conserve seulement les articles associés au sujet et sépare le premier titre de son média. Sans résumé original fiable, le site renvoie aux sources.
-
-Chaque collecte conserve dans [`data/event-decisions.json`](data/event-decisions.json) le statut et le motif de sélection de chaque événement API observé depuis le dernier watermark. Ce journal versionné inclut aussi les événements écartés ; voir [son format et sa portée](docs/event-decisions.md).
-
-Les contrôles excluent les tests de produits faussement classés comme faits judiciaires et les articles étrangers au sujet du regroupement. La source, son crédit et l’URL sont conservés ensemble. Le nombre de médias affiché correspond aux sources effectivement proposées, pas au cluster d’origine avant filtrage.
-
-La correction amont des règles et du contrat est proposée dans [sondageTracker #16](https://github.com/danchemla/sondageTracker/pull/16). Déployer l’API ne répare pas ses anciens clusters : une reconstruction Gold contrôlée, puis une nouvelle collecte, reste nécessaire. Le site reste protégé par ses contrôles locaux pendant cette transition.
-
-## Publication automatique
-
-`data/publication-policy.json` définit la sélection automatique des événements et la publication automatique des hypothèses. **Aucune relecture humaine obligatoire.** Les mentions publiques décrivent ce mode sans inventer de relecteur.
-
-Un événement importé reste une donnée brute ; seuls les enregistrements explicitement publiés ou passant la politique automatique et ses contrôles qualité entrent dans le snapshot public. Une rétractation prévaut toujours. `data/events-curation.json` peut contenir des listes `pin` et `hide` ; une exclusion qualité ne peut pas être contournée en épinglant un test de produit.
-
-Les feeds manquants, invalides ou anormalement vides sont rejetés sans remplacer le dernier snapshot. `ALLOW_EMPTY_FEEDS=true` sert uniquement aux fixtures intentionnellement vides. Les collections publiques sont typées indépendamment du contenu du JSON. Le navigateur ne reçoit qu’un jeu de données léger pour les graphiques ; les collections d’articles restent dans le rendu serveur/build.
-
-## Analyses hors ligne
-
-Configurer les index locaux et les variables de `.env.example`, puis :
+Recalculer les scénarios 2027 avec les derniers sondages :
 
 ```sh
-npm run data:analyze
-npm run data:check-analyses
-npm run build
+python3 -m scripts.trajectories.poll_inputs_2027
+npm run scenario:two-round
 ```
 
-La génération publie automatiquement un artefact complet avec modèle et méthode épinglés, empreinte des entrées, empreinte de cache du code/configuration pertinent, date de calcul et hash du contenu. Une réponse de modèle manquante empêche la publication partielle. Les fichiers sont remplacés atomiquement. Les événements inchangés réutilisent le cache.
+`npm run build` exporte le site dans `out/`, `npm start` le sert sur http://127.0.0.1:4173.
 
-Le build ne présente une hypothèse que si son entrée correspond encore au titre, au résumé factuel et à la source de l’événement public. Résoudre une redirection ne change pas cette identité lorsqu’un identifiant source stable existe. Un contenu modifié, une ancienne entrée ou une méthode incompatible ne sont pas publiés. Les anciens artefacts non liés aux entrées corrigées restent en attente de recalcul ; les démonstrations historiques sont sous `scripts/fixtures/legacy-analyses/`.
+## Organisation
 
-Les pourcentages décrivent des **réponses simulées**, sans estimer la proportion réelle des électeurs. Les effets chiffrés `effect` et `altEffect` restent hors publication par défaut tant que la validation n’est pas concluante. Une absence de chiffre publié n’est pas présentée comme un effet nul. Les pages candidat utilisent un contraste global de bloc, sans additionner des groupes exploratoires qui peuvent se recouper.
+- `scripts/trajectories/`, `configs/trajectories/`, `data/trajectories/` : moteur de simulation, réglages, entrées et résultats.
+- `docs/trajectories/` : modèle, tests et décisions. Commencer par le [guide de revue](docs/trajectories/reviewer-start-here.md).
+- `pipeline/radar/`, `src/lib/radar/` : estimateur de réponses synthétiques, **copié** de [dsleo/obsv](https://github.com/dsleo/obsv) (Voix de synthèse), d’où ce projet est issu. Les deux copies évoluent séparément.
+- `data/radar/` (non versionné, environ 2 Go) : profils synthétiques, construits dans dsleo/obsv ou récupérés par `npm run data:fetch-index`. Inutiles pour le site et pour recalculer les scénarios ; requis seulement pour produire de nouvelles réponses.
 
-`npm run trust:refresh` collecte les données, recalcule les expériences de validation et les contrôles, puis complète l’historique de backtest. Il nécessite les index locaux et tourne hors du build Pages. Les index volumineux ne sont pas versionnés ; voir `docs/radar-trust.md` et `docs/radar/` pour le moteur et les limites scientifiques.
+## Vérification
+
+```sh
+npm run typecheck
+npm test
+python3 tests/run_trajectories.py
+npm run build && npm run smoke && npm run test:browser
+```
+
+Les tests qui dépendent de données non versionnées sont ignorés quand elles manquent.
+
+## Publication
+
+`.github/workflows/pages.yml` recalcule les scénarios chaque jour et publie sur GitHub Pages. À régler dans le dépôt : Pages (source « GitHub Actions »), le secret `ELECTION_API_KEY`, et les variables `SITE_PUBLIC`, `SITE_URL`, `SITE_PUBLISHER`, `SITE_CONTACT_EMAIL`. Tant que `SITE_PUBLIC` ne vaut pas `true`, le site demande à ne pas être indexé.
 
 ## Génération d’événements de campagne
 
@@ -65,7 +61,7 @@ npm run test:trajectories
 
 Le taux et le mélange de types de la démonstration sont des paramètres provisoires, pas des estimations validées d'incidence. Le générateur d'événements reste inchangé. L'adaptateur du parcours enregistre une intensité d'impact (`zero`, `ordinary`, `high`, `extreme`) pour chaque événement, avec un défaut explicite `ordinary`. Le moteur backend cherche ensuite une réponse pré-calculée par type d'ontologie et intensité, puis par famille et intensité uniquement si cette cellule parent a été calculée. Les lots appariés v1 et matched v2 fournissent maintenant des réponses synthétiques pour les cellules modélisées. Elles restent anonymes et ne portent pas de correspondance exacte avec les acteurs, les cibles et le contexte des événements générés. Le runner strict les laisse donc indisponibles pour ces événements; les contrôles et les scénarios appariés ne sont pas des réponses d’électeurs observées. Les transferts de voix restent réservés aux retraits structurels de candidat. Voir [l'architecture](docs/trajectories/architecture.md), [le plan](docs/trajectories/opinion-engine-implementation-plan.md) et [l'état du benchmark](docs/trajectories/historical-benchmark-work-status-2026-12-12.md).
 
-La page [`/scenarios`](src/app/scenarios/page.tsx) donne les résultats et la méthode de la même expérience à deux tours pour 2017, 2022 et 2027 ; [`/scenarios/trajectoires`](src/app/scenarios/trajectoires/page.tsx) montre les parcours. Ce n’est ni une prévision ni une estimation validée ; voir [le modèle](docs/trajectories/two-round-exploratory-ensemble.md) et [son test sur 2017 et 2022](docs/trajectories/ensemble-backtest.md). Le runner backend peut également rejouer un parcours :
+Ce n’est ni une prévision ni une estimation validée ; voir [le modèle](docs/trajectories/two-round-exploratory-ensemble.md) et [son test sur 2017 et 2022](docs/trajectories/ensemble-backtest.md). Le runner backend peut également rejouer un parcours :
 
 ```sh
 npm run demo:scenario -- --seed 7 --weeks 4
@@ -112,7 +108,7 @@ L'évaluateur compare des scénarios gelés aux sondages ultérieurs, contre zé
 
 ## Guide de revue
 
-Le [guide de revue des trajectoires](docs/trajectories/reviewer-start-here.md) présente l’ordre de lecture, les chemins reproductibles, les artefacts agent-assistés et les limites de chaque expérience. Le working tree contient des changements non commités.
+Le [guide de revue des trajectoires](docs/trajectories/reviewer-start-here.md) présente l’ordre de lecture, les chemins reproductibles, les artefacts agent-assistés et les limites de chaque expérience.
 
 ## Simuler des parcours à partir de l’historique
 
@@ -129,39 +125,6 @@ Un [exemple de 20 chemins](data/trajectories/runs/france-2017-path-experiment-20
 Pour générer un chemin conditionnel 2027 et examiner les événements/états avec les impacts inconnus conservés comme indisponibles, ajouter `--allow-unavailable` au runner et utiliser un nouveau dossier de sortie. L’exemple [1 chemin 2027](data/trajectories/runs/fr-2027-incomplete-diagnostic-2026-12-16/summary.json) a généré 44 événements, dont 38 sans impact contextuel compatible. Aucun impact non nul n’a été appliqué. Ce diagnostic permet d’exercer le générateur, les transitions structurelles et les enregistrements du chemin.
 
 Les scénarios hypothétiques conçus avec l’aide des agents sont dans [l’artefact de réglage 2027](data/trajectories/impact-library/agent-tuning-2026-12-16/README.md). Ils règlent les rôles, détails et niveaux de visibilité. Ils ne contiennent aucun delta d’opinion et ne sont pas un pré-calcul d’impacts.
-
-## Vérification
-
-```sh
-npm test                    # validateurs, collecteurs, publication, durabilité, moteur
-npm run typecheck
-npm run data:check-analyses
-npm run build
-npm run smoke
-npm run test:browser         # Chromium/Chrome, parcours et axe dans les deux thèmes
-npm audit
-```
-
-Pour les tests navigateur en CI : `npx playwright install --with-deps chromium`. En local, Chrome est utilisé. Le lanceur détecte automatiquement le préfixe d’un export GitHub Pages. Le prototype de trajectoires est documenté dans [`docs/trajectories/review-decisions.md`](docs/trajectories/review-decisions.md) : décisions, limites scientifiques et reproduction. `npm run test:trajectories` vérifie les règles événementielles, les conversions de baseline, les deltas `obsv`, les retraits structurels, la couverture de l’ancien inventaire et le rejeu de scénarios en Python standard, sans dépendance supplémentaire.
-
-Les autres tests Python hors ligne utilisent NumPy, SciPy et PyArrow : `python -m unittest discover -s scripts/radar -p 'test_*.py'`.
-
-## Ouverture publique et hébergement
-
-Le workflow Pages collecte, valide, teste et exporte à chaque push sur `main`, à la demande et chaque jour. Il exécute les tests complets, le contrôle des artefacts, les vérifications des routes et les parcours navigateur avant déploiement.
-
-Configurer les variables de dépôt (ou les variables de build sur un autre hébergeur) :
-
-- `SITE_PUBLIC=true` pour l’indexation d’une ouverture publique ; `false` pour un aperçu.
-- `SITE_URL` : URL HTTPS publique définitive, avec son éventuel chemin de projet.
-- `SITE_PUBLISHER` : identité exacte de l’éditeur.
-- `SITE_CONTACT_EMAIL` : adresse publique pour les corrections et les demandes liées aux données.
-
-`npm run release:check` refuse une configuration publique sans ces faits. Ces informations ne sont jamais inventées. L’URL/configuration génère les canoniques, l’image de partage, le sitemap et robots.txt. Sans domaine personnalisé, l’adresse GitHub Pages est dérivée du dépôt. `SITE_BASE_PATH` permet un préfixe explicite si nécessaire.
-
-Les photographies d’actualité ne sont affichées que si `imageRights` vaut `licensed` ou `permission`, avec `imageCredit`. Les URL et le repli photographique local existant sont conservés dans les données ; une URL publique ne constitue pas une autorisation de reproduction. Les pages À propos, corrections et confidentialité décrivent le fonctionnement réel du site.
-
-L’audit initial est dans `docs/audit-2026-11-11/`. L’état des corrections et les limites de vérification sont suivis dans `docs/prelaunch-fixes.md`. L’avis juridique/les droits et les tests sur de vrais appareils restent des vérifications humaines externes, distinctes du mécanisme de publication automatique.
 
 ## Impact response quality
 

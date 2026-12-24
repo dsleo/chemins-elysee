@@ -60,7 +60,7 @@ function SimulatedDetail({ ensemble, event }: { ensemble: Ensemble; event: Extra
     {effects.length > 0 && <>
       <h3>{withdrawal ? "Où vont ses voix (principaux gains)" : "Effet simulé sur les inscrits"}</h3>
       <ul className="effect-list">{effects.map(([id, value]) => <li key={id}><span>{choice(id)}</span><b className={value > 0 ? "is-up" : ""}>{points(value)}</b></li>)}</ul>
-      {withdrawal && <p className="sheet-note"><Link href="/scenarios/methode#s5">Voir l’hypothèse de reports et sa source</Link></p>}
+      {withdrawal && <p className="sheet-note"><Link href="/methode#s5">Voir l’hypothèse de reports et sa source</Link></p>}
       {ages.length > 0 && <><h3>Réaction par âge · {choice(effects[0][0])}</h3>
         <dl className="effect-ages">{ages.map(([band, value]) => <div key={band} className={band === most[0] ? "is-most" : ""}><dt>{band} ans</dt><dd>{points(value)}</dd></div>)}</dl></>}
     </>}
@@ -81,7 +81,7 @@ export function PossibilityGraph() {
   const base = useEnsemble(year);
   const ensemble = useMemo(() => base && draws && (edits.out.length || Object.keys(edits.rows).length) ? recompute(base, draws, edits) : base, [base, draws, edits]);
   const changeYear = (next: Year) => { setYear(next); setPath(0); setActiveDuel(null); setActiveWinner(null); setSelection(null); setEdits(noEdits); };
-  const home = year === 2027 ? "/scenarios/" : `/scenarios/?annee=${year}`;
+  const home = year === 2027 ? "/" : `/?annee=${year}`;
 
   if (!base || !ensemble) return <main id="contenu" className="possibility"><YearSwitch year={year} onChange={changeYear} /><p role="status">Chargement de {year}…</p></main>;
 

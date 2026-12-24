@@ -20,7 +20,7 @@ const plexSans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  ...pageMetadata("Actualité et intentions de vote", SITE_DESCRIPTION),
+  ...pageMetadata("Présidentielle 2027, campagnes simulées", SITE_DESCRIPTION),
   metadataBase: new URL(SITE_URL),
   alternates: { canonical: "./" },
   applicationName: SITE_NAME,

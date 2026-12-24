@@ -5,8 +5,8 @@
     <path d="m111 116-13 16 13 16m22-32-13 16 13 16"/>
   </g>
   <circle cx="140" cy="132" r="5" fill="#f0522d"/>
-  <text x="164" y="141" fill="#171b1c" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="3">VOIX DE SYNTHÈSE</text>
-  <text x="120" y="329" fill="#171b1c" font-family="Georgia, 'Times New Roman', serif" font-size="88">Les intentions de vote</text>
-  <text x="120" y="426" fill="#a93d28" font-family="Georgia, 'Times New Roman', serif" font-size="88" font-style="italic">à l’épreuve de l’actualité.</text>
+  <text x="164" y="141" fill="#171b1c" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" letter-spacing="3">PRÉSIDENTIELLE 2027</text>
+  <text x="120" y="329" fill="#171b1c" font-family="Georgia, 'Times New Roman', serif" font-size="88">Les chemins</text>
+  <text x="120" y="426" fill="#a93d28" font-family="Georgia, 'Times New Roman', serif" font-size="88" font-style="italic">de l’Élysée.</text>
   <path d="M120 520 C240 503 350 532 468 516 S700 466 835 485 S1025 508 1080 461" fill="none" stroke="#f0522d" stroke-width="5"/>
 </svg>

@@ -1,33 +1,18 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { RadarHeader } from "../components/radar/RadarHeader";
-import { ImpactHome } from "../components/radar/ImpactHome";
-import { publishedEvents } from "../lib/radar/publishedEvents";
-import { pointSignalsForEvent } from "../lib/radar/pointSignals";
-import "../components/radar/radar.css";
+import type { Metadata } from "next";
+import { ScenarioHome } from "../components/trajectories/ScenarioHome";
+import { SiteHeader } from "../components/SiteHeader";
+import { pageMetadata } from "../lib/metadata";
 
-export default function Page() {
-  const events = publishedEvents.flatMap((event) => {
-    const signals = pointSignalsForEvent(event.id);
-    if (!signals.length) return [];
-    return [{
-      id: event.id,
-      title: event.title,
-      shortDate: event.shortDate,
-      isoDate: event.isoDate,
-      pollDay: event.pollDay,
-      signals,
-    }];
-  }).sort((a, b) => a.pollDay - b.pollDay || a.id.localeCompare(b.id));
+export const metadata: Metadata = pageMetadata(
+  "Présidentielle 2027, campagnes simulées",
+  "Résultats et méthode des campagnes présidentielles simulées de 2017, 2022 et 2027.",
+);
+
+export default function HomePage() {
   return (
-    <main className="radar-page" id="contenu">
-      <RadarHeader active="home" />
-      <ImpactHome events={events} />
-      <section className="impact impact-go" aria-label="Explorer le radar des sondages">
-        <Link className="impact-cta" href="/radar">
-          Suivre la campagne <ArrowRight size={20} aria-hidden="true" />
-        </Link>
-      </section>
-    </main>
+    <>
+      <SiteHeader active="home" />
+      <ScenarioHome />
+    </>
   );
 }

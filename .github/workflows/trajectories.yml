@@ -1,4 +1,4 @@
-name: Check trajectory prototype
+name: Check
 
 on: [push, pull_request]
 
@@ -56,4 +56,4 @@ jobs:
       - run: npm run build
       - run: npm run smoke
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser -- --project=chromium --grep 'scenario|/scenarios/'
+      - run: npm run test:browser -- --project=chromium

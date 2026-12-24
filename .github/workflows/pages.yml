@@ -71,7 +71,6 @@ jobs:
           retention-days: 90
       - run: npm run typecheck
       - run: npm test
-      - run: npm run data:check-analyses
       - run: npm run build
         env:
           GITHUB_ACTIONS: "true"

@@ -98,10 +98,10 @@ The 2027 command produces an explicitly incomplete impact-coverage diagnostic. `
 
 The branch also changes the Radar prompt/response pipeline, scenario UI, shared project contracts, and release workflow. These documents provide that surrounding context:
 
-- [Project README](../../README.md), [overall architecture](../architecture.md), [data contracts](../data-contracts.md), [event decisions](../event-decisions.md), and [poll panel protocol](../panel-protocol.md).
-- Radar behavior: [pipeline](../radar/pipeline.md), [method](../radar/method.md), [prior validation](../radar/prior-validation.md), [tag audit](../radar/tag-audit.md), and [trust history](../radar-trust.md).
-- Scenario interface: [design summary](../design/mood-board-summary.md) and [26 November review findings](../gilles-review-2026-11-26/review.md).
-- Release and legal context, if reviewing deployment scope: [production checklist](../production-checklist.md), [prelaunch fixes](../prelaunch-fixes.md), and [legal review](../legal-review.md).
+- [Project README](../../README.md), [overall architecture](https://github.com/dsleo/obsv/blob/main/docs/architecture.md), [data contracts](https://github.com/dsleo/obsv/blob/main/docs/data-contracts.md), [event decisions](https://github.com/dsleo/obsv/blob/main/docs/event-decisions.md), and [poll panel protocol](../panel-protocol.md).
+- Radar behavior: [pipeline](https://github.com/dsleo/obsv/blob/main/docs/radar/pipeline.md), [method](https://github.com/dsleo/obsv/blob/main/docs/radar/method.md), [prior validation](https://github.com/dsleo/obsv/blob/main/docs/radar/prior-validation.md), [tag audit](https://github.com/dsleo/obsv/blob/main/docs/radar/tag-audit.md), and [trust history](https://github.com/dsleo/obsv/blob/main/docs/radar-trust.md).
+- Scenario interface: [design summary](../design/mood-board-summary.md) and [26 November review findings](https://github.com/dsleo/obsv/blob/4041242/docs/gilles-review-2026-11-26/review.md).
+- Release and legal context, if reviewing deployment scope: [production checklist](https://github.com/dsleo/obsv/blob/main/docs/production-checklist.md), [prelaunch fixes](https://github.com/dsleo/obsv/blob/main/docs/prelaunch-fixes.md), and [legal review](https://github.com/dsleo/obsv/blob/main/docs/legal-review.md).
 
 Historical screenshots, audit outputs, and generated data files are supporting evidence. The review should begin with the relevant report or manifest instead of opening every file in those directories.
 

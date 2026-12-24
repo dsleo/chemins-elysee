@@ -6,11 +6,11 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="site-footer-inner">
         <div>
-          <strong>Voix de synthèse</strong>
-          <p>Les faits, les sondages et les hypothèses.</p>
+          <strong>Les chemins de l’Élysée</strong>
+          <p>Des campagnes fictives. Ni un sondage, ni une prévision.</p>
         </div>
         <nav aria-label="Pied de page">
-          <Link href="/method">Comment ça marche</Link>
+          <Link href="/methode">Comment ça marche</Link>
           <Link href="/about">À propos et corrections</Link>
         </nav>
       </div>
